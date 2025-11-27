@@ -1,0 +1,381 @@
+import React, { useState } from 'react';
+import type { FullReadingJson, Language } from '../types';
+import { KeyStrengthsIcon, ConsiderIcon, PrivacyIcon, PracticalIcon, ShareIcon, DownloadIcon } from './icons';
+import { t } from '../lib/translations';
+
+declare const jspdf: any;
+
+interface FullReadingModalProps {
+  report: FullReadingJson;
+  onClose: () => void;
+  language: Language;
+}
+
+const FeatureDetailCard: React.FC<{ title: string; data: FullReadingJson['features']['forehead_temporal'] }> = ({ title, data }) => (
+    <div className="feature-card">
+        <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem'}}>
+            <h4 style={{margin: 0}}>{title}</h4>
+            <span className="confidence-badge">{data.confidence}% confidence</span>
+        </div>
+        <div className="feature-details-grid">
+            <div className="detail-item">
+                <h5>Observation</h5>
+                <p>{data.obs}</p>
+            </div>
+            <div className="detail-item detail-item-alferasa">
+                <h5>Al-Ferasa Interpretation</h5>
+                <p>{data.al_ferasa}</p>
+            </div>
+             <div className="detail-item detail-item-modern">
+                <h5>Modern Rationale</h5>
+                <p>{data.modern_rationale}</p>
+            </div>
+            <div className="detail-item">
+                <h5>Behavioral Tendencies</h5>
+                <ul>{data.tendencies.map(t => <li key={t}>{t}</li>)}</ul>
+            </div>
+             <div className="detail-item">
+                <h5>Counter-Signals</h5>
+                <ul>{data.counter_signals.map(t => <li key={t}>{t}</li>)}</ul>
+            </div>
+        </div>
+    </div>
+);
+
+
+const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, language }) => {
+    const [isExporting, setIsExporting] = useState(false);
+    const { features, synthesis } = report;
+
+    const handleShare = async () => {
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: 'Al-Ferasa AI: Full Reading',
+                    text: `Here is a summary of my Al-Ferasa reading:\n\nStrengths:\n- ${report.synthesis.strengths.join('\n- ')}\n\nBlind Spots:\n- ${report.synthesis.blind_spots.join('\n- ')}`,
+                });
+            } catch (error) {
+                console.error('Error sharing', error);
+            }
+        } else {
+            alert('Share feature is not supported in this browser.');
+        }
+    };
+
+    const handleExport = () => {
+        if (isExporting) return;
+        setIsExporting(true);
+    
+        try {
+            const { jsPDF } = jspdf;
+            const pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'pt',
+                format: 'a4'
+            });
+    
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const MARGIN = 40;
+            const MAX_WIDTH = pageWidth - MARGIN * 2;
+            let y = MARGIN;
+    
+            const checkPageBreak = (neededHeight: number) => {
+                if (y + neededHeight > pdf.internal.pageSize.getHeight() - MARGIN) {
+                    pdf.addPage();
+                    y = MARGIN;
+                }
+            };
+    
+            const addTitle = (text: string) => {
+                checkPageBreak(40);
+                pdf.setFont("Helvetica", "bold");
+                pdf.setFontSize(22);
+                pdf.text(text, pageWidth / 2, y, { align: 'center' });
+                y += 40;
+            };
+    
+            const addHeading1 = (text: string) => {
+                y += 10;
+                checkPageBreak(30);
+                pdf.setFont("Helvetica", "bold");
+                pdf.setFontSize(16);
+                pdf.text(text, MARGIN, y);
+                y += 25;
+            };
+    
+            const addHeading2 = (text: string, rightText: string = '') => {
+                checkPageBreak(22);
+                pdf.setFont("Helvetica", "bold");
+                pdf.setFontSize(12);
+                pdf.text(text, MARGIN, y);
+                if (rightText) {
+                     pdf.setFont("Helvetica", "normal");
+                     pdf.setFontSize(9);
+                     pdf.text(rightText, pageWidth - MARGIN, y, { align: 'right' });
+                }
+                y += 20;
+            };
+            
+            const addHeading3 = (text: string) => {
+                checkPageBreak(18);
+                pdf.setFont("Helvetica", "bold");
+                pdf.setFontSize(10);
+                pdf.text(text, MARGIN, y);
+                y += 16;
+            };
+    
+            const addBodyText = (text: string) => {
+                pdf.setFont("Helvetica", "normal");
+                pdf.setFontSize(10);
+                const lines = pdf.splitTextToSize(text, MAX_WIDTH);
+                checkPageBreak(lines.length * 12 + 8);
+                pdf.text(lines, MARGIN, y);
+                y += lines.length * 12 + 8;
+            };
+    
+            const addBulletList = (items: string[]) => {
+                pdf.setFont("Helvetica", "normal");
+                pdf.setFontSize(10);
+                items.forEach(item => {
+                    const lines = pdf.splitTextToSize(`•  ${item}`, MAX_WIDTH - 15);
+                    checkPageBreak(lines.length * 12 + 6);
+                    pdf.text(lines, MARGIN + 15, y);
+                    y += lines.length * 12 + 6;
+                });
+                y += 8;
+            };
+    
+            // --- PDF Content Generation ---
+    
+            // Title Page
+            addTitle("Al-Ferasa AI Full Reading");
+            y += 20;
+            pdf.setFont("Helvetica", "normal");
+            pdf.setFontSize(12);
+            pdf.text(`Report Generated: ${new Date().toLocaleDateString('en-GB')}`, pageWidth / 2, y, { align: 'center' });
+            y += 200;
+            const disclaimer = "This Al-Ferasa reading is for personal insight and inspiration only. These insights are interpretive cues, not facts. This analysis is designed for self-reflection and personal growth. Please keep what resonates and discard the rest.";
+            pdf.setFont("Helvetica", "italic");
+            pdf.setFontSize(9);
+            const disclaimerLines = pdf.splitTextToSize(disclaimer, MAX_WIDTH - 100);
+            pdf.text(disclaimerLines, pageWidth / 2, y, { align: 'center'});
+    
+            pdf.addPage();
+            y = MARGIN;
+            
+            // Synthesis
+            addHeading1("Synthesis");
+            addHeading2("Core Strengths");
+            addBulletList(report.synthesis.strengths);
+            addHeading2("Potential Blind Spots");
+            addBulletList(report.synthesis.blind_spots);
+            addHeading2("Actionable Tips");
+            addBulletList(report.synthesis.tips);
+    
+            // Feature-by-Feature
+            y += 20;
+            addHeading1("Feature-by-Feature Reading");
+    
+            Object.entries(report.features).forEach(([key, value]) => {
+                if (typeof value === 'object' && value !== null && 'obs' in value && 'al_ferasa' in value) {
+                    const data = value as FullReadingJson['features']['forehead_temporal'];
+                    const title = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+    
+                    y += 15;
+                    checkPageBreak(1); // Ensure space for the new section
+                    pdf.setDrawColor(50, 50, 70); // separator line color
+                    pdf.line(MARGIN, y, pageWidth - MARGIN, y); // separator line
+                    y += 20;
+    
+                    addHeading2(title, `${data.confidence}% confidence`);
+                    
+                    addHeading3("Observation");
+                    addBodyText(data.obs);
+                    
+                    addHeading3("Al-Ferasa Interpretation");
+                    addBodyText(data.al_ferasa);
+                    
+                    addHeading3("Modern Rationale");
+                    addBodyText(data.modern_rationale);
+                    
+                    addHeading3("Behavioral Tendencies");
+                    addBulletList(data.tendencies);
+    
+                    addHeading3("Counter-Signals");
+                    addBulletList(data.counter_signals);
+                }
+            });
+    
+            // Ethics
+            const finalSectionHeight = pdf.getTextDimensions(disclaimer, {fontSize: 10}).h + 50;
+            if (y + finalSectionHeight > pdf.internal.pageSize.getHeight() - MARGIN) {
+                pdf.addPage();
+                y = MARGIN;
+            }
+            addHeading1("Uncertainty & Ethics");
+            addBodyText(disclaimer);
+    
+            // Save
+            pdf.save(`al-ferasa-reading-${new Date().toISOString().split('T')[0]}.pdf`);
+    
+        } catch (err) {
+            console.error("PDF export failed:", err);
+        } finally {
+            setIsExporting(false);
+        }
+    };
+
+    const featureEntries = Object.entries(features).map(([key, value]) => {
+        const title = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        if (typeof value === 'object' && value !== null && 'obs' in value && 'al_ferasa' in value) { // It's a FeatureDetail
+             return <FeatureDetailCard key={key} title={title} data={value as FullReadingJson['features']['forehead_temporal']} />;
+        }
+        return null;
+    }).filter(Boolean);
+
+  return (
+    <>
+      <style>{`
+        .modal-overlay {
+          position: fixed;
+          inset: 0;
+          background-color: rgba(10, 5, 20, 0.8);
+          backdrop-filter: blur(8px);
+          -webkit-backdrop-filter: blur(8px);
+          z-index: 50;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          padding: 1rem;
+          animation: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-content {
+          background: rgba(25, 18, 51, 0.6);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          border-radius: 1.25rem;
+          padding: 2rem;
+          width: 100%;
+          max-width: 56rem;
+          max-height: 90vh;
+          overflow-y: auto;
+          box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+          animation: slide-in-down-modal 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slide-in-down-modal { from { opacity: 0; transform: translateY(-20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-section { margin-bottom: 2.5rem; }
+        .modal-section h3 { color: var(--accent-primary); margin-bottom: 1rem; }
+        
+        .feature-card {
+            background: rgba(0,0,0,0.2);
+            padding: 1.25rem;
+            border-radius: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .feature-details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; }
+        .detail-item h5 { margin: 0 0 0.5rem 0; color: var(--color-text-dim); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .detail-item p, .detail-item ul { margin: 0; font-size: 0.9rem; color: var(--color-text); }
+        .detail-item ul { padding-left: 1.25rem; }
+        
+        .detail-item.detail-item-alferasa {
+            background-color: rgba(173, 137, 255, 0.1);
+            border: 1px solid rgba(173, 137, 255, 0.2);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+        }
+        .detail-item.detail-item-modern {
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+        }
+
+        .synthesis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+        @media (max-width: 640px) { .synthesis-grid { grid-template-columns: 1fr; } }
+        .synthesis-card ul { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+        .synthesis-card li { display: flex; align-items: flex-start; }
+        .synthesis-card .icon { width: 1rem; height: 1rem; margin-right: 0.75rem; flex-shrink: 0; margin-top: 0.25rem; }
+
+        .confidence-badge { background: rgba(255,255,255,0.1); color: var(--color-text-dim); padding: 0.25rem 0.5rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 500; }
+        .ethics-block { font-size: 0.875rem; color: var(--color-text-dimmer); line-height: 1.6; border-top: 1px solid var(--color-border); paddingTop: 1.5rem; }
+      `}</style>
+      <div className="modal-overlay" onClick={onClose}>
+        <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-header">
+            <h2 style={{margin: 0}}>Full Al-Ferasa Reading</h2>
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+              <button onClick={handleShare} className="btn btn-secondary" style={{ marginRight: '1rem' }}>
+                  <ShareIcon style={{width: '1.25rem', height: '1.25rem'}} />
+              </button>
+              <button onClick={handleExport} disabled={isExporting} className="btn btn-secondary">
+                  <DownloadIcon style={{width: '1.25rem', height: '1.25rem'}} />
+                  {isExporting ? "Exporting..." : t('exportFullReading', language)}
+              </button>
+              <button onClick={onClose} className="btn-secondary" style={{marginLeft: '1rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}}>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div className="modal-body">
+            <div className="modal-section">
+                <h3>Feature-by-Feature Reading</h3>
+                <div style={{display: 'flex', flexDirection: 'column', gap: '1rem'}}>
+                    {featureEntries}
+                </div>
+            </div>
+            
+            <div className="modal-section">
+                <h3>Synthesis</h3>
+                <div className="synthesis-grid">
+                    <div className="synthesis-card">
+                         <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
+                            <KeyStrengthsIcon className="icon" style={{color: '#86efac'}} />
+                            <h4 style={{margin: 0}}>Core Strengths</h4>
+                        </div>
+                         <ul>{synthesis.strengths.map(s => <li key={s}><span style={{color: '#86efac', marginRight: '0.5rem'}}>✓</span><span>{s}</span></li>)}</ul>
+                    </div>
+                     <div className="synthesis-card">
+                         <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
+                            <ConsiderIcon className="icon" style={{color: '#f87171'}} />
+                            <h4 style={{margin: 0}}>Potential Blind Spots</h4>
+                        </div>
+                         <ul>{synthesis.blind_spots.map(s => <li key={s}><span style={{color: '#f87171', marginRight: '0.5rem'}}>!</span><span>{s}</span></li>)}</ul>
+                    </div>
+                    <div className="synthesis-card" style={{gridColumn: '1 / -1'}}>
+                         <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
+                            <PracticalIcon className="icon" />
+                            <h4 style={{margin: 0}}>Actionable Tips</h4>
+                        </div>
+                         <ul>{synthesis.tips.map(s => <li key={s}><span style={{color: 'var(--accent-primary)', marginRight: '0.5rem'}}>›</span><span>{s}</span></li>)}</ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div className="modal-section ethics-block">
+                <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
+                    <PrivacyIcon className="icon" style={{color: 'var(--accent-primary)'}} />
+                    <h4 style={{margin: 0}}>Uncertainty & Ethics</h4>
+                </div>
+                <p>These insights are interpretive cues, not facts. Cultural expression styles, lighting, and momentary mood can alter appearance. This analysis is designed for self-reflection and personal growth. Please keep what resonates and discard the rest.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+};
+
+export default FullReadingModal;

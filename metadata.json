@@ -1,0 +1,7 @@
+{
+  "name": "Al-Ferasa AI: Life Map v3",
+  "description": "A privacy-first mobile app that scans a person’s face, analyzes facial landmarks on-device, and interprets them according to Al-Ferasa principles to generate a friendly, motivational “life map”.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}
