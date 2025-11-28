@@ -23,20 +23,6 @@
   margin: 0 auto;
 }
 
-.report-column {
-  display: flex;
-  flex-direction: column;
-  gap: var(--card-gap);
-}
-
-.lf-column {
-  max-width: 300px;
-  width: 100%;
-}
-
-.reading-column--left {
-  position: static;
-}
 
 /* Responsive Grid Adjustments */
 @media (max-width: 1024px) {
@@ -448,7 +434,7 @@
 .card--profile {
   padding-bottom: 1.5rem;
   background: rgba(15, 20, 32, 0.6);
-  border: 1px solid #D4AF37;
+  border: 1px solid var(--border-strong);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
 }
