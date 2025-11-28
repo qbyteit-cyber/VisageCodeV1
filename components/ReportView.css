@@ -3,7 +3,7 @@
 /* Variables for consistent spacing and styling */
 :root {
   --card-padding: 1.5rem;
-  --card-gap: 2rem;
+  --card-gap: 1.5rem;
   --element-spacing: 1rem;
   --element-spacing-sm: 0.5rem;
 }
