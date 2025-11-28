@@ -108,6 +108,18 @@ export interface CareerReadingReport {
     career_paths: CareerPathItem[];
 }
 
+// Types for the Career Resonance matches feature
+export interface CareerResonanceMatch {
+    title: string;
+    fit_score: number;
+    reason: string;
+    growth_tip: string;
+}
+
+export interface CareerResonanceResponse {
+    career_resonance: CareerResonanceMatch[];
+}
+
 // Types for the detailed "Full Reading" report
 interface FeatureDetail {
     obs: string;

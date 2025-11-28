@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { GoogleGenAI, Type } from '@google/genai';
 import type {
   CareerReadingReport,
+  CareerResonanceResponse,
   CompatibilityReport,
   FaceTraits,
   FullCompatibilityReport,
@@ -461,6 +462,58 @@ async function generateCareerReading(traits: FaceTraits, language: Language): Pr
   }
 }
 
+const careerResonanceMatchSchema = {
+  type: Type.OBJECT,
+  properties: {
+    title: { type: Type.STRING },
+    fit_score: { type: Type.NUMBER, description: 'Match score from 0-100' },
+    reason: { type: Type.STRING },
+    growth_tip: { type: Type.STRING },
+  },
+  required: ['title', 'fit_score', 'reason', 'growth_tip'],
+};
+
+const careerResonanceSchema = {
+  type: Type.OBJECT,
+  properties: {
+    career_resonance: { type: Type.ARRAY, items: careerResonanceMatchSchema },
+  },
+  required: ['career_resonance'],
+};
+
+async function generateCareerResonance(traits: FaceTraits, language: Language): Promise<CareerResonanceResponse> {
+  const ai = getGeminiClient();
+  const targetLanguage = getTargetLanguage(language);
+  const prompt = `
+        System: You are a career resonance analyst blending Al-Ferasa insights with practical career guidance. You receive PRE-EXTRACTED facial traits, not images. Base all reasoning only on these traits and avoid medical or demographic claims.
+
+        User Traits:
+        ${JSON.stringify(traits, null, 2)}
+
+        Task: Produce 4-6 "Career Resonance" matches in ${targetLanguage}. Each match should include:
+        - title: the role or path name (concise)
+        - fit_score: integer 0-100 indicating natural alignment
+        - reason: a brief explanation of why their tendencies resonate with this role
+        - growth_tip: one actionable tip to lean into or balance this path
+
+        Keep tone constructive and exploratory. Return a single JSON object that matches the provided schema exactly. Do not include markdown or extra commentary.
+    `;
+
+  let responseText = '';
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-flash-lite-latest',
+      contents: prompt,
+      config: { responseMimeType: 'application/json', responseSchema: careerResonanceSchema },
+    });
+    responseText = response.text;
+    return extractAndParseJson<CareerResonanceResponse>(responseText);
+  } catch (error) {
+    console.error('Error in generateCareerResonance. Raw response was:', responseText);
+    throw error;
+  }
+}
+
 const harshTruthSchema = {
   type: Type.OBJECT,
   properties: {
@@ -666,6 +719,7 @@ type ApiRequestBody =
   | { action: 'lifeMap'; traits: FaceTraits; language: Language }
   | { action: 'fullReading'; traits: FaceTraits; language: Language }
   | { action: 'careerReading'; traits: FaceTraits; language: Language }
+  | { action: 'careerResonance'; traits: FaceTraits; language: Language }
   | { action: 'harshTruth'; traits: FaceTraits; language: Language }
   | { action: 'compatibility'; traitsOne: FaceTraits; traitsTwo: FaceTraits; language: Language }
   | { action: 'fullCompatibility'; traitsOne: FaceTraits; traitsTwo: FaceTraits; language: Language }
@@ -695,6 +749,8 @@ async function dispatch(body: ApiRequestBody) {
       return generateFullReading(body.traits, body.language);
     case 'careerReading':
       return generateCareerReading(body.traits, body.language);
+    case 'careerResonance':
+      return generateCareerResonance(body.traits, body.language);
     case 'harshTruth':
       return generateHarshTruthReading(body.traits, body.language);
     case 'compatibility':

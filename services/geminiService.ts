@@ -1,5 +1,6 @@
 import type {
   CareerReadingReport,
+  CareerResonanceResponse,
   CompatibilityReport,
   FaceSnapshot,
   FaceTraits,
@@ -22,6 +23,7 @@ type ApiRequestPayload =
   | { action: 'harshTruth'; traits: FaceTraits; language: Language }
   | { action: 'compatibility'; traitsOne: FaceTraits; traitsTwo: FaceTraits; language: Language }
   | { action: 'fullCompatibility'; traitsOne: FaceTraits; traitsTwo: FaceTraits; language: Language }
+  | { action: 'careerResonance'; traits: FaceTraits; language: Language }
   | { action: 'innerCommand'; traits: FaceTraits; language: Language };
 
 async function sha256(str: string): Promise<string> {
@@ -119,3 +121,6 @@ export const generateFullCompatibilityReading = (traitsOne: FaceTraits, traitsTw
 
 export const generateInnerCommandReading = (traits: FaceTraits, language: Language) =>
   callGenerateEndpoint<InnerCommandReport>({ action: 'innerCommand', traits, language });
+
+export const generateCareerResonance = (traits: FaceTraits, language: Language) =>
+  callGenerateEndpoint<CareerResonanceResponse>({ action: 'careerResonance', traits, language });
