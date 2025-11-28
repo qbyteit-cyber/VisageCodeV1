@@ -1,6 +1,6 @@
 
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import { AlFerasaHeadIcon, PrivacyIcon, BookOpenIcon, BookmarkIcon } from './icons';
+import { AlFerasaHeadIcon, FaceIcon, PrivacyIcon, BookOpenIcon, BookmarkIcon } from './icons';
 import AboutModal from './AboutModal';
 import type { Language, LegalRoute } from '../types';
 import { t } from '../lib/translations';
@@ -96,7 +96,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
               </Suspense>
               <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
                 <div style={{ width: '6.5rem', height: '6.5rem', borderRadius: '50%', background: 'radial-gradient(circle at 30% 30%, rgba(236, 215, 164, 0.35), rgba(5, 7, 16, 0.6))', border: '1px solid rgba(217, 178, 95, 0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 30px rgba(217, 178, 95, 0.4)' }}>
-                  <AlFerasaHeadIcon style={{
+                  <FaceIcon style={{
                     width: '4.5rem',
                     height: '4.5rem',
                     color: 'var(--accent-primary)',
