@@ -15,4 +15,14 @@ export default defineConfig(() => ({
       '@': path.resolve('.'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vision: ['@mediapipe/tasks-vision'],
+          three: ['three'],
+        },
+      },
+    },
+  },
 }));

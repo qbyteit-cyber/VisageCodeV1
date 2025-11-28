@@ -1,6 +1,5 @@
 import type {
   CareerReadingReport,
-  CareerResonanceMatch,
   CompatibilityReport,
   FaceSnapshot,
   FaceTraits,
@@ -20,7 +19,6 @@ type ApiRequestPayload =
   | { action: 'lifeMap'; traits: FaceTraits; language: Language }
   | { action: 'fullReading'; traits: FaceTraits; language: Language }
   | { action: 'careerReading'; traits: FaceTraits; language: Language }
-  | { action: 'careerResonance'; traits: FaceTraits; language: Language }
   | { action: 'harshTruth'; traits: FaceTraits; language: Language }
   | { action: 'compatibility'; traitsOne: FaceTraits; traitsTwo: FaceTraits; language: Language }
   | { action: 'fullCompatibility'; traitsOne: FaceTraits; traitsTwo: FaceTraits; language: Language }
@@ -109,9 +107,6 @@ export const generateFullReading = (traits: FaceTraits, language: Language) =>
 
 export const generateCareerReading = (traits: FaceTraits, language: Language) =>
   callGenerateEndpoint<CareerReadingReport>({ action: 'careerReading', traits, language });
-
-export const generateCareerResonance = (traits: FaceTraits, language: Language) =>
-  callGenerateEndpoint<{ career_resonance: CareerResonanceMatch[] }>({ action: 'careerResonance', traits, language });
 
 export const generateHarshTruthReading = (traits: FaceTraits, language: Language) =>
   callGenerateEndpoint<HarshTruthReport>({ action: 'harshTruth', traits, language });

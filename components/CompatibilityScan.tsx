@@ -50,7 +50,7 @@ const ProfileBox: React.FC<{
             <div className={`profile-box ${data.image ? 'has-image' : ''}`}>
                 {data.image ? (
                     <>
-                        <img src={data.image} alt={`Person ${person}`} className="profile-image" />
+                        <img src={data.image} alt={`Person ${person}`} className="profile-image" loading="lazy" decoding="async" />
                         <div className="profile-status-overlay loaded">
                             <CheckCircleIcon />
                             <span>{t('statusReady', language)}</span>
