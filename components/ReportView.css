@@ -3,7 +3,7 @@
 /* Variables for consistent spacing and styling */
 :root {
   --card-padding: 1.5rem;
-  --card-gap: 1.5rem;
+  --card-gap: 2rem;
   --element-spacing: 1rem;
   --element-spacing-sm: 0.5rem;
 }
@@ -15,7 +15,7 @@
 /* Main Grid Layout */
 .report-main-grid {
   display: grid;
-  gap: 1.5rem;
+  gap: var(--card-gap);
   grid-template-columns: 1fr 1fr 1fr;
   align-items: start;
   /* Prevents items from stretching to fill row height */
