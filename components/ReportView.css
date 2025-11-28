@@ -16,7 +16,7 @@
 .report-main-grid {
   display: grid;
   gap: 1.5rem;
-  grid-template-columns: minmax(260px, 300px) 1fr 1fr;
+  grid-template-columns: 1fr 1fr 1fr;
   align-items: start; /* Prevents items from stretching to fill row height */
   max-width: 1200px;
   margin: 0 auto;
@@ -407,6 +407,10 @@
 
 .card--profile {
   padding-bottom: 1.5rem;
+  background: rgba(15, 20, 32, 0.6);
+  border: 1px solid #D4AF37;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 .profile-photo {
@@ -562,8 +566,8 @@
 
 .card--info {
   padding: 1.2rem 1.2rem;
-  background: radial-gradient(circle at 25% 25%, rgba(217, 178, 95, 0.18), rgba(10, 14, 26, 0.9) 60%, rgba(6, 8, 18, 0.96) 100%);
-  border: 1px solid var(--border-strong);
+  background: rgba(15, 20, 32, 0.6);
+  border: 1px solid #D4AF37;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 40px rgba(217, 178, 95, 0.12);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
