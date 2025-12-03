@@ -58,7 +58,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
             <div style={{ textAlign: 'left', padding: '0 0.5rem' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.4rem 0.8rem', borderRadius: '999px', border: '1px solid rgba(217, 178, 95, 0.35)', background: 'rgba(217, 178, 95, 0.08)', color: 'var(--accent-primary)', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '1.25rem' }}>
                 <PrivacyIcon style={{ width: '1rem', height: '1rem', color: 'var(--accent-primary)' }} />
-                Decode your essence
+                <span className="shine-text">Decode your essence</span>
               </div>
               <h1 style={{
                 color: 'var(--color-text)',
