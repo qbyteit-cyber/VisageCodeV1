@@ -10,15 +10,16 @@
   },
   "dependencies": {
     "@google/genai": "^1.27.0",
+    "@mediapipe/tasks-vision": "^0.10.22-rc.20250304",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
-    "@mediapipe/tasks-vision": "^0.10.22-rc.20250304",
     "three": "^0.169.0"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
     "@vercel/node": "^3.2.7",
     "@vitejs/plugin-react": "^5.0.0",
+    "shadcn": "^3.5.1",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
   }
