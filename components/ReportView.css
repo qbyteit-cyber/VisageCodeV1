@@ -15,13 +15,18 @@
 /* Main Grid Layout (Top Row) */
 .topRow {
   display: grid;
-  grid-template-columns: auto auto auto;
+  grid-template-columns: minmax(320px, 360px) minmax(320px, 360px) minmax(360px, 420px);
   column-gap: 48px;
   row-gap: var(--card-gap);
   justify-content: center;
   align-items: start;
   max-width: 1200px;
   margin: 2.5rem auto 0 auto;
+}
+
+.topRow > * {
+  align-self: flex-start;
+  margin-top: 0;
 }
 
 
