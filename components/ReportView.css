@@ -43,7 +43,7 @@
 }
 @media (max-width: 768px) {
   .report-view-container {
-    padding: 1rem 1rem 1.5rem;
+    padding: 1rem 1.25rem 1.5rem;
   }
   .report-main-grid {
     display: flex;
@@ -51,6 +51,7 @@
     align-items: center;
     gap: 1.25rem;
     width: 100%;
+    padding: 0 0.25rem;
   }
   .lf-column {
     max-width: 460px;
@@ -63,8 +64,9 @@
   .report-column .card,
   .lf-column .reading-card,
   .report-column .reading-card {
-    width: min(100%, 440px);
-    max-width: 440px;
+    box-sizing: border-box;
+    width: calc(100% - 1rem);
+    max-width: 420px;
     margin-left: auto;
     margin-right: auto;
   }
