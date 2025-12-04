@@ -65,7 +65,7 @@
   .lf-column .reading-card,
   .report-column .reading-card {
     box-sizing: border-box;
-    width: calc(100% - 1rem);
+    width: calc(100% - 2rem);
     max-width: 420px;
     margin-left: auto;
     margin-right: auto;
