@@ -44,6 +44,14 @@
 @media (max-width: 768px) {
   .report-main-grid {
     grid-template-columns: 1fr;
+    justify-items: center;
+  }
+  .lf-column {
+    max-width: 520px;
+    width: 100%;
+  }
+  .reading-card {
+    width: 100%;
   }
 }
 @media (min-width: 1024px) {
