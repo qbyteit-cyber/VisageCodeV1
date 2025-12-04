@@ -7,9 +7,9 @@
   position: fixed;
   inset: 0;
   z-index: 1000;
-  background-color: rgba(5, 7, 16, 0.6);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  background-color: rgba(5, 7, 16, 0.35);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   animation: tour-fade-in 0.3s ease-out;
 }
 
@@ -21,7 +21,7 @@
 .tour-highlight {
   position: absolute;
   border-radius: 12px;
-  box-shadow: 0 0 0 9999px rgba(5, 7, 16, 0.75), 0 0 20px 5px rgba(217, 178, 95, 0.5);
+  box-shadow: 0 0 0 9999px rgba(5, 7, 16, 0.5), 0 0 20px 5px rgba(217, 178, 95, 0.45);
   transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none; /* Allows clicks to pass through to the element behind if needed, though overlay prevents it */
 }
@@ -29,6 +29,8 @@
 .tour-tooltip {
   position: absolute;
   width: var(--tooltip-width);
+  max-width: min(92vw, 360px);
+  min-width: min(88vw, 320px);
   background: var(--card-glass-strong);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);

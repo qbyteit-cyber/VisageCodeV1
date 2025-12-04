@@ -81,17 +81,12 @@ const OnboardingTour: React.FC<OnboardingTourProps> = ({
     return null;
   }
 
-  const tooltipStyle: React.CSSProperties = {};
+  const tooltipStyle: React.CSSProperties = {
+    top: '50%',
+    left: '50%',
+    transform: 'translate(-50%, -50%)',
+  };
   const tooltipOnTop = targetRect.top > window.innerHeight / 2;
-
-  if (tooltipOnTop) {
-    tooltipStyle.bottom = `${window.innerHeight - targetRect.top + 16}px`;
-  } else {
-    tooltipStyle.top = `${targetRect.top + targetRect.height + 16}px`;
-  }
-  
-  tooltipStyle.left = `max(16px, min(calc(100vw - 16px - var(--tooltip-width)), ${targetRect.left + targetRect.width / 2 - 150}px))`;
-
 
   return (
     <div className="tour-overlay">
