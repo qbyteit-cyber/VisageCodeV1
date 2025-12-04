@@ -114,7 +114,7 @@ const ReportView: React.FC<ReportViewProps> = ({
 
   return (
     <div className="animate-fade-in-scale report-view-container">
-      <div className="report-main-grid">
+      <div className="topRow">
         {/* Column 1 */}
         <aside className="report-column lf-column reading-column--left">
           <div className="leftColumn">

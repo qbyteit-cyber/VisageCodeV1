@@ -12,29 +12,29 @@
   padding: 1rem 0;
 }
 
-/* Main Grid Layout */
-.report-main-grid {
+/* Main Grid Layout (Top Row) */
+.topRow {
   display: grid;
-  grid-template-columns: minmax(320px, 340px) minmax(340px, 360px) 1fr;
-  column-gap: 3rem;
+  grid-template-columns: auto auto auto;
+  column-gap: 48px;
   row-gap: var(--card-gap);
+  justify-content: center;
   align-items: start;
-  /* Prevents items from stretching to fill row height */
-  max-width: 1320px;
-  margin: 0 auto;
+  max-width: 1200px;
+  margin: 2.5rem auto 0 auto;
 }
 
 
 /* Responsive Grid Adjustments */
 @media (max-width: 1024px) {
-  .report-main-grid {
-    grid-template-columns: minmax(300px, 340px) 1fr;
+  .topRow {
+    grid-template-columns: repeat(2, minmax(280px, 1fr));
     column-gap: 2rem;
   }
 }
 
 @media (max-width: 768px) {
-  .report-main-grid {
+  .topRow {
     grid-template-columns: 1fr;
   }
 }
@@ -79,7 +79,7 @@
 
 
 /* General Card Styling */
-.report-main-grid .glass-panel {
+.topRow .glass-panel {
   padding: var(--card-padding);
   display: flex;
   flex-direction: column;
