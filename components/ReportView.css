@@ -15,11 +15,12 @@
 /* Main Grid Layout */
 .report-main-grid {
   display: grid;
-  gap: var(--card-gap);
-  grid-template-columns: 1fr 1fr 1fr;
+  grid-template-columns: minmax(320px, 340px) minmax(340px, 360px) 1fr;
+  column-gap: 3rem;
+  row-gap: var(--card-gap);
   align-items: start;
   /* Prevents items from stretching to fill row height */
-  max-width: 1200px;
+  max-width: 1320px;
   margin: 0 auto;
 }
 
@@ -27,7 +28,8 @@
 /* Responsive Grid Adjustments */
 @media (max-width: 1024px) {
   .report-main-grid {
-    grid-template-columns: minmax(240px, 320px) 1fr;
+    grid-template-columns: minmax(300px, 340px) 1fr;
+    column-gap: 2rem;
   }
 }
 
@@ -43,6 +45,24 @@
     top: 1.5rem;
     align-self: flex-start;
   }
+}
+
+.leftColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  align-items: stretch;
+}
+
+.leftColumn .card,
+.leftColumn .glass-panel {
+  width: 100%;
+}
+
+.traitsStack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 /* Animation for Cards */
@@ -595,7 +615,7 @@
 }
 
 .card--info {
-  padding: 1.2rem 1.2rem;
+  padding: 1.25rem 1.5rem;
   background: radial-gradient(circle at 25% 25%, rgba(217, 178, 95, 0.18), rgba(10, 14, 26, 0.94) 55%, rgba(6, 8, 18, 0.96) 100%);
   border: 1px solid var(--border-strong);
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55), 0 0 40px rgba(217, 178, 95, 0.12);

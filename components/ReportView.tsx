@@ -117,101 +117,105 @@ const ReportView: React.FC<ReportViewProps> = ({
       <div className="report-main-grid">
         {/* Column 1 */}
         <aside className="report-column lf-column reading-column--left">
-          <AnimatedCard data-tour-id="report-image-card" className="card card--profile reading-card" delay={0}>
-            <div
-              className="profile-photo selfie-frame"
-              style={{ backgroundImage: `url(${report.image})` }}
-              aria-label="User analysis"
-            />
-            <p className="profile-date">
-              {t('reportAnalyzedOn', language)} {new Date(report.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
-            </p>
-            <div className="card-actions">
-              <button
-                  onClick={onRevealFullReading}
-                  disabled={isFullReadingLoading || isCareerReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
-                  className="btn lf-btn btn--primary"
-              >
-                  {isFullReadingLoading ? t('reportGenerating', language) : t('reportRevealButton', language)}
-              </button>
-              {fullReadingError && <p className="report-error-message">{fullReadingError}</p>}
-              <button
-                  onClick={onRevealCareerPath}
-                  disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
-                  className="btn lf-btn btn--secondary"
-              >
-                  {isCareerReadingLoading ? t('reportGeneratingCareer', language) : t('reportRevealCareerButton', language)}
-              </button>
-              {careerReadingError && <p className="report-error-message">{careerReadingError}</p>}
-              <button
-                  onClick={onRevealHarshTruth}
-                  disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
-                  className="btn lf-btn btn--secondary"
-              >
-                  {isHarshTruthLoading ? t('reportGeneratingHarshTruth', language) : t('reportRevealHarshTruthButton', language)}
-              </button>
-              {harshTruthError && <p className="report-error-message">{harshTruthError}</p>}
-              <button
-                  onClick={onRevealInnerCommand}
-                  disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
-                  className="btn lf-btn btn--secondary"
-              >
-                  {isInnerCommandLoading ? t('reportGeneratingInnerCommand', language) : t('reportRevealInnerCommandButton', language)}
-              </button>
-              {innerCommandError && <p className="report-error-message">{innerCommandError}</p>}
-              <button
-                  onClick={onStartCompatibilityScan}
-                  disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
-                  className="btn lf-btn btn--ghost"
-              >
-                  {t('compatibilityScanButton', language)}
-              </button>
-            </div>
-          </AnimatedCard>
+          <div className="leftColumn">
+            <AnimatedCard data-tour-id="report-image-card" className="card card--profile reading-card" delay={0}>
+              <div
+                className="profile-photo selfie-frame"
+                style={{ backgroundImage: `url(${report.image})` }}
+                aria-label="User analysis"
+              />
+              <p className="profile-date">
+                {t('reportAnalyzedOn', language)} {new Date(report.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+              </p>
+              <div className="card-actions">
+                <button
+                    onClick={onRevealFullReading}
+                    disabled={isFullReadingLoading || isCareerReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
+                    className="btn lf-btn btn--primary"
+                >
+                    {isFullReadingLoading ? t('reportGenerating', language) : t('reportRevealButton', language)}
+                </button>
+                {fullReadingError && <p className="report-error-message">{fullReadingError}</p>}
+                <button
+                    onClick={onRevealCareerPath}
+                    disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
+                    className="btn lf-btn btn--secondary"
+                >
+                    {isCareerReadingLoading ? t('reportGeneratingCareer', language) : t('reportRevealCareerButton', language)}
+                </button>
+                {careerReadingError && <p className="report-error-message">{careerReadingError}</p>}
+                <button
+                    onClick={onRevealHarshTruth}
+                    disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
+                    className="btn lf-btn btn--secondary"
+                >
+                    {isHarshTruthLoading ? t('reportGeneratingHarshTruth', language) : t('reportRevealHarshTruthButton', language)}
+                </button>
+                {harshTruthError && <p className="report-error-message">{harshTruthError}</p>}
+                <button
+                    onClick={onRevealInnerCommand}
+                    disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
+                    className="btn lf-btn btn--secondary"
+                >
+                    {isInnerCommandLoading ? t('reportGeneratingInnerCommand', language) : t('reportRevealInnerCommandButton', language)}
+                </button>
+                {innerCommandError && <p className="report-error-message">{innerCommandError}</p>}
+                <button
+                    onClick={onStartCompatibilityScan}
+                    disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
+                    className="btn lf-btn btn--ghost"
+                >
+                    {t('compatibilityScanButton', language)}
+                </button>
+              </div>
+            </AnimatedCard>
 
-          <AnimatedCard className="card card--info" delay={150}>
-            <div className="card-header lf-card-header">
-              <div className="card-icon">
-                <KeyStrengthsIcon className="icon" />
-              </div>
-              <h3 className="card-title">{t('reportKeyStrengths', language)}</h3>
-            </div>
-            <ul className="bullet-list">
-              {report.strengths.map((strength) => (
-                <li key={strength}>{strength}</li>
-              ))}
-            </ul>
-          </AnimatedCard>
-          
-          <AnimatedCard className="card card--info" delay={250}>
-              <div className="card-header lf-card-header">
-                <div className="card-icon">
-                  <MotivatesIcon className="icon" />
+            <div className="traitsStack">
+              <AnimatedCard className="card card--info" delay={150}>
+                <div className="card-header lf-card-header">
+                  <div className="card-icon">
+                    <KeyStrengthsIcon className="icon" />
+                  </div>
+                  <h3 className="card-title">{t('reportKeyStrengths', language)}</h3>
                 </div>
-                <h3 className="card-title">{t('reportMotivates', language)}</h3>
-              </div>
-              <ul className="bullet-list">
-                {report.motivations.map(item => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-          </AnimatedCard>
-          <AnimatedCard className="card card--info" delay={300}>
-              <div className="card-header lf-card-header">
-                <div className="card-icon">
-                  <ConsiderIcon className="icon" />
-                </div>
-                <h3 className="card-title">{t('reportConsider', language)}</h3>
-              </div>
-              <ul className="bullet-list">
-                  {report.thingsToConsider.map((item) => (
-                      <li key={item.title}>
-                          <strong>{item.title}</strong>
-                          <p className="bullet-subtext">{item.description}</p>
-                      </li>
+                <ul className="bullet-list">
+                  {report.strengths.map((strength) => (
+                    <li key={strength}>{strength}</li>
                   ))}
-              </ul>
-          </AnimatedCard>
+                </ul>
+              </AnimatedCard>
+              
+              <AnimatedCard className="card card--info" delay={250}>
+                  <div className="card-header lf-card-header">
+                    <div className="card-icon">
+                      <MotivatesIcon className="icon" />
+                    </div>
+                    <h3 className="card-title">{t('reportMotivates', language)}</h3>
+                  </div>
+                  <ul className="bullet-list">
+                    {report.motivations.map(item => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+              </AnimatedCard>
+              <AnimatedCard className="card card--info" delay={300}>
+                  <div className="card-header lf-card-header">
+                    <div className="card-icon">
+                      <ConsiderIcon className="icon" />
+                    </div>
+                    <h3 className="card-title">{t('reportConsider', language)}</h3>
+                  </div>
+                  <ul className="bullet-list">
+                      {report.thingsToConsider.map((item) => (
+                          <li key={item.title}>
+                              <strong>{item.title}</strong>
+                              <p className="bullet-subtext">{item.description}</p>
+                          </li>
+                      ))}
+                  </ul>
+              </AnimatedCard>
+            </div>
+          </div>
         </aside>
 
         {/* Column 2 */}
