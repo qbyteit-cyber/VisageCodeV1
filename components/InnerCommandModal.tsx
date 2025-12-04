@@ -83,6 +83,18 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
 
   const { analysis, friction, mandate } = buildSections(reading.reading);
 
+  const splitIntoChunks = (text: string, maxSentences = 4) => {
+    const sentences = text
+      .replace(/\s+/g, ' ')
+      .split(/(?<=[.!?])\s+/)
+      .filter(Boolean);
+    const chunks: string[] = [];
+    for (let i = 0; i < sentences.length; i += maxSentences) {
+      chunks.push(sentences.slice(i, i + maxSentences).join(' '));
+    }
+    return chunks;
+  };
+
 
   return (
     <>
@@ -94,11 +106,13 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
           padding: 1rem; animation: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .modal-content-command {
-          background: radial-gradient(ellipse at top, #1e1b4b 0%, var(--color-bg) 70%);
-          border: 1px solid rgba(99, 102, 241, 0.3);
-          border-radius: 1.25rem; padding: 2rem; width: 100%; max-width: 42rem;
+          background: radial-gradient(140% 140% at 50% 0%, rgba(217,178,95,0.08), rgba(12,15,26,0.96));
+          border: 1px solid rgba(217, 178, 95, 0.28);
+          border-radius: 1.5rem; padding: 2rem; width: 100%; max-width: 46rem;
           max-height: 90vh; overflow-y: auto;
-          box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+          box-shadow:
+            0 24px 70px rgba(0,0,0,0.55),
+            inset 0 1px 0 rgba(255,255,255,0.06);
           animation: slide-in-down-modal 0.5s cubic-bezier(0.16, 1, 0.3, 1);
         }
         @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
@@ -106,21 +120,31 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
         
         .modal-header-command {
             display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid rgba(99, 102, 241, 0.3);
+            border-bottom: 1px solid rgba(217, 178, 95, 0.25);
             padding-bottom: 1rem; margin-bottom: 1.5rem;
         }
         .modal-header-command h2 {
-            color: #a5b4fc;
-            text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+            color: var(--accent-primary);
+            text-shadow: 0 0 12px rgba(217, 178, 95, 0.35);
             margin: 0;
+            letter-spacing: 0.1em;
+            font-size: 1.4rem;
         }
         .modal-body-command {
-          padding: 0 40px;
-          color: #E0E0E0;
-          font-size: 1.1rem;
+          padding: 0 8px;
+          color: var(--color-text);
+          font-size: 1rem;
           line-height: 1.7;
         }
-        .reading-section-command { margin-bottom: 1.5rem; }
+        .reading-section-command {
+          margin-bottom: 1.5rem;
+          padding-top: 1rem;
+          border-top: 1px solid rgba(217, 178, 95, 0.18);
+        }
+        .reading-section-command:first-of-type {
+          border-top: none;
+          padding-top: 0;
+        }
         .reading-section-command h3 {
             color: var(--accent-primary);
             margin: 0 0 0.6rem 0;
@@ -128,12 +152,13 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
             text-transform: uppercase;
             letter-spacing: 0.08em;
             font-family: var(--font-display, 'Cinzel', serif);
+            opacity: 0.9;
         }
         .reading-section-command p {
-            color: #E0E0E0;
-            font-size: 1.1rem;
+            color: var(--color-text-dim);
+            font-size: 1rem;
             line-height: 1.7;
-            margin: 0;
+            margin: 0 0 0.9rem 0;
         }
         .pull-quote {
           text-align: center;
@@ -149,19 +174,30 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
           background: linear-gradient(90deg, rgba(217,178,95,0.04), transparent);
           color: #f2efe6;
         }
+        .modal-actions-command button {
+          color: var(--color-text);
+          background: rgba(255, 255, 255, 0.05);
+          border: 1px solid rgba(217, 178, 95, 0.18);
+          border-radius: 999px;
+          transition: all 180ms ease;
+        }
+        .modal-actions-command button:hover {
+          background: rgba(217, 178, 95, 0.12);
+          color: var(--accent-primary);
+        }
       `}</style>
       <div className="modal-overlay" onClick={onClose}>
         <div className="modal-content-command" onClick={(e) => e.stopPropagation()}>
           <div className="modal-header-command">
             <h2>{t('innerCommandModalTitle', language)}</h2>
-             <div>
-                <button onClick={handleShare} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)' }}>
+             <div className="modal-actions-command">
+                <button onClick={handleShare} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.05)' }}>
                     <ShareIcon style={{width: '1.25rem', height: '1.25rem'}} />
                 </button>
-                <button onClick={handleExport} disabled={isExporting} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)' }}>
+                <button onClick={handleExport} disabled={isExporting} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.05)' }}>
                     <DownloadIcon style={{width: '1.25rem', height: '1.25rem'}} />
                 </button>
-                <button onClick={onClose} className="btn-secondary" style={{padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}}>
+                <button onClick={onClose} className="btn-secondary" style={{padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.05)'}}>
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
@@ -172,20 +208,17 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
             {analysis && (
               <div className="reading-section-command">
                 <h3>The Analysis</h3>
-                <p>{analysis}</p>
+                {splitIntoChunks(analysis).map((chunk, idx) => (
+                  <p key={`analysis-${idx}`}>{chunk}</p>
+                ))}
               </div>
             )}
             {friction && (
               <div className="reading-section-command">
                 <h3>The Core Friction</h3>
                 <div>
-                  {friction.split('You mistake endurance for action.').map((chunk, idx, arr) => (
-                    <React.Fragment key={idx}>
-                      {chunk && <p style={{ marginBottom: idx < arr.length - 1 ? '1rem' : 0 }}>{chunk.trim()}</p>}
-                      {idx < arr.length - 1 && (
-                        <div className="pull-quote">You mistake endurance for action.</div>
-                      )}
-                    </React.Fragment>
+                  {splitIntoChunks(friction).map((chunk, idx) => (
+                    <p key={`friction-${idx}`}>{chunk}</p>
                   ))}
                 </div>
               </div>
@@ -193,7 +226,9 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
             {mandate && (
               <div className="reading-section-command">
                 <h3>The Mandate</h3>
-                <p className="mandate-block">{mandate}</p>
+                {splitIntoChunks(mandate, 3).map((chunk, idx) => (
+                  <p key={`mandate-${idx}`} className="mandate-block">{chunk}</p>
+                ))}
               </div>
             )}
           </div>
