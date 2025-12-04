@@ -47,11 +47,20 @@
     justify-items: center;
   }
   .lf-column {
-    max-width: 520px;
+    max-width: 460px;
     width: 100%;
   }
-  .reading-card {
+  .report-column {
     width: 100%;
+  }
+  .lf-column .card,
+  .report-column .card,
+  .lf-column .reading-card,
+  .report-column .reading-card {
+    width: 100%;
+    max-width: 440px;
+    margin-left: auto;
+    margin-right: auto;
   }
 }
 @media (min-width: 1024px) {
