@@ -15,12 +15,12 @@
 /* Main Grid Layout (Top Row) */
 .topRow {
   display: grid;
-  grid-template-columns: minmax(320px, 360px) minmax(320px, 360px) minmax(360px, 420px);
+  grid-template-columns: repeat(3, minmax(340px, 380px)); /* equal widths */
   column-gap: 48px;
   row-gap: var(--card-gap);
   justify-content: center;
   align-items: start;
-  max-width: 1200px;
+  max-width: 1260px;
   margin: 2.5rem auto 0 auto;
 }
 
