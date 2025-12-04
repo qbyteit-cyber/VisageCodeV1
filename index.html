@@ -177,42 +177,51 @@
       .btn-primary {
         position: relative;
         overflow: hidden;
-        background: linear-gradient(135deg, #fbd45d 0%, #f99c27 48%, #fbd45d 100%);
-        color: #1b1206;
-        border: 1px solid #f6c14b;
-        box-shadow: 0 10px 26px rgba(249, 156, 39, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        background: linear-gradient(145deg, #3b3b3b 0%, #1c1c1c 45%, #0f0f0f 100%);
+        color: #d8d8d8;
+        border: 1px solid #1a1a1a;
+        box-shadow:
+          0 14px 32px rgba(0, 0, 0, 0.65),
+          0 4px 10px rgba(0, 0, 0, 0.5),
+          inset 0 1px 1px rgba(255, 255, 255, 0.08),
+          inset 0 -2px 6px rgba(0, 0, 0, 0.55);
       }
       .btn-primary::before {
         content: "";
         position: absolute;
-        inset: -35% -20%;
-        background: radial-gradient(circle, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0) 60%);
-        z-index: -1;
+        inset: 4px 8px 48% 8px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0));
         border-radius: inherit;
-        transition: all 0.2s ease;
-        opacity: 0;
+        opacity: 0.9;
+        pointer-events: none;
       }
       .btn-primary::after {
         content: "";
         position: absolute;
-        inset: 0;
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
-        border-radius: inherit;
-        opacity: 0.8;
+        inset: 46% 10px 6px 10px;
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.55));
+        border-radius: 999px;
+        filter: blur(0.4px);
+        opacity: 0.9;
         pointer-events: none;
       }
       .btn-primary:hover:not(:disabled) {
         transform: translateY(-1px) scale(1.01);
-        box-shadow: 0 14px 32px rgba(249, 156, 39, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5);
-        color: #130d04;
-      }
-      .btn-primary:hover::before {
-        opacity: 1;
-        transform: scale(1.05);
+        box-shadow:
+          0 16px 36px rgba(0, 0, 0, 0.7),
+          0 6px 14px rgba(0, 0, 0, 0.55),
+          inset 0 1px 1px rgba(255, 255, 255, 0.1),
+          inset 0 -2px 6px rgba(0, 0, 0, 0.6);
+        color: #e6e6e6;
       }
       .btn-primary:active:not(:disabled) {
         transform: translateY(2px);
-        box-shadow: 0 6px 14px rgba(249, 156, 39, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        box-shadow:
+          0 10px 22px rgba(0, 0, 0, 0.65),
+          0 3px 8px rgba(0, 0, 0, 0.55),
+          inset 0 1px 1px rgba(255, 255, 255, 0.08),
+          inset 0 -3px 8px rgba(0, 0, 0, 0.7);
       }
       .btn-primary svg {
         fill: currentColor;
