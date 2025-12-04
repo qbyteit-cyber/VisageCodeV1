@@ -1,0 +1,102 @@
+
+:root {
+  --tooltip-width: 300px;
+}
+
+.tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background-color: rgba(5, 7, 16, 0.6);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: tour-fade-in 0.3s ease-out;
+}
+
+@keyframes tour-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.tour-highlight {
+  position: absolute;
+  border-radius: 12px;
+  box-shadow: 0 0 0 9999px rgba(5, 7, 16, 0.75), 0 0 20px 5px rgba(217, 178, 95, 0.5);
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none; /* Allows clicks to pass through to the element behind if needed, though overlay prevents it */
+}
+
+.tour-tooltip {
+  position: absolute;
+  width: var(--tooltip-width);
+  background: var(--card-glass-strong);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(217, 178, 95, 0.35);
+  border-radius: 1rem;
+  box-shadow: 0 18px 40px 0 rgba(0, 0, 0, 0.55);
+  padding: 1.5rem;
+  z-index: 1001;
+  transition: opacity 0.3s ease-out, transform 0.3s ease-out;
+  animation: tour-slide-in 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes tour-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tour-tooltip h4 {
+  margin: 0 0 0.75rem 0;
+  color: var(--accent-primary);
+  font-size: 1.25rem;
+}
+
+.tour-tooltip p {
+  margin: 0 0 1.5rem 0;
+  color: var(--color-text-dim);
+  line-height: 1.6;
+}
+
+.tour-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tour-step-buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.tour-skip-btn {
+  background: none;
+  border: none;
+  color: var(--color-text-dimmer);
+  cursor: pointer;
+  font-size: 0.875rem;
+  padding: 0.5rem;
+  transition: color 0.2s ease;
+}
+
+.tour-skip-btn:hover {
+  color: var(--color-text-dim);
+}
+
+.tour-step-counter {
+  position: absolute;
+  top: 1rem;
+  right: 1.25rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--color-text-dimmer);
+  background: rgba(5, 7, 16, 0.55);
+  padding: 0.2rem 0.5rem;
+  border-radius: 99px;
+}

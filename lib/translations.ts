@@ -1,0 +1,615 @@
+import type { Language } from '../types';
+
+type TranslationKeys = {
+  errorCameraAccess: string;
+  errorCameraDenied: string;
+  errorCameraNotFound: string;
+  errorCameraInUse: string;
+  errorApi: string;
+  errorApiModule: string;
+
+  errorGeneric: string;
+  errorTitle: string;
+  tryAgain: string;
+  analyzingTitle: string;
+  analyzingSubtitle: string;
+  welcomeTitle: string;
+  welcomeSubtitle: string;
+  beginReading: string;
+  learnAbout: string;
+  privacyFirst: string;
+  cameraInitializing: string;
+  cameraFrameFace: string;
+  cameraAlign: string;
+  cameraSteady: string;
+  cameraNoFace: string;
+  cameraMultipleFaces: string;
+  cameraMoveCloser: string;
+  cameraMoveBack: string;
+  cameraCenterFace: string;
+  cameraErrorTitle: string;
+  goBack: string;
+  reportAnalyzedOn: string;
+  reportRevealButton: string;
+  reportGenerating: string;
+  reportRevealCareerButton: string;
+  reportGeneratingCareer: string;
+  reportRevealPersonalityButton: string;
+  reportKeyStrengths: string;
+  reportPersonalityProfile: string;
+  reportCareerPaths: string;
+  reportMatch: string;
+  reportMotivates: string;
+  reportConsider: string;
+  reportNewReading: string;
+  reportBackToHome: string;
+  savedReadings: string;
+  historyTitle: string;
+  historySubtitle: string;
+  historyEmpty: string;
+  historyEmptyNote: string;
+  historyBackToHome: string;
+  exportFullReading: string;
+  reportRevealHarshTruthButton: string;
+  reportGeneratingHarshTruth: string;
+  harshTruthModalTitle: string;
+  harshTruthModalDisclaimer: string;
+  harshTruthCore: string;
+  harshTruthObservation: string;
+  harshTruthManifestation: string;
+  harshTruthAdvice: string;
+  compatibilityScanButton: string;
+  compatibilityTitle: string;
+  compatibilitySubtitle: string;
+  personOne: string;
+  personTwo: string;
+  readyToScan: string;
+  tapToScan: string;
+  scanFace: string;
+  uploadPhoto: string;
+  generateHarmonyReport: string;
+  compatibilityReportTitle: string;
+  harmonyScore: string;
+  compatibilitySummary: string;
+  compatibilityStrengths: string;
+  compatibilityChallenges: string;
+  statusReady: string;
+  statusPending: string;
+  generateFullHarmonyReportButton: string;
+  generatingFullHarmonyReport: string;
+  fullHarmonyReportTitle: string;
+  downloadAsPDF: string;
+  downloadingPDF: string;
+  sectionSynthesis: string;
+  sectionPersonOneAnalysis: string;
+  sectionPersonTwoAnalysis: string;
+  sectionRelationalDynamics: string;
+  subSectionCommunication: string;
+  subSectionEmotionalResonance: string;
+  subSectionConflictResolution: string;
+  sectionLongTermPotential: string;
+  sectionClosingThoughts: string;
+  shareReport: string;
+  shareTitle: string;
+  shareText: string;
+  shareError: string;
+  shareTextCopied: string;
+  shareCopyError: string;
+  tourWelcomeTitle: string;
+  tourWelcomeContent: string;
+  tourLanguageTitle: string;
+  tourLanguageContent: string;
+  tourLearnTitle: string;
+  tourLearnContent: string;
+  tourScanTitle: string;
+  tourScanContent: string;
+  tourReportTitle: string;
+  tourReportContent: string;
+  tourPersonalityTitle: string;
+  tourPersonalityContent: string;
+  tourCareerTitle: string;
+  tourCareerContent: string;
+  tourEndTitle: string;
+  tourEndContent: string;
+  tourNext: string;
+  tourPrev: string;
+  tourFinish: string;
+  tourSkip: string;
+  innerCommandModalTitle: string;
+  reportRevealInnerCommandButton: string;
+  reportGeneratingInnerCommand: string;
+  clearHistoryButton: string;
+  clearHistoryConfirmation: string;
+  clearHistoryError: string;
+};
+
+const translations: Record<Language, TranslationKeys> = {
+  en: {
+    errorCameraAccess: "Could not access camera.",
+    errorCameraDenied: "Camera access was denied. To use this feature, please grant camera permission in your browser's site settings, then try again.",
+    errorCameraNotFound: "No camera was found. Please ensure a camera is connected and enabled.",
+    errorCameraInUse: "The camera could not be started. It might be in use by another application, or a hardware issue may have occurred. Please close other applications that might be using the camera and try again.",
+    errorApi: "Failed to communicate with the AI. Please check your connection and try again.",
+    errorApiModule: "Could not generate the reading.",
+    errorGeneric: "An unexpected error occurred. Please try again.",
+    errorTitle: "An Error Occurred",
+    tryAgain: "Try Again",
+    analyzingTitle: "Analyzing Your Features...",
+    analyzingSubtitle: "The cosmos is reflecting on your journey.",
+    welcomeTitle: "Every face hides a story.",
+    welcomeSubtitle: "The ancient art of Al-Ferasa reads the map of your life, written in the lines of your face. Discover your journey.",
+    beginReading: "Begin Reading",
+    learnAbout: "Learn About Al-Ferasa",
+    privacyFirst: "Privacy First: No photos are ever stored or uploaded.",
+    cameraInitializing: "Initializing camera...",
+    cameraFrameFace: "Frame your face in the outline.",
+    cameraAlign: "Align your face in the outline.",
+    cameraSteady: "Ready to Capture",
+    cameraNoFace: "Please show your face.",
+    cameraMultipleFaces: "Please show only one face.",
+    cameraMoveCloser: "Move a bit closer.",
+    cameraMoveBack: "Move back slightly.",
+    cameraCenterFace: "Center your face in the outline.",
+    cameraErrorTitle: "Camera Error",
+    goBack: "Go Back",
+    reportAnalyzedOn: "Analyzed on",
+    reportRevealButton: "Reveal My Full Reading",
+    reportGenerating: "Generating...",
+    reportRevealCareerButton: "Reveal Career Path",
+    reportGeneratingCareer: "Generating Paths...",
+    reportRevealPersonalityButton: "Reveal Personality Profile",
+    reportKeyStrengths: "Key Strengths",
+    reportPersonalityProfile: "Personality Profile",
+    reportCareerPaths: "Career Paths",
+    reportMatch: "match",
+    reportMotivates: "What Motivates You",
+    reportConsider: "Things to Consider",
+    reportNewReading: "Take Another Reading",
+    reportBackToHome: "Back to Home",
+    savedReadings: "Saved Readings",
+    historyTitle: "Saved Readings",
+    historySubtitle: "Revisit your past life maps to reflect on your journey and growth.",
+    historyEmpty: "You have no saved readings yet.",
+    historyEmptyNote: "After a reading, it will be automatically saved here.",
+    historyBackToHome: "Back to Home",
+    exportFullReading: "Export Full Reading",
+    reportRevealHarshTruthButton: "Reveal My Harsh Truth",
+    reportGeneratingHarshTruth: "Revealing Truth...",
+    harshTruthModalTitle: "A Direct Reflection",
+    harshTruthModalDisclaimer: "This reading is direct for the sake of clarity and growth. It is not a judgment, but an observation to empower self-awareness. Take what resonates.",
+    harshTruthCore: "The Core Truth",
+    harshTruthObservation: "Observation",
+    harshTruthManifestation: "How It Manifests",
+    harshTruthAdvice: "Actionable Advice",
+    compatibilityScanButton: "Compatibility Scan",
+    compatibilityTitle: "COMPATIBILITY SCAN",
+    compatibilitySubtitle: "Compare two insight profiles to discover your harmony",
+    personOne: "PERSON ONE",
+    personTwo: "PERSON TWO",
+    readyToScan: "Ready to Scan",
+    tapToScan: "Tap the button below to open your camera",
+    scanFace: "Scan Face",
+    uploadPhoto: "Upload Photo",
+    generateHarmonyReport: "Generate Harmony Report",
+    compatibilityReportTitle: "Harmony Report",
+    harmonyScore: "Harmony Score",
+    compatibilitySummary: "Relational Synthesis",
+    compatibilityStrengths: "Combined Strengths",
+    compatibilityChallenges: "Areas for Growth",
+    statusReady: "Ready",
+    statusPending: "Pending",
+    generateFullHarmonyReportButton: "Generate Full Harmony Report",
+    generatingFullHarmonyReport: "Generating Full Report...",
+    fullHarmonyReportTitle: "Full Harmony Report",
+    downloadAsPDF: "Download as PDF",
+    downloadingPDF: "Downloading...",
+    sectionSynthesis: "Synthesis",
+    sectionPersonOneAnalysis: "Analysis of Person One",
+    sectionPersonTwoAnalysis: "Analysis of Person Two",
+    sectionRelationalDynamics: "Relational Dynamics",
+    subSectionCommunication: "Communication Style",
+    subSectionEmotionalResonance: "Emotional Resonance",
+    subSectionConflictResolution: "Conflict Resolution",
+    sectionLongTermPotential: "Long-Term Potential",
+    sectionClosingThoughts: "Closing Thoughts",
+    shareReport: "Share Report",
+    shareTitle: "My Al-Ferasa Life Map",
+    shareText: "Check out my Al-Ferasa AI reading! My key strengths are: {strengths}. Discover your own life map!",
+    shareError: "Sharing is not supported on this browser.",
+    shareTextCopied: "Report text copied to clipboard!",
+    shareCopyError: "Failed to copy report text.",
+    tourWelcomeTitle: "Welcome to Al-Ferasa AI",
+    tourWelcomeContent: "This is where your journey begins. Tap here to start a new reading by scanning your face.",
+    tourLanguageTitle: "Choose Your Language",
+    tourLanguageContent: "You can switch between available languages at any time from the welcome screen.",
+    tourLearnTitle: "Curious?",
+    tourLearnContent: "Tap here to learn more about the ancient art of Al-Ferasa and how this app works.",
+    tourScanTitle: "The Perfect Scan",
+    tourScanContent: "Follow the on-screen instructions to align your face. When the outline glows, press the capture button.",
+    tourReportTitle: "Your Life Map",
+    tourReportContent: "After the analysis, your report appears. This card shows your photo and lets you unlock more detailed readings.",
+    tourPersonalityTitle: "Personality Profile",
+    tourPersonalityContent: "Here you'll find a breakdown of your core personality traits based on Al-Ferasa principles.",
+    tourCareerTitle: "Career Paths",
+    tourCareerContent: "Discover career paths that align with your innate strengths and motivations.",
+    tourEndTitle: "You're All Set!",
+    tourEndContent: "You've learned the basics. You can start a new reading at any time. Enjoy your journey of self-discovery!",
+    tourNext: "Next",
+    tourPrev: "Prev",
+    tourFinish: "Finish",
+    tourSkip: "Skip Tour",
+    innerCommandModalTitle: "The Inner Command",
+    reportRevealInnerCommandButton: "Reveal Blunt Masters Reading",
+    reportGeneratingInnerCommand: "Revealing Command...",
+    clearHistoryButton: "Clear History",
+    clearHistoryConfirmation: "Are you sure you want to permanently delete all saved readings? This action cannot be undone.",
+    clearHistoryError: "Could not clear history. Please try again.",
+  },
+  ro: {
+    errorCameraAccess: "Nu s-a putut accesa camera.",
+    errorCameraDenied: "Accesul la cameră a fost refuzat. Pentru a utiliza această funcție, vă rugăm să acordați permisiunea pentru cameră în setările site-ului din browser, apoi încercați din nou.",
+    errorCameraNotFound: "Nu a fost găsită nicio cameră. Vă rugăm să vă asigurați că o cameră este conectată și activată.",
+    errorCameraInUse: "Camera nu a putut fi pornită. Este posibil să fie utilizată de o altă aplicație sau să existe o problemă hardware. Vă rugăm să închideți alte aplicații care ar putea utiliza camera și să încercați din nou.",
+    errorApi: "Comunicarea cu AI a eșuat. Vă rugăm verificați conexiunea și încercați din nou.",
+    errorApiModule: "Nu s-a putut genera citirea.",
+    errorGeneric: "A apărut o eroare neașteptată. Vă rugăm încercați din nou.",
+    errorTitle: "A apărut o eroare",
+    tryAgain: "Încearcă din nou",
+    analyzingTitle: "Se analizează trăsăturile...",
+    analyzingSubtitle: "Cosmosul reflectă asupra călătoriei tale.",
+    welcomeTitle: "Fiecare chip ascunde o poveste.",
+    welcomeSubtitle: "Arta antică Al-Ferasa citește harta vieții tale, scrisă în liniile feței tale. Descoperă-ți călătoria.",
+    beginReading: "Începe citirea",
+    learnAbout: "Află despre Al-Ferasa",
+    privacyFirst: "Confidențialitate întâi: Nicio fotografie nu este stocată sau încărcată.",
+    cameraInitializing: "Se inițializează camera...",
+    cameraFrameFace: "Încadrează-ți fața în contur.",
+    cameraAlign: "Aliniază-ți fața în contur.",
+    cameraSteady: "Gata de Capturat",
+    cameraNoFace: "Te rog arată-ți fața.",
+    cameraMultipleFaces: "Te rog arată o singură față.",
+    cameraMoveCloser: "Apropie-te puțin.",
+    cameraMoveBack: "Îndepărtează-te puțin.",
+    cameraCenterFace: "Centrează-ți fața în contur.",
+    cameraErrorTitle: "Eroare Cameră",
+    goBack: "Înapoi",
+    reportAnalyzedOn: "Analizat la",
+    reportRevealButton: "Dezvăluie Citirea Completă",
+    reportGenerating: "Se generează...",
+    reportRevealCareerButton: "Dezvăluie Calea în Carieră",
+    reportGeneratingCareer: "Se generează căi...",
+    reportRevealPersonalityButton: "Dezvăluie Profilul de Personalitate",
+    reportKeyStrengths: "Puncte Forte Cheie",
+    reportPersonalityProfile: "Profil de Personalitate",
+    reportCareerPaths: "Căi în Carieră",
+    reportMatch: "potrivire",
+    reportMotivates: "Ce te motivează",
+    reportConsider: "De luat în considerare",
+    reportNewReading: "Fă o altă citire",
+    reportBackToHome: "Înapoi la început",
+    savedReadings: "Citiri Salvate",
+    historyTitle: "Citiri Salvate",
+    historySubtitle: "Revedeți hărțile vieții trecute pentru a reflecta asupra călătoriei și creșterii dumneavoastră.",
+    historyEmpty: "Nu aveți încă nicio citire salvată.",
+    historyEmptyNote: "După o citire, aceasta va fi salvată automat aici.",
+    historyBackToHome: "Înapoi la Acasă",
+    exportFullReading: "Exportă Citirea Completă",
+    reportRevealHarshTruthButton: "Dezvăluie Adevărul Meu Dur",
+    reportGeneratingHarshTruth: "Se dezvăluie adevărul...",
+    harshTruthModalTitle: "O Reflecție Directă",
+    harshTruthModalDisclaimer: "Această citire este directă pentru claritate și creștere. Nu este o judecată, ci o observație pentru a împuternici conștientizarea de sine. Ia ceea ce rezonează.",
+    harshTruthCore: "Adevărul Fundamental",
+    harshTruthObservation: "Observație",
+    harshTruthManifestation: "Cum se Manifestă",
+    harshTruthAdvice: "Sfat Acționabil",
+    compatibilityScanButton: "Scanare Compatibilitate",
+    compatibilityTitle: "SCANARE COMPATIBILITATE",
+    compatibilitySubtitle: "Compară două profiluri pentru a descoperi armonia dintre voi",
+    personOne: "PERSOANA UNU",
+    personTwo: "PERSOANA DOI",
+    readyToScan: "Gata de Scanare",
+    tapToScan: "Apasă butonul de mai jos pentru a deschide camera",
+    scanFace: "Scanează Chipul",
+    uploadPhoto: "Încarcă Fotografie",
+    generateHarmonyReport: "Generează Raport de Armonie",
+    compatibilityReportTitle: "Raport de Armonie",
+    harmonyScore: "Scor de Armonie",
+    compatibilitySummary: "Sinteză Relațională",
+    compatibilityStrengths: "Puncte Forte Combinate",
+    compatibilityChallenges: "Zone de Creștere",
+    statusReady: "Gata",
+    statusPending: "În așteptare",
+    generateFullHarmonyReportButton: "Generează Raport Complet de Armonie",
+    generatingFullHarmonyReport: "Se generează raportul complet...",
+    fullHarmonyReportTitle: "Raport Complet de Armonie",
+    downloadAsPDF: "Descarcă PDF",
+    downloadingPDF: "Se descarcă...",
+    sectionSynthesis: "Sinteză",
+    sectionPersonOneAnalysis: "Analiza Persoanei Unu",
+    sectionPersonTwoAnalysis: "Analiza Persoanei Doi",
+    sectionRelationalDynamics: "Dinamici Relaționale",
+    subSectionCommunication: "Stil de Comunicare",
+    subSectionEmotionalResonance: "Rezonanță Emoțională",
+    subSectionConflictResolution: "Rezolvarea Conflictelor",
+    sectionLongTermPotential: "Potențial pe Termen Lung",
+    sectionClosingThoughts: "Gânduri de Încheiere",
+    shareReport: "Distribuie Raportul",
+    shareTitle: "Harta Mea de Viață Al-Ferasa",
+    shareText: "Uite citirea mea Al-Ferasa AI! Punctele mele forte cheie sunt: {strengths}. Descoperă-ți propria hartă a vieții!",
+    shareError: "Distribuirea nu este suportată pe acest browser.",
+    shareTextCopied: "Textul raportului a fost copiat în clipboard!",
+    shareCopyError: "Nu s-a putut copia textul raportului.",
+    tourWelcomeTitle: "Bun venit la Al-Ferasa AI",
+    tourWelcomeContent: "Aici începe călătoria ta. Apasă aici pentru a începe o nouă citire prin scanarea feței.",
+    tourLanguageTitle: "Alege Limba",
+    tourLanguageContent: "Poți schimba între limbile disponibile oricând din ecranul de pornire.",
+    tourLearnTitle: "Ești curios?",
+    tourLearnContent: "Apasă aici pentru a afla mai multe despre arta antică Al-Ferasa și cum funcționează această aplicație.",
+    tourScanTitle: "Scanarea Perfectă",
+    tourScanContent: "Urmează instrucțiunile de pe ecran pentru a-ți alinia fața. Când conturul luminează, apasă butonul de captură.",
+    tourReportTitle: "Harta Vieții Tale",
+    tourReportContent: "După analiză, apare raportul tău. Acest card arată fotografia ta și îți permite să deblochezi citiri mai detaliate.",
+    tourPersonalityTitle: "Profilul de Personalitate",
+    tourPersonalityContent: "Aici vei găsi o detaliere a trăsăturilor tale de personalitate de bază, conform principiilor Al-Ferasa.",
+    tourCareerTitle: "Căi în Carieră",
+    tourCareerContent: "Descoperă căi în carieră care se aliniază cu punctele tale forte și motivațiile tale înnăscute.",
+    tourEndTitle: "Ești Gata!",
+    tourEndContent: "Ai învățat elementele de bază. Poți începe o nouă citire oricând. Bucură-te de călătoria ta de auto-descoperire!",
+    tourNext: "Următorul",
+    tourPrev: "Anterior",
+    tourFinish: "Termină",
+    tourSkip: "Sari peste tur",
+    innerCommandModalTitle: "Comanda Interioară",
+    reportRevealInnerCommandButton: "Dezvăluie Citirea Maestrului Direct",
+    reportGeneratingInnerCommand: "Se dezvăluie comanda...",
+    clearHistoryButton: "Șterge Istoric",
+    clearHistoryConfirmation: "Sunteți sigur că doriți să ștergeți permanent toate citirile salvate? Această acțiune nu poate fi anulată.",
+    clearHistoryError: "Nu s-a putut șterge istoricul. Vă rugăm încercați din nou.",
+  },
+  de: { // Note: German translations for new tour keys are illustrative
+    errorCameraAccess: "Kamerazugriff fehlgeschlagen.",
+    errorCameraDenied: "Der Kamerazugriff wurde verweigert. Um diese Funktion zu nutzen, erteilen Sie bitte die Kameraberechtigung in den Website-Einstellungen Ihres Browsers und versuchen Sie es dann erneut.",
+    errorCameraNotFound: "Keine Kamera gefunden. Bitte stellen Sie sicher, dass eine Kamera angeschlossen und aktiviert ist.",
+    errorCameraInUse: "Die Kamera konnte nicht gestartet werden. Sie wird möglicherweise von einer anderen Anwendung verwendet oder es liegt ein Hardwareproblem vor. Bitte schließen Sie andere Anwendungen, die die Kamera verwenden könnten, und versuchen Sie es erneut.",
+    errorApi: "Kommunikation mit der KI fehlgeschlagen. Bitte überprüfe deine Verbindung und versuche es erneut.",
+    errorApiModule: "Die Lesung konnte nicht erstellt werden.",
+    errorGeneric: "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.",
+    errorTitle: "Ein Fehler ist aufgetreten",
+    tryAgain: "Erneut versuchen",
+    analyzingTitle: "Analysiere deine Gesichtszüge...",
+    analyzingSubtitle: "Der Kosmos reflektiert über deine Reise.",
+    welcomeTitle: "Jedes Gesicht verbirgt eine Geschichte.",
+    welcomeSubtitle: "Die alte Kunst von Al-Ferasa liest die Karte deines Lebens, geschrieben in den Linien deines Gesichts. Entdecke deine Reise.",
+    beginReading: "Lesung beginnen",
+    learnAbout: "Über Al-Ferasa lernen",
+    privacyFirst: "Datenschutz zuerst: Es werden keine Fotos gespeichert oder hochgeladen.",
+    cameraInitializing: "Kamera wird initialisiert...",
+    cameraFrameFace: "Rahme dein Gesicht in der Kontur ein.",
+    cameraAlign: "Richte dein Gesicht in der Kontur aus.",
+    cameraSteady: "Bereit zur Aufnahme",
+    cameraNoFace: "Bitte zeige dein Gesicht.",
+    cameraMultipleFaces: "Bitte zeige nur ein Gesicht.",
+    cameraMoveCloser: "Komm etwas näher.",
+    cameraMoveBack: "Geh etwas zurück.",
+    cameraCenterFace: "Zentriere dein Gesicht in der Kontur.",
+    cameraErrorTitle: "Kamerafehler",
+    goBack: "Zurück",
+    reportAnalyzedOn: "Analysiert am",
+    reportRevealButton: "Meine vollständige Lesung enthüllen",
+    reportGenerating: "Wird generiert...",
+    reportRevealCareerButton: "Karrierepfad enthüllen",
+    reportGeneratingCareer: "Pfade werden generiert...",
+    reportRevealPersonalityButton: "Persönlichkeitsprofil enthüllen",
+    reportKeyStrengths: "Schlüsselstärken",
+    reportPersonalityProfile: "Persönlichkeitsprofil",
+    reportCareerPaths: "Karrierewege",
+    reportMatch: "Übereinstimmung",
+    reportMotivates: "Was dich motiviert",
+    reportConsider: "Zu berücksichtigende Aspekte",
+    reportNewReading: "Neue Lesung durchführen",
+    reportBackToHome: "Zur Startseite",
+    savedReadings: "Gespeicherte Lesungen",
+    historyTitle: "Gespeicherte Lesungen",
+    historySubtitle: "Besuchen Sie Ihre vergangenen Lebenskarten erneut, um über Ihre Reise und Ihr Wachstum nachzudenken.",
+    historyEmpty: "Sie haben noch keine gespeicherten Lesungen.",
+    historyEmptyNote: "Nach einer Lesung wird sie automatisch hier gespeichert.",
+    historyBackToHome: "Zurück zur Startseite",
+    exportFullReading: "Vollständige Lesung exportieren",
+    reportRevealHarshTruthButton: "Meine harte Wahrheit enthüllen",
+    reportGeneratingHarshTruth: "Wahrheit wird enthüllt...",
+    harshTruthModalTitle: "Eine direkte Reflexion",
+    harshTruthModalDisclaimer: "Diese Lesung ist direkt, um Klarheit und Wachstum zu fördern. Es ist kein Urteil, sondern eine Beobachtung, um das Selbstbewusstsein zu stärken. Nimm an, was mitschwingt.",
+    harshTruthCore: "Die Kernwahrheit",
+    harshTruthObservation: "Beobachtung",
+    harshTruthManifestation: "Wie es sich manifestiert",
+    harshTruthAdvice: "Handlungsempfehlung",
+    compatibilityScanButton: "Kompatibilitäts-Scan",
+    compatibilityTitle: "KOMPATIBILITÄTS-SCAN",
+    compatibilitySubtitle: "Vergleiche zwei Profile, um eure Harmonie zu entdecken",
+    personOne: "PERSON EINS",
+    personTwo: "PERSON ZWEI",
+    readyToScan: "Bereit zum Scannen",
+    tapToScan: "Tippe unten, um deine Kamera zu öffnen",
+    scanFace: "Gesicht scannen",
+    uploadPhoto: "Foto hochladen",
+    generateHarmonyReport: "Harmonie-Bericht erstellen",
+    compatibilityReportTitle: "Harmonie-Bericht",
+    harmonyScore: "Harmonie-Wert",
+    compatibilitySummary: "Beziehungssynthese",
+    compatibilityStrengths: "Kombinierte Stärken",
+    compatibilityChallenges: "Wachstumsbereiche",
+    statusReady: "Bereit",
+    statusPending: "Ausstehend",
+    generateFullHarmonyReportButton: "Vollständigen Harmonie-Bericht erstellen",
+    generatingFullHarmonyReport: "Vollständiger Bericht wird erstellt...",
+    fullHarmonyReportTitle: "Vollständiger Harmonie-Bericht",
+    downloadAsPDF: "Als PDF herunterladen",
+    downloadingPDF: "Wird heruntergeladen...",
+    sectionSynthesis: "Synthese",
+    sectionPersonOneAnalysis: "Analyse von Person Eins",
+    sectionPersonTwoAnalysis: "Analyse von Person Zwei",
+    sectionRelationalDynamics: "Beziehungsdynamik",
+    subSectionCommunication: "Kommunikationsstil",
+    subSectionEmotionalResonance: "Emotionale Resonanz",
+    subSectionConflictResolution: "Konfliktlösung",
+    sectionLongTermPotential: "Langzeitpotenzial",
+    sectionClosingThoughts: "Abschließende Gedanken",
+    shareReport: "Bericht teilen",
+    shareTitle: "Meine Al-Ferasa Lebenskarte",
+    shareText: "Schau dir meine Al-Ferasa KI-Lesung an! Meine Hauptstärken sind: {strengths}. Entdecke deine eigene Lebenskarte!",
+    shareError: "Teilen wird in diesem Browser nicht unterstützt.",
+    shareTextCopied: "Berichtstext in die Zwischenablage kopiert!",
+    shareCopyError: "Fehler beim Kopieren des Berichtstextes.",
+    tourWelcomeTitle: "Willkommen bei Al-Ferasa AI",
+    tourWelcomeContent: "Hier beginnt Ihre Reise. Tippen Sie hier, um eine neue Lesung durch Scannen Ihres Gesichts zu starten.",
+    tourLanguageTitle: "Sprache wählen",
+    tourLanguageContent: "Sie können jederzeit vom Startbildschirm aus zwischen den verfügbaren Sprachen wechseln.",
+    tourLearnTitle: "Neugierig?",
+    tourLearnContent: "Tippen Sie hier, um mehr über die alte Kunst von Al-Ferasa und die Funktionsweise dieser App zu erfahren.",
+    tourScanTitle: "Der perfekte Scan",
+    tourScanContent: "Befolgen Sie die Anweisungen auf dem Bildschirm, um Ihr Gesicht auszurichten. Wenn die Kontur aufleuchtet, drücken Sie die Aufnahmetaste.",
+    tourReportTitle: "Ihre Lebenskarte",
+    tourReportContent: "Nach der Analyse erscheint Ihr Bericht. Diese Karte zeigt Ihr Foto und ermöglicht es Ihnen, detailliertere Lesungen freizuschalten.",
+    tourPersonalityTitle: "Persönlichkeitsprofil",
+    tourPersonalityContent: "Hier finden Sie eine Aufschlüsselung Ihrer Kernpersönlichkeitsmerkmale basierend auf den Al-Ferasa-Prinzipien.",
+    tourCareerTitle: "Karrierewege",
+    tourCareerContent: "Entdecken Sie Karrierewege, die mit Ihren angeborenen Stärken und Motivationen übereinstimmen.",
+    tourEndTitle: "Sie sind bereit!",
+    tourEndContent: "Sie haben die Grundlagen gelernt. Sie können jederzeit eine neue Lesung starten. Genießen Sie Ihre Reise der Selbstfindung!",
+    tourNext: "Weiter",
+    tourPrev: "Zurück",
+    tourFinish: "Fertig",
+    tourSkip: "Tour überspringen",
+    innerCommandModalTitle: "Der innere Befehl",
+    reportRevealInnerCommandButton: "Lesung des Direkten Meisters enthüllen",
+    reportGeneratingInnerCommand: "Befehl wird enthüllt...",
+    clearHistoryButton: "Verlauf löschen",
+    clearHistoryConfirmation: "Möchten Sie wirklich alle gespeicherten Lesungen dauerhaft löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
+    clearHistoryError: "Verlauf konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
+  },
+  hi: { // Note: Hindi translations for new tour keys are illustrative
+    errorCameraAccess: "कैमरे तक नहीं पहुंच सका।",
+    errorCameraDenied: "कैमरे का एक्सेस अस्वीकार कर दिया गया था। इस सुविधा का उपयोग करने के लिए, कृपया अपने ब्राउज़र की साइट सेटिंग्स में कैमरे की अनुमति दें, फिर पुनः प्रयास करें।",
+    errorCameraNotFound: "कोई कैमरा नहीं मिला। कृपया सुनिश्चित करें कि एक कैमरा जुड़ा हुआ और सक्षम है।",
+    errorCameraInUse: "कैमरा शुरू नहीं किया जा सका। यह किसी अन्य एप्लिकेशन द्वारा उपयोग में हो सकता है, या हार्डवेयर समस्या हो सकती है। कृपया कैमरे का उपयोग कर सकने वाले अन्य एप्लिकेशन बंद करें और फिर से प्रयास करें।",
+    errorApi: "एआई के साथ संचार करने में विफल। कृपया अपना कनेक्शन जांचें और पुनः प्रयास करें।",
+    errorApiModule: "रीडिंग उत्पन्न नहीं की जा सकी।",
+    errorGeneric: "एक अप्रत्याशित त्रुटि हुई। कृपया फिर से प्रयास करें।",
+    errorTitle: "एक त्रुटि हुई",
+    tryAgain: "पुनः प्रयास करें",
+    analyzingTitle: "आपके चेहरे का विश्लेषण हो रहा है...",
+    analyzingSubtitle: "ब्रह्मांड आपकी यात्रा पर विचार कर रहा है।",
+    welcomeTitle: "हर चेहरे में एक कहानी छिपी होती है।",
+    welcomeSubtitle: "अल-फेरसा की प्राचीन कला आपके जीवन का नक्शा पढ़ती है, जो आपके चेहरे की रेखाओं में लिखा है। अपनी यात्रा की खोज करें।",
+    beginReading: "पढ़ना शुरू करें",
+    learnAbout: "अल-फेरसा के बारे में जानें",
+    privacyFirst: "पहले गोपनीयता: कोई भी फोटो कभी संग्रहीत या अपलोड नहीं की जाती है।",
+    cameraInitializing: "कैमरा शुरू हो रहा है...",
+    cameraFrameFace: "अपने चेहरे को आउटलाइन में फ्रेम करें।",
+    cameraAlign: "अपने चेहरे को आउटलाइन में संरेखित करें।",
+    cameraSteady: "कैप्चर करने के लिए तैयार",
+    cameraNoFace: "कृपया अपना चेहरा दिखाएं।",
+    cameraMultipleFaces: "कृपया केवल एक चेहरा दिखाएं।",
+    cameraMoveCloser: "थोड़ा करीब आएं।",
+    cameraMoveBack: "थोड़ा पीछे हटें।",
+    cameraCenterFace: "अपने चेहरे को आउटलाइन में केंद्रित करें।",
+    cameraErrorTitle: "कैमरा त्रुटि",
+    goBack: "वापस जाओ",
+    reportAnalyzedOn: "विश्लेषण की तिथि",
+    reportRevealButton: "मेरी पूरी रीडिंग प्रकट करें",
+    reportGenerating: "उत्पन्न हो रहा है...",
+    reportRevealCareerButton: "करियर पथ प्रकट करें",
+    reportGeneratingCareer: "पथ उत्पन्न हो रहे हैं...",
+    reportRevealPersonalityButton: "व्यक्तित्व प्रोफ़ाइल प्रकट करें",
+    reportKeyStrengths: "मुख्य ताकतें",
+    reportPersonalityProfile: "व्यक्तित्व प्रोफ़ाइल",
+    reportCareerPaths: "करियर के रास्ते",
+    reportMatch: "मेल",
+    reportMotivates: "आपको क्या प्रेरित करता है",
+    reportConsider: "विचार करने योग्य बातें",
+    reportNewReading: "एक और रीडिंग लें",
+    reportBackToHome: "होम पर वापस जाएं",
+    savedReadings: "सहेजी गई रीडिंग्स",
+    historyTitle: "सहेजी गई रीडिंग्स",
+    historySubtitle: "अपनी यात्रा और विकास पर चिंतन करने के लिए अपने पिछले जीवन के नक्शों पर फिर से जाएँ।",
+    historyEmpty: "आपके पास अभी तक कोई सहेजी गई रीडिंग नहीं है।",
+    historyEmptyNote: "एक रीडिंग के बाद, यह स्वचालित रूप से यहां सहेज लिया जाएगा।",
+    historyBackToHome: "होम पर वापस जाएं",
+    exportFullReading: "पूरी रीडिंग निर्यात करें",
+    reportRevealHarshTruthButton: "मेरा कठोर सत्य प्रकट करें",
+    reportGeneratingHarshTruth: "सत्य प्रकट हो रहा है...",
+    harshTruthModalTitle: "एक सीधा प्रतिबिंब",
+    harshTruthModalDisclaimer: "यह वाचन स्पष्टता और विकास के लिए सीधा है। यह कोई निर्णय नहीं है, बल्कि आत्म-जागरूकता को सशक्त बनाने के लिए एक अवलोकन है। जो प्रतिध्वनित होता है उसे लें।",
+    harshTruthCore: "मूल सत्य",
+    harshTruthObservation: "अवलोकन",
+    harshTruthManifestation: "यह कैसे प्रकट होता है",
+    harshTruthAdvice: "कार्रवाई योग्य सलाह",
+    compatibilityScanButton: "संगतता स्कैन",
+    compatibilityTitle: "संगतता स्कैन",
+    compatibilitySubtitle: "अपनी संगतता खोजने के लिए दो प्रोफाइल की तुलना करें",
+    personOne: "व्यक्ति एक",
+    personTwo: "व्यक्ति दो",
+    readyToScan: "स्कैन के लिए तैयार",
+    tapToScan: "कैमरा खोलने के लिए नीचे दिए गए बटन को टैप करें",
+    scanFace: "चेहरा स्कैन करें",
+    uploadPhoto: "फोटो अपलोड करें",
+    generateHarmonyReport: "सद्भाव रिपोर्ट बनाएं",
+    compatibilityReportTitle: "सद्भाव रिपोर्ट",
+    harmonyScore: "सद्भाव स्कोर",
+    compatibilitySummary: "संबंध संश्लेषण",
+    compatibilityStrengths: "संयुक्त ताकत",
+    compatibilityChallenges: "विकास के क्षेत्र",
+    statusReady: "तैयार",
+    statusPending: "लंबित है",
+    generateFullHarmonyReportButton: "पूर्ण सद्भाव रिपोर्ट बनाएं",
+    generatingFullHarmonyReport: "पूर्ण रिपोर्ट बन रही है...",
+    fullHarmonyReportTitle: "पूर्ण सद्भाव रिपोर्ट",
+    downloadAsPDF: "पीडीएफ़ डाउनलोड करें",
+    downloadingPDF: "डाउनलोड हो रहा है...",
+    sectionSynthesis: "संश्लेषण",
+    sectionPersonOneAnalysis: "व्यक्ति एक का विश्लेषण",
+    sectionPersonTwoAnalysis: "व्यक्ति दो का विश्लेषण",
+    sectionRelationalDynamics: "संबंधात्मक गतिशीलता",
+    subSectionCommunication: "संचार शैली",
+    subSectionEmotionalResonance: "भावनात्मक अनुनाद",
+    subSectionConflictResolution: "संघर्ष समाधान",
+    sectionLongTermPotential: "दीर्घकालिक क्षमता",
+    sectionClosingThoughts: "समापन विचार",
+    shareReport: "रिपोर्ट साझा करें",
+    shareTitle: "मेरा अल-फेरसा जीवन नक्शा",
+    shareText: "मेरी अल-फेरसा एआई रीडिंग देखें! मेरी मुख्य ताकतें हैं: {strengths}। अपना खुद का जीवन नक्शा खोजें!",
+    shareError: "इस ब्राउज़र पर साझा करना समर्थित नहीं है।",
+    shareTextCopied: "रिपोर्ट टेक्स्ट क्लिपबोर्ड पर कॉपी किया गया!",
+    shareCopyError: "रिपोर्ट टेक्स्ट कॉपी करने में विफल।",
+    tourWelcomeTitle: "अल-फेरसा एआई में आपका स्वागत है",
+    tourWelcomeContent: "आपकी यात्रा यहीं से शुरू होती है। अपना चेहरा स्कैन करके एक नई रीडिंग शुरू करने के लिए यहां टैप करें।",
+    tourLanguageTitle: "अपनी भाषा चुनें",
+    tourLanguageContent: "आप स्वागत स्क्रीन से किसी भी समय उपलब्ध भाषाओं के बीच स्विच कर सकते हैं।",
+    tourLearnTitle: "जिज्ञासु हैं?",
+    tourLearnContent: "अल-फेरसा की प्राचीन कला और यह ऐप कैसे काम करता है, इसके बारे में अधिक जानने के लिए यहां टैप करें।",
+    tourScanTitle: "सही स्कैन",
+    tourScanContent: "अपने चेहरे को संरेखित करने के लिए स्क्रीन पर दिए गए निर्देशों का पालन करें। जब आउटलाइन चमकती है, तो कैप्चर बटन दबाएं।",
+    tourReportTitle: "आपका जीवन का नक्शा",
+    tourReportContent: "विश्लेषण के बाद, आपकी रिपोर्ट दिखाई देती है। यह कार्ड आपकी तस्वीर दिखाता है और आपको अधिक विस्तृत रीडिंग अनलॉक करने देता है।",
+    tourPersonalityTitle: "व्यक्तित्व प्रोफ़ाइल",
+    tourPersonalityContent: "यहां आपको अल-फेरसा सिद्धांतों के आधार पर अपने मुख्य व्यक्तित्व लक्षणों का विश्लेषण मिलेगा।",
+    tourCareerTitle: "करियर के रास्ते",
+    tourCareerContent: "ऐसे करियर पथ खोजें जो आपकी सहज शक्तियों और प्रेरणाओं के साथ संरेखित हों।",
+    tourEndTitle: "आप पूरी तरह तैयार हैं!",
+    tourEndContent: "आपने मूल बातें सीख ली हैं। आप किसी भी समय एक नई रीडिंग शुरू कर सकते हैं। आत्म-खोज की अपनी यात्रा का आनंद लें!",
+    tourNext: "अगला",
+    tourPrev: "पिछला",
+    tourFinish: "समाप्त",
+    tourSkip: "टूर छोड़ें",
+    innerCommandModalTitle: "आंतरिक आदेश",
+    reportRevealInnerCommandButton: "स्पष्टवादी गुरु की रीडिंग प्रकट करें",
+    reportGeneratingInnerCommand: "आदेश प्रकट हो रहा है...",
+    clearHistoryButton: "इतिहास साफ़ करें",
+    clearHistoryConfirmation: "क्या आप वाकई सभी सहेजी गई रीडिंग्स को स्थायी रूप से हटाना चाहते हैं? यह कार्रवाई पूर्ववत नहीं की जा सकती।",
+    clearHistoryError: "इतिहास साफ़ नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+  },
+};
+
+export const t = (key: keyof TranslationKeys, lang: Language): string => {
+  return translations[lang]?.[key] || translations['en'][key];
+};

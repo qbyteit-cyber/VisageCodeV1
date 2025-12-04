@@ -1,0 +1,80 @@
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(5, 7, 16, 0.82);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 60; /* Higher than the other modal */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-content-full-compat {
+    background: var(--card-glass-strong);
+    border: 1px solid rgba(217, 178, 95, 0.35);
+    border-radius: 1.25rem;
+    padding: 2rem;
+    width: 100%;
+    max-width: 52rem; /* A bit wider for text */
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 18px 50px 0 rgba(0, 0, 0, 0.55), 0 12px 28px rgba(217, 178, 95, 0.12);
+    animation: slide-in-down-modal 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-body-full-compat {
+    padding-top: 1rem;
+}
+
+.harmony-score-container-full {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid rgba(217, 178, 95, 0.25);
+}
+
+.harmony-score-full {
+    font-size: 3rem;
+    font-weight: bold;
+    color: var(--accent-primary);
+    font-family: var(--font-display);
+}
+
+.harmony-score-label-full {
+    font-size: 1rem;
+    color: var(--color-text-dim);
+}
+
+.report-section {
+    margin-bottom: 2.5rem;
+}
+
+.report-section:last-child {
+    margin-bottom: 1rem;
+}
+
+.report-section h3 {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    color: var(--accent-primary);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(217, 178, 95, 0.18);
+}
+
+.report-section h4 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 1.5rem 0 0.5rem;
+}
+
+.report-section p {
+    color: var(--color-text-dim);
+    line-height: 1.8;
+    font-size: 1.05rem;
+    margin: 0;
+}

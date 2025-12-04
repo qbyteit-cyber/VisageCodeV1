@@ -1,0 +1,74 @@
+# Al-Ferasa Technical and Legal Overview
+
+## High-Level Overview
+- **Product**: Al-Ferasa is a browser-based face-reading experience that captures a selfie, extracts facial traits, and generates mystical-style personality and compatibility readings.
+- **Stack**: React + TypeScript SPA (Vite), serverless API route on Vercel (`/api/generate`), Google Gemini 2.5 Pro and 2.5 Flash (via `@google/genai`), on-device face alignment with MediaPipe (`@mediapipe/tasks-vision`), styling via CSS vars in `index.html`. No authentication layer present.
+
+## User Journeys & Features
+- **Onboarding / Language**: Welcome screen with language selector (en/ro/de/hi), “Begin Reading”, “Saved Readings”, “Learn About Al-Ferasa”, and Developer Docs modal. Onboarding tour overlays guide key UI spots.
+- **Begin Reading flow**: Camera permission → live face detection/alignment hints (MediaPipe) → manual capture → loading screen → Life Map report with personality traits, strengths, motivations, career paths.
+- **Additional readings** (triggered from results cards/modals, reuse cached traits): Full Reading, Career Path, Harsh Truth, Inner Command (Blunt Master), Compatibility Scan (two faces, optional full compatibility report), Saved Readings gallery, Share to web share/clipboard, Learn About modal, Developer Docs modal.
+- **Saved Readings**: Local gallery showing captured image and date; supports clear history.
+- **Legal links**: Hero footer bar with inline links to Privacy, Terms, Cookies, Trust Center; SPA routes render legal pages; back-to-home link on each legal page.
+
+## Data Flow & Architecture
+- **Capture to report (single face)**:
+  1. CameraScan requests `getUserMedia`; MediaPipe detector runs on-device for alignment hints.
+  2. User triggers capture; frame is drawn to canvas, flipped, and encoded as `data:image/jpeg;base64`.
+  3. `getOrCreateFaceSnapshot` hashes base64 (SHA-256). Checks `localStorage` cache (`alferasaFaceSnapshots_v1`).
+     - **Miss**: POST `/api/generate` `{ action: 'extractTraits', imageDataUrl }` → Gemini 2.5 Pro returns `FaceTraits` JSON. Cached with image hash + timestamp in `localStorage`.
+     - **Hit**: Uses cached `FaceTraits`.
+  4. Life Map: POST `/api/generate` `{ action: 'lifeMap', traits, language }` → Gemini Flash Lite returns structured `LifeMapReport`.
+  5. Compose `HistoricalReport` (traits, strengths, motivations, career paths, image data URL, snapshot hash) → set as `currentReport` and prepend to `alferasaHistory` in `localStorage`. UI transitions to results view.
+- **Additional readings**: Trigger POSTs to `/api/generate` with cached `traits` only:
+  - `fullReading`, `harshTruth`, `innerCommand` (Gemini 2.5 Pro); `careerReading`, `compatibility` (Flash Lite); `fullCompatibility` (2.5 Pro).
+  - Responses stored in memory on the current report; also merged into `alferasaHistory` entries in `localStorage`.
+- **Compatibility**: Two captured/uploaded images → two trait requests (with caching per image hash) → compatibility or full compatibility JSON via API.
+- **Routing**: SPA with internal `route` state; `/`, `/privacy`, `/terms`, `/cookies`, `/trust-center` mapped to `LegalPage`.
+- **Diagram (conceptual)**:
+  - Client (React SPA) → `/api/generate` (Vercel serverless, Node) → Google Gemini model (`gemini-2.5-pro` or `gemini-flash-lite-latest`/`gemini-2.5-pro`) → JSON response → Client renders/saves to `localStorage`.
+
+## Personal Data & Biometric Data Handling
+- **Collected client-side**: Camera image (data URL), AI-generated readings, selected language, saved history entries, cached facial trait JSON, optional two images for compatibility. No user accounts.
+- **Transmission**: Face photo sent as base64 in POST body to `/api/generate` for `extractTraits`; subsequent calls send only trait JSON.
+- **Storage**:
+  - **Browser `localStorage`**: `alferasaFaceSnapshots_v1` (image hash, traits JSON, timestamp), `alferasaHistory` (reports incl. base64 image, traits snapshot, generated readings), `alferasaTourCompleted`.
+  - **Server**: No persistence in code; API handlers proxy requests to Gemini and return responses.
+- **Biometric handling**: Face images only used to derive trait JSON; caching retains traits + hash, not raw images (history keeps user’s base64 photo). No facial recognition/comparison beyond hash-based cache and compatibility’s two-image processing.
+- **Feedback/support**: Mentioned in legal copy, but no implemented capture/storage path in code.
+
+## Retention & Deletion Behaviour
+- **Photos**: Captured as base64 in memory; sent to API for trait extraction; not stored server-side in code. Base64 stored in `alferasaHistory` until user clears history; not auto-expired. Trait cache keeps hashes/traits indefinitely; no UI to clear.
+- **Readings / Saved Readings**: Persist in `localStorage` until user clicks “Clear History”; no server storage.
+- **Logs / analytics**: None implemented; only `console.error/warn` in client and API route.
+- **Feedback / support**: Not implemented.
+- **Account deletion**: No auth or account model; no deletion endpoints.
+
+## External Services & Processors
+- **Google Gemini (via `@google/genai`)**:
+  - Actions: `extractFacialTraits` (image to traits, 2.5 Pro), `lifeMap`/`careerReading`/`harshTruth`/`compatibility` (Flash Lite), `fullReading`/`fullCompatibility`/`innerCommand` (2.5 Pro).
+  - Payloads: Base64 image (extract only), trait JSON + language strings, textual prompts. Responses: structured JSON reports.
+- **MediaPipe Tasks Vision CDN**: Loads face detector WASM/model from jsdelivr; runs locally for alignment only.
+- **Hosting**: Vercel serverless (`/api/generate` handler). No other third-party analytics/email/logging present in code.
+
+## Security Measures
+- **Transport**: Relies on HTTPS/TLS via browser and Vercel; no custom crypto beyond TLS.
+- **Data minimisation**: Only the extract call sends images; subsequent calls use traits JSON. Caching keeps hashes + traits.
+- **Access control**: None (public SPA, no auth). Serverless route gated only by possession of `API_KEY` env var.
+- **Secrets handling**: Gemini API key expected in `process.env.API_KEY`; not committed.
+- **Error handling**: API wraps errors with status; client logs to console and shows user-friendly messages. No centralised logging or alerting.
+
+## Legal/Compliance Hooks in the Code
+- **Legal pages**: SPA routes `/privacy`, `/terms`, `/cookies`, `/trust-center` rendered by `LegalPage` with provided copy; “← Back to Home” link.
+- **Hero legal bar**: Welcome screen footer shows “Privacy First...” with inline links to Privacy/Terms/Cookies/Trust Center.
+- **Consent cues**: Browser camera permission prompt; on-screen alignment guidance. No explicit consent checkbox before sending image.
+- **Disclaimers**: Prompts to Gemini include hedged language requirements; Life Map appends “This Al-Ferasa reading is for personal insight and inspiration only.” Legal copy warns against medical/financial reliance.
+- **Developer Docs/About**: Informational modals; no policy enforcement.
+
+## Known Gaps / TODOs
+- No authentication, role-based access, or server-side session handling.
+- No server-side storage or deletion flows; `localStorage` cache (face trait hashes) lacks UI/expiry; history clear does not clear trait cache.
+- No analytics/telemetry or incident logging beyond console.
+- No explicit user consent UI for biometric processing beyond camera permission; no in-app policy acceptance tracking.
+- No implemented feedback/support submission despite mentions in legal text.
+- Error handling is minimal (console + alert); no retry/backoff or user-facing escalation.

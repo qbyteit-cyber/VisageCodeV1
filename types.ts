@@ -1,0 +1,201 @@
+
+export type Language = 'en' | 'ro' | 'de' | 'hi';
+export type LegalRoute = '/privacy' | '/terms' | '/cookies' | '/trust-center';
+
+export type TraitName =
+    | 'Leadership'
+    | 'Openness'
+    | 'Analytical Reasoning'
+    | 'Sociability'
+    | 'Intuition'
+    | 'Conscientiousness'
+    | 'Empathy'
+    | 'Resilience'
+    | 'Emotional Stability';
+
+export interface PersonalityTrait {
+    name: TraitName;
+    score: number;
+}
+
+export interface PersonalityReading {
+    personality_synthesis: string;
+    life_guidance: string;
+    closing_affirmation: string;
+}
+
+export interface PersonalityProfileData {
+    traits: PersonalityTrait[];
+    reading: PersonalityReading;
+}
+
+export interface CareerPath {
+    area: string;
+    match: number; // 0-100
+    description: string;
+    jobs: string[];
+    keySkills: string[];
+    workLifeBalance: string;
+    earningPotential: string;
+}
+
+export interface ThingToConsider {
+    title: string;
+    description: string;
+}
+
+export interface LifeMapReport {
+  strengths: string[];
+  personalityProfile: PersonalityProfileData;
+  motivations: string[];
+  careerPaths: CareerPath[];
+  thingsToConsider: ThingToConsider[];
+}
+
+// --- NEW TYPES FOR CACHING AND LATENCY OPTIMIZATION ---
+
+/**
+ * A structured JSON object containing objective descriptions of facial features.
+ * This is generated once per image by a powerful model and then cached.
+ */
+export interface FaceTraits {
+  forehead_shape: string;
+  eyebrow_arch: string;
+  eye_shape_and_spacing: string;
+  nose_bridge_and_tip: string;
+  cheekbone_prominence: string;
+  lip_fullness_and_shape: string;
+  jawline_and_chin_shape: string;
+  facial_symmetry_and_balance: string;
+  prominent_lines_or_creases: string;
+}
+
+/**
+ * Represents the cached, reusable data extracted from a single face image.
+ * This is the client-side equivalent of the `face_snapshots` database table.
+ */
+export interface FaceSnapshot {
+  imageHash: string; // SHA-256 hash of the raw image bytes
+  traitsJson: FaceTraits;
+  createdAt: string; // ISO Date string
+}
+
+export interface HistoricalReport extends LifeMapReport {
+    date: string; // ISO Date string
+    image: string; // base64 image data URL (for display only)
+    snapshot: FaceSnapshot; // The cached, reusable data for generating all readings
+    // Session-cached readings
+    fullReading?: FullReadingJson;
+    careerReading?: CareerReadingReport;
+    harshTruth?: HarshTruthReport;
+    innerCommand?: InnerCommandReport;
+}
+
+// --- END OF NEW TYPES ---
+
+
+// Types for the new Career Reading feature
+export interface CareerPathItem {
+    name: string;
+    match: number;
+    description: string;
+    example_roles: string[];
+}
+
+export interface CareerReadingReport {
+    traits: PersonalityTrait[];
+    reading: PersonalityReading;
+    career_paths: CareerPathItem[];
+}
+
+// Types for the new Career Resonance feature
+export interface CareerResonanceMatch {
+    title: string;
+    fit_score: number;
+    reason: string;
+    growth_tip: string;
+}
+
+// Types for the detailed "Full Reading" report
+interface FeatureDetail {
+    obs: string;
+    al_ferasa: string;
+    modern_rationale: string;
+    tendencies: string[];
+    counter_signals: string[];
+    confidence: number;
+}
+
+interface HabitLines {
+    obs: string;
+    interpretation: string;
+    confidence: number;
+}
+
+export interface FullReadingJson {
+    meta: {
+        language: string;
+        tone: string;
+        disclaimer: boolean;
+    };
+    image_quality: {
+        lighting: 'good' | 'fair' | 'poor';
+        pose: 'frontal' | 'three-quarter' | 'other';
+        occlusions: ('none' | 'glasses' | 'hair' | 'hand')[];
+    };
+    features: {
+        forehead_temporal: FeatureDetail;
+        brows_glabella: FeatureDetail;
+        eyes_lids: FeatureDetail;
+        nose_midface: FeatureDetail;
+        cheeks_zygomatic: FeatureDetail;
+        mouth_lips: FeatureDetail;
+        jaw_chin: FeatureDetail;
+        symmetry_balance: FeatureDetail;
+        habit_lines: HabitLines;
+    };
+    lifestyle_hypotheses: string[];
+    synthesis: {
+        strengths: string[];
+        blind_spots: string[];
+        tips: string[];
+    };
+}
+
+export interface CompatibilityReport {
+    harmonyScore: number;
+    summary: string;
+    strengths: string[];
+    challenges: string[];
+}
+
+export interface FullCompatibilityReport {
+    harmonyScore: number;
+    synthesis: string;
+    personOneAnalysis: {
+        name: string; // Should be "Person One"
+        analysis: string;
+    };
+    personTwoAnalysis: {
+        name: string; // Should be "Person Two"
+        analysis: string;
+    };
+    relationalDynamics: {
+        communicationStyle: string;
+        emotionalResonance: string;
+        conflictResolution: string;
+    };
+    longTermPotential: string;
+    closingThoughts: string;
+}
+
+export interface HarshTruthReport {
+    core_truth: string;
+    observation: string;
+    manifestation: string;
+    actionable_advice: string;
+}
+
+export interface InnerCommandReport {
+    reading: string;
+}
