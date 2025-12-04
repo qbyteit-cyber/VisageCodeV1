@@ -100,7 +100,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
                   <button
                     data-tour-id="begin-reading-btn"
                     onClick={onStartScan}
-                    className="btn btn-primary"
+                    className="btn btn-primary pearl-btn"
                     style={{ width: '100%', padding: '1rem 2rem' }}
                   >
                     {t('beginReading', language)}

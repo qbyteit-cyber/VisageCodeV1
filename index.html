@@ -227,6 +227,54 @@
         fill: currentColor;
       }
 
+      /* Pearl CTA (Begin Reading) */
+      .btn.btn-primary.pearl-btn {
+        background: linear-gradient(145deg, #3a3a3a 0%, #1d1d1d 42%, #0d0d0d 100%);
+        color: #d8d8d8;
+        border: 1px solid #1a1a1a;
+        box-shadow:
+          0 14px 32px rgba(0, 0, 0, 0.65),
+          0 4px 10px rgba(0, 0, 0, 0.45),
+          inset 0 1px 1px rgba(255, 255, 255, 0.08),
+          inset 0 -2px 6px rgba(0, 0, 0, 0.6);
+        overflow: hidden;
+      }
+      .btn.btn-primary.pearl-btn::before {
+        content: "";
+        position: absolute;
+        inset: 5px 10px 52% 10px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
+        border-radius: inherit;
+        opacity: 0.95;
+        pointer-events: none;
+      }
+      .btn.btn-primary.pearl-btn::after {
+        content: "";
+        position: absolute;
+        inset: 48% 12px 6px 12px;
+        background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.6));
+        border-radius: 999px;
+        filter: blur(0.4px);
+        opacity: 0.9;
+        pointer-events: none;
+      }
+      .btn.btn-primary.pearl-btn:hover:not(:disabled) {
+        color: #e6e6e6;
+        box-shadow:
+          0 16px 36px rgba(0, 0, 0, 0.7),
+          0 6px 14px rgba(0, 0, 0, 0.55),
+          inset 0 1px 1px rgba(255, 255, 255, 0.1),
+          inset 0 -2px 6px rgba(0, 0, 0, 0.65);
+      }
+      .btn.btn-primary.pearl-btn:active:not(:disabled) {
+        transform: translateY(2px);
+        box-shadow:
+          0 10px 22px rgba(0, 0, 0, 0.65),
+          0 3px 8px rgba(0, 0, 0, 0.55),
+          inset 0 1px 1px rgba(255, 255, 255, 0.08),
+          inset 0 -3px 8px rgba(0, 0, 0, 0.7);
+      }
+
       .btn-secondary {
         background: linear-gradient(135deg, rgba(217, 178, 95, 0.08), rgba(236, 215, 164, 0.08));
         border: 1px solid var(--border-subtle);
