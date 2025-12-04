@@ -42,9 +42,14 @@
   }
 }
 @media (max-width: 768px) {
+  .report-view-container {
+    padding: 1rem 0.75rem 1.5rem;
+  }
   .report-main-grid {
-    grid-template-columns: 1fr;
-    justify-items: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
   }
   .lf-column {
     max-width: 460px;
@@ -61,6 +66,21 @@
     max-width: 440px;
     margin-left: auto;
     margin-right: auto;
+  }
+  .card,
+  .glass-panel,
+  .reading-card {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: linear-gradient(140deg, rgba(8, 10, 20, 0.96), rgba(12, 15, 26, 0.9));
+  }
+  .reading-card--primary {
+    background: linear-gradient(160deg, rgba(10, 12, 22, 0.98), rgba(6, 8, 18, 0.94));
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+  }
+  .selfie-frame::before {
+    display: none;
   }
 }
 @media (min-width: 1024px) {
