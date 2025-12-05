@@ -38,7 +38,7 @@
   margin-right: auto;
 }
 .lf-column {
-  max-width: 300px;
+  max-width: none;
   width: 100%;
 }
 .reading-column--left {
