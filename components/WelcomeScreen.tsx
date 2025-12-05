@@ -62,13 +62,9 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
 
           <div style={{ display: 'grid', width: '100%', maxWidth: '1100px', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', alignItems: 'stretch' }}>
             <div style={{ textAlign: 'left', padding: '0 0.5rem' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.4rem 0.8rem', borderRadius: '999px', border: '1px solid rgba(217, 178, 95, 0.35)', background: 'rgba(217, 178, 95, 0.08)', color: 'var(--accent-primary)', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '1.25rem' }}>
-                <PrivacyIcon style={{ width: '1rem', height: '1rem', color: 'var(--accent-primary)' }} />
-                {t('welcomeBadge', language)}
-              </div>
               <h1 style={{
                 color: 'var(--color-text)',
-                marginBottom: '1rem',
+                marginBottom: '1.4rem',
                 letterSpacing: '0.02em',
                 lineHeight: 1.15,
                 fontWeight: 600
@@ -91,17 +87,9 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
               <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 25% 25%, rgba(35, 45, 70, 0.35), transparent 45%), radial-gradient(circle at 80% 10%, rgba(22, 28, 46, 0.4), transparent 38%)', pointerEvents: 'none', zIndex: 0 }} />
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(160deg, rgba(12, 16, 28, 0.6), transparent 55%)', pointerEvents: 'none', zIndex: 0 }} />
               <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-                <div style={{ width: '6.5rem', height: '6.5rem', borderRadius: '50%', background: 'radial-gradient(circle at 30% 30%, rgba(40, 52, 82, 0.35), rgba(5, 7, 16, 0.7))', border: '1px solid rgba(120, 150, 200, 0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 22px rgba(20, 32, 56, 0.6)' }}>
-                  <FaceIcon style={{
-                    width: '4.5rem',
-                    height: '4.5rem',
-                    color: 'var(--accent-primary)',
-                    filter: 'drop-shadow(0 0 10px rgba(120, 150, 200, 0.4))'
-                  }} />
+                <div style={{ width: '7rem', height: '7rem', borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#05070f', border: '1px solid rgba(120, 150, 200, 0.35)', boxShadow: '0 0 22px rgba(20, 32, 56, 0.6)' }}>
+                  <img src="/visagecode-logo.png" alt="VisageCode" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                 </div>
-                <p style={{ color: 'var(--color-text-dim)', margin: '0 0 0.5rem', textAlign: 'center', lineHeight: 1.5 }}>
-                  {t('welcomeSelfiePrompt', language)}
-                </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', width: '100%' }}>
                   <button
                     data-tour-id="begin-reading-btn"
