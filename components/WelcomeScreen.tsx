@@ -87,16 +87,16 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
               </div>
             </div>
 
-            <div className="glass-panel" style={{ position: 'relative', overflow: 'hidden', padding: '1.75rem', borderRadius: '1.5rem', boxShadow: '0 16px 50px rgba(0,0,0,0.55), 0 12px 32px rgba(217, 178, 95, 0.18)' }}>
-              <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 25% 25%, rgba(217, 178, 95, 0.18), transparent 40%), radial-gradient(circle at 80% 10%, rgba(236, 215, 164, 0.12), transparent 35%)', pointerEvents: 'none', zIndex: 0 }} />
-              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(160deg, rgba(217, 178, 95, 0.12), transparent 50%)', pointerEvents: 'none', zIndex: 0 }} />
+              <div className="glass-panel" style={{ position: 'relative', overflow: 'hidden', padding: '1.75rem', borderRadius: '1.5rem', boxShadow: '0 16px 50px rgba(0,0,0,0.65)' }}>
+              <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 25% 25%, rgba(35, 45, 70, 0.35), transparent 45%), radial-gradient(circle at 80% 10%, rgba(22, 28, 46, 0.4), transparent 38%)', pointerEvents: 'none', zIndex: 0 }} />
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(160deg, rgba(12, 16, 28, 0.6), transparent 55%)', pointerEvents: 'none', zIndex: 0 }} />
               <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-                <div style={{ width: '6.5rem', height: '6.5rem', borderRadius: '50%', background: 'radial-gradient(circle at 30% 30%, rgba(236, 215, 164, 0.35), rgba(5, 7, 16, 0.6))', border: '1px solid rgba(217, 178, 95, 0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 30px rgba(217, 178, 95, 0.4)' }}>
+                <div style={{ width: '6.5rem', height: '6.5rem', borderRadius: '50%', background: 'radial-gradient(circle at 30% 30%, rgba(40, 52, 82, 0.35), rgba(5, 7, 16, 0.7))', border: '1px solid rgba(120, 150, 200, 0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 22px rgba(20, 32, 56, 0.6)' }}>
                   <FaceIcon style={{
                     width: '4.5rem',
                     height: '4.5rem',
                     color: 'var(--accent-primary)',
-                    filter: 'drop-shadow(0 0 15px rgba(217, 178, 95, 0.55))'
+                    filter: 'drop-shadow(0 0 10px rgba(120, 150, 200, 0.4))'
                   }} />
                 </div>
                 <p style={{ color: 'var(--color-text-dim)', margin: '0 0 0.5rem', textAlign: 'center', lineHeight: 1.5 }}>
