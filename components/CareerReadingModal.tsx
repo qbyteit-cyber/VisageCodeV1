@@ -345,7 +345,7 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
                           <div className="resonance-item-header">
                             <h4>{match.title}</h4>
                             <div style={{display: 'flex', alignItems: 'center', gap: '0.75rem'}}>
-                                <span className="tag tag-match" style={{color: 'var(--color-bg)'}}>{match.fit_score}%</span>
+                                <span className="tag tag-match" style={{color: '#fff'}}>{match.fit_score}%</span>
                                 <ChevronRightIcon className="chevron-icon" />
                             </div>
                           </div>
