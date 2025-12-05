@@ -30,7 +30,8 @@
 .lf-column .reading-card,
 .report-column .reading-card {
   box-sizing: border-box;
-  width: 100%;
+  width: calc(100% - 20px);
+  max-width: none;
   margin-left: auto;
   margin-right: auto;
 }
@@ -59,6 +60,12 @@
   .report-column {
     width: 100%;
     max-width: none;
+  }
+  .lf-column .card,
+  .report-column .card,
+  .lf-column .reading-card,
+  .report-column .reading-card {
+    width: 100%;
   }
   .card,
   .glass-panel,
