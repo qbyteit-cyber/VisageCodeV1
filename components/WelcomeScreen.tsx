@@ -38,6 +38,12 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
     { code: 'hi', name: 'Hindi' },
   ];
 
+  const featureChips = [
+    t('welcomeFeatureInstant', language),
+    t('welcomeFeaturePrivacy', language),
+    t('welcomeFeatureStory', language),
+  ];
+
   return (
     <>
       <div className="screen-center" style={{ position: 'relative', padding: '1rem', justifyContent: 'flex-start', paddingTop: '5vh', overflow: 'hidden' }}>
@@ -58,7 +64,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
             <div style={{ textAlign: 'left', padding: '0 0.5rem' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.4rem 0.8rem', borderRadius: '999px', border: '1px solid rgba(217, 178, 95, 0.35)', background: 'rgba(217, 178, 95, 0.08)', color: 'var(--accent-primary)', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '1.25rem' }}>
                 <PrivacyIcon style={{ width: '1rem', height: '1rem', color: 'var(--accent-primary)' }} />
-                Decode your essence
+                {t('welcomeBadge', language)}
               </div>
               <h1 style={{
                 color: 'var(--color-text)',
@@ -73,7 +79,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
                 {t('welcomeSubtitle', language)}
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
-                {['Instant face-mapping', 'On-device privacy', 'Celestial-grade storytelling'].map(label => (
+                {featureChips.map(label => (
                   <span key={label} style={{ padding: '0.6rem 0.9rem', borderRadius: '999px', border: '1px solid rgba(217, 178, 95, 0.35)', background: 'rgba(8, 12, 24, 0.7)', color: 'var(--color-text-dim)', fontSize: '0.9rem', letterSpacing: '0.02em' }}>
                     {label}
                   </span>
@@ -94,7 +100,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
                   }} />
                 </div>
                 <p style={{ color: 'var(--color-text-dim)', margin: '0 0 0.5rem', textAlign: 'center', lineHeight: 1.5 }}>
-                  Capture a selfie, let the constellations of your traits light up your personal map.
+                  {t('welcomeSelfiePrompt', language)}
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', width: '100%' }}>
                   <button
@@ -135,13 +141,13 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
               <p style={{ fontSize: '0.875rem', margin: 0, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.25rem' }}>
                 <span>{t('privacyFirst', language)}</span>
                 <span style={{ opacity: 0.8 }}>•</span>
-                <a href="/privacy" onClick={(event) => onNavigate('/privacy', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy</a>
+                <a href="/privacy" onClick={(event) => onNavigate('/privacy', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>{t('privacyLinkPrivacy', language)}</a>
                 <span style={{ opacity: 0.8 }}>•</span>
-                <a href="/terms" onClick={(event) => onNavigate('/terms', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>Terms</a>
+                <a href="/terms" onClick={(event) => onNavigate('/terms', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>{t('privacyLinkTerms', language)}</a>
                 <span style={{ opacity: 0.8 }}>•</span>
-                <a href="/cookies" onClick={(event) => onNavigate('/cookies', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>Cookies</a>
+                <a href="/cookies" onClick={(event) => onNavigate('/cookies', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>{t('privacyLinkCookies', language)}</a>
                 <span style={{ opacity: 0.8 }}>•</span>
-                <a href="/trust-center" onClick={(event) => onNavigate('/trust-center', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>Trust Center</a>
+                <a href="/trust-center" onClick={(event) => onNavigate('/trust-center', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>{t('privacyLinkTrust', language)}</a>
               </p>
             </div>
           </div>

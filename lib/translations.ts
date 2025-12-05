@@ -15,9 +15,18 @@ type TranslationKeys = {
   analyzingSubtitle: string;
   welcomeTitle: string;
   welcomeSubtitle: string;
+  welcomeBadge: string;
+  welcomeFeatureInstant: string;
+  welcomeFeaturePrivacy: string;
+  welcomeFeatureStory: string;
+  welcomeSelfiePrompt: string;
   beginReading: string;
   learnAbout: string;
   privacyFirst: string;
+  privacyLinkPrivacy: string;
+  privacyLinkTerms: string;
+  privacyLinkCookies: string;
+  privacyLinkTrust: string;
   cameraInitializing: string;
   cameraFrameFace: string;
   cameraAlign: string;
@@ -138,9 +147,18 @@ const translations: Record<Language, TranslationKeys> = {
     analyzingSubtitle: "The cosmos is reflecting on your journey.",
     welcomeTitle: "Every face hides a story.",
     welcomeSubtitle: "The ancient art of Al-Ferasa reads the map of your life, written in the lines of your face. Discover your journey.",
+    welcomeBadge: "Decode your essence",
+    welcomeFeatureInstant: "Instant face-mapping",
+    welcomeFeaturePrivacy: "On-device privacy",
+    welcomeFeatureStory: "Celestial-grade storytelling",
+    welcomeSelfiePrompt: "Capture a selfie, let the constellations of your traits light up your personal map.",
     beginReading: "Begin Reading",
     learnAbout: "Learn About Al-Ferasa",
     privacyFirst: "Privacy First: No photos are ever stored or uploaded.",
+    privacyLinkPrivacy: "Privacy",
+    privacyLinkTerms: "Terms",
+    privacyLinkCookies: "Cookies",
+    privacyLinkTrust: "Trust Center",
     cameraInitializing: "Initializing camera...",
     cameraFrameFace: "Frame your face in the outline.",
     cameraAlign: "Align your face in the outline.",
@@ -259,9 +277,18 @@ const translations: Record<Language, TranslationKeys> = {
     analyzingSubtitle: "Cosmosul reflectă asupra călătoriei tale.",
     welcomeTitle: "Fiecare chip ascunde o poveste.",
     welcomeSubtitle: "Arta antică Al-Ferasa citește harta vieții tale, scrisă în liniile feței tale. Descoperă-ți călătoria.",
+    welcomeBadge: "Descifrează-ți esența",
+    welcomeFeatureInstant: "Cartografiere facială instantă",
+    welcomeFeaturePrivacy: "Confidențialitate pe dispozitiv",
+    welcomeFeatureStory: "Povestire la nivel celest",
+    welcomeSelfiePrompt: "Fă-ți o poză, lasă constelațiile trăsăturilor tale să-ți lumineze harta personală.",
     beginReading: "Începe citirea",
     learnAbout: "Află despre Al-Ferasa",
     privacyFirst: "Confidențialitate întâi: Nicio fotografie nu este stocată sau încărcată.",
+    privacyLinkPrivacy: "Confidențialitate",
+    privacyLinkTerms: "Termeni",
+    privacyLinkCookies: "Cookie-uri",
+    privacyLinkTrust: "Centru de încredere",
     cameraInitializing: "Se inițializează camera...",
     cameraFrameFace: "Încadrează-ți fața în contur.",
     cameraAlign: "Aliniază-ți fața în contur.",
@@ -380,9 +407,18 @@ const translations: Record<Language, TranslationKeys> = {
     analyzingSubtitle: "Der Kosmos reflektiert über deine Reise.",
     welcomeTitle: "Jedes Gesicht verbirgt eine Geschichte.",
     welcomeSubtitle: "Die alte Kunst von Al-Ferasa liest die Karte deines Lebens, geschrieben in den Linien deines Gesichts. Entdecke deine Reise.",
+    welcomeBadge: "Entschlüssele dein Wesen",
+    welcomeFeatureInstant: "Sofortiges Face-Mapping",
+    welcomeFeaturePrivacy: "Datenschutz auf deinem Gerät",
+    welcomeFeatureStory: "Erzählkunst wie aus den Sternen",
+    welcomeSelfiePrompt: "Mach ein Selfie, lass die Sternbilder deiner Merkmale deine persönliche Karte erhellen.",
     beginReading: "Lesung beginnen",
     learnAbout: "Über Al-Ferasa lernen",
     privacyFirst: "Datenschutz zuerst: Es werden keine Fotos gespeichert oder hochgeladen.",
+    privacyLinkPrivacy: "Datenschutz",
+    privacyLinkTerms: "Nutzungsbedingungen",
+    privacyLinkCookies: "Cookies",
+    privacyLinkTrust: "Trust Center",
     cameraInitializing: "Kamera wird initialisiert...",
     cameraFrameFace: "Rahme dein Gesicht in der Kontur ein.",
     cameraAlign: "Richte dein Gesicht in der Kontur aus.",
@@ -607,6 +643,15 @@ const translations: Record<Language, TranslationKeys> = {
     clearHistoryButton: "इतिहास साफ़ करें",
     clearHistoryConfirmation: "क्या आप वाकई सभी सहेजी गई रीडिंग्स को स्थायी रूप से हटाना चाहते हैं? यह कार्रवाई पूर्ववत नहीं की जा सकती।",
     clearHistoryError: "इतिहास साफ़ नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+    welcomeBadge: "अपनी असलियत को जानें",
+    welcomeFeatureInstant: "तुरंत फेस-मैपिंग",
+    welcomeFeaturePrivacy: "डिवाइस पर गोपनीयता",
+    welcomeFeatureStory: "आकाशीय स्तर की कहानी",
+    welcomeSelfiePrompt: "एक सेल्फी लें, आपकी विशेषताओं के नक्षत्र आपकी निजी मानचित्र को रोशन करें।",
+    privacyLinkPrivacy: "गोपनीयता",
+    privacyLinkTerms: "नियम",
+    privacyLinkCookies: "कुकीज़",
+    privacyLinkTrust: "ट्रस्ट सेंटर",
   },
 };
 
