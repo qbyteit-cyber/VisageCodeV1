@@ -28,7 +28,9 @@
 .lf-column .card,
 .report-column .card,
 .lf-column .reading-card,
-.report-column .reading-card {
+.report-column .reading-card,
+.glass-panel,
+.intro-container {
   box-sizing: border-box;
   width: calc(100% - 20px);
   max-width: none;
@@ -64,7 +66,9 @@
   .lf-column .card,
   .report-column .card,
   .lf-column .reading-card,
-  .report-column .reading-card {
+  .report-column .reading-card,
+  .glass-panel,
+  .intro-container {
     width: 100%;
   }
   .card,
