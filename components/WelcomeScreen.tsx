@@ -87,8 +87,8 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
               <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 25% 25%, rgba(35, 45, 70, 0.35), transparent 45%), radial-gradient(circle at 80% 10%, rgba(22, 28, 46, 0.4), transparent 38%)', pointerEvents: 'none', zIndex: 0 }} />
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(160deg, rgba(12, 16, 28, 0.6), transparent 55%)', pointerEvents: 'none', zIndex: 0 }} />
               <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-                <div style={{ width: '7rem', height: '7rem', borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#05070f', border: '1px solid rgba(120, 150, 200, 0.35)', boxShadow: '0 0 22px rgba(20, 32, 56, 0.6)' }}>
-                  <img src="/visagecode-logo.png" alt="VisageCode" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                <div style={{ width: '8rem', height: '8rem', borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'radial-gradient(circle at 30% 30%, rgba(24, 30, 48, 0.7), rgba(5, 7, 16, 0.9))', border: '1px solid rgba(120, 150, 200, 0.5)', boxShadow: '0 0 18px rgba(20, 32, 56, 0.65)' }}>
+                  <img src="/visagecode-logo.png" alt="VisageCode" style={{ width: '90%', height: '90%', objectFit: 'contain', filter: 'drop-shadow(0 0 6px rgba(255,255,255,0.25))' }} />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', width: '100%' }}>
                   <button
