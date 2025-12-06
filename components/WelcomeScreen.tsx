@@ -4,7 +4,7 @@ import { FaceIcon, PrivacyIcon, BookOpenIcon, BookmarkIcon } from './icons';
 import AboutModal from './AboutModal';
 import type { Language, LegalRoute } from '../types';
 import { t } from '../lib/translations';
-import logoUrl from '../assets/visagecode-logo.svg';
+import logoUrl from '../assets/visagecode-logo.webp';
 
 interface WelcomeScreenProps {
   onStartScan: () => void;
