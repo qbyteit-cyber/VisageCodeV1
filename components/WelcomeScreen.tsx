@@ -47,6 +47,33 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
 
   return (
     <>
+      <style>{`
+        @keyframes textShine {
+          0% { background-position: -200% center; }
+          50% { background-position: 200% center; }
+          100% { background-position: 200% center; }
+        }
+        .decode-pill {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.65rem 1.15rem;
+          border-radius: 999px;
+          border: 1px solid rgba(217, 178, 95, 0.65);
+          background: rgba(217, 178, 95, 0.12);
+          color: var(--color-text);
+          font-weight: 600;
+          letter-spacing: 0.02em;
+          box-shadow: 0 10px 28px rgba(0,0,0,0.35), 0 0 12px rgba(217, 178, 95, 0.3);
+        }
+        .decode-pill__text {
+          background: linear-gradient(90deg, #b78a3c, #f3db9c, #b78a3c);
+          background-size: 200% 100%;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          animation: textShine 3s ease-in-out infinite;
+        }
+      `}</style>
       <div className="screen-center" style={{ position: 'relative', padding: '1rem', justifyContent: 'flex-start', paddingTop: 'calc(5vh + 24px)', overflow: 'hidden' }}>
         <div style={{ position: 'relative', width: '100%', zIndex: 1 }}>
           <div data-tour-id="language-selector" style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '2rem', width: '100%', flexWrap: 'wrap' }}>
@@ -63,6 +90,12 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
 
           <div style={{ display: 'grid', width: '100%', maxWidth: '1100px', gap: '1.5rem', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', alignItems: 'stretch' }}>
             <div style={{ textAlign: 'left', padding: '0 0.5rem' }}>
+              <div style={{ marginBottom: '26px', display: 'inline-block' }}>
+                <button className="decode-pill" type="button">
+                  <PrivacyIcon style={{ width: '1.1rem', height: '1.1rem', color: 'var(--accent-primary)' }} />
+                  <span className="decode-pill__text">DECODE YOUR ESSENCE</span>
+                </button>
+              </div>
               <h1 style={{
                 color: 'var(--color-text)',
                 marginBottom: '1.25rem',
@@ -108,7 +141,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
                     data-tour-id="begin-reading-btn"
                     onClick={onStartScan}
                     className="btn btn-primary pearl-btn"
-                    style={{ width: '100%', padding: '1rem 2rem', height: '46px' }}
+                    style={{ width: '100%', padding: '1rem 2rem', height: '46px', background: 'linear-gradient(135deg, #f2d58a, #e2b864)', color: '#0b0f1d' }}
                   >
                     {t('beginReading', language)}
                   </button>
@@ -116,7 +149,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
                     <button
                       onClick={onViewHistory}
                       className="btn btn-secondary"
-                      style={{ width: '100%', height: '46px' }}
+                      style={{ width: '100%', height: '46px', color: 'var(--accent-primary)' }}
                     >
                       <BookmarkIcon style={{width: '1.25rem', height: '1.25rem'}} />
                       {t('savedReadings', language)}
@@ -126,7 +159,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
                     data-tour-id="learn-more-btn"
                     onClick={() => setIsAboutVisible(true)}
                     className="btn btn-secondary"
-                    style={{ width: '100%', height: '46px' }}
+                    style={{ width: '100%', height: '46px', color: 'var(--accent-primary)' }}
                   >
                     <BookOpenIcon style={{width: '1.25rem', height: '1.25rem'}} />
                     {t('learnAbout', language)}
