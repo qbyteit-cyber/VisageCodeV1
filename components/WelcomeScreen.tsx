@@ -47,7 +47,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
 
   return (
     <>
-      <div className="screen-center" style={{ position: 'relative', padding: '1rem', justifyContent: 'flex-start', paddingTop: '5vh', overflow: 'hidden' }}>
+      <div className="screen-center" style={{ position: 'relative', padding: '1rem', justifyContent: 'flex-start', paddingTop: 'calc(5vh + 24px)', overflow: 'hidden' }}>
         <div style={{ position: 'relative', width: '100%', zIndex: 1 }}>
           <div data-tour-id="language-selector" style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '2rem', width: '100%', flexWrap: 'wrap' }}>
             {languages.map(lang => (
@@ -65,17 +65,17 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
             <div style={{ textAlign: 'left', padding: '0 0.5rem' }}>
               <h1 style={{
                 color: 'var(--color-text)',
-                marginBottom: '1.4rem',
+                marginBottom: '1.25rem',
                 letterSpacing: '0.02em',
                 lineHeight: 1.15,
                 fontWeight: 600
               }}>
                 {t('welcomeTitle', language)}
               </h1>
-              <p style={{ color: 'var(--color-text-dim)', fontSize: '1.15rem', maxWidth: '560px', marginBottom: '1.75rem', lineHeight: 1.7 }}>
+              <p style={{ color: 'var(--color-text-dim)', fontSize: '1.15rem', maxWidth: '560px', marginBottom: '1.75rem', lineHeight: 1.55 }}>
                 {t('welcomeSubtitle', language)}
               </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', columnGap: '0.65rem', rowGap: '20px', marginBottom: '32px' }}>
                 {featureChips.map(label => (
                   <span key={label} style={{ padding: '0.6rem 0.9rem', borderRadius: '999px', border: '1px solid rgba(217, 178, 95, 0.35)', background: 'rgba(8, 12, 24, 0.7)', color: 'var(--color-text-dim)', fontSize: '0.9rem', letterSpacing: '0.02em' }}>
                     {label}
@@ -88,7 +88,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
               <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 25% 25%, rgba(35, 45, 70, 0.35), transparent 45%), radial-gradient(circle at 80% 10%, rgba(22, 28, 46, 0.4), transparent 38%)', pointerEvents: 'none', zIndex: 0 }} />
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(160deg, rgba(12, 16, 28, 0.6), transparent 55%)', pointerEvents: 'none', zIndex: 0 }} />
               <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-                <div style={{ width: '8rem', height: '8rem', borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'radial-gradient(circle at 30% 30%, rgba(24, 30, 48, 0.7), rgba(5, 7, 16, 0.9))', border: '1px solid rgba(120, 150, 200, 0.5)', boxShadow: '0 0 18px rgba(20, 32, 56, 0.65)' }}>
+                <div style={{ width: '7.2rem', height: '7.2rem', borderRadius: '50%', overflow: 'hidden', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'radial-gradient(circle at 30% 30%, rgba(24, 30, 48, 0.7), rgba(5, 7, 16, 0.9))', border: '1px solid rgba(120, 150, 200, 0.5)', boxShadow: '0 0 18px rgba(20, 32, 56, 0.65)' }}>
                   <img
                     src={logoUrl}
                     alt="VisageCode"
@@ -103,12 +103,12 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
                     }}
                   />
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', width: '100%' }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '1.35rem', width: '100%' }}>
                   <button
                     data-tour-id="begin-reading-btn"
                     onClick={onStartScan}
                     className="btn btn-primary pearl-btn"
-                    style={{ width: '100%', padding: '1rem 2rem' }}
+                    style={{ width: '100%', padding: '1rem 2rem', height: '46px' }}
                   >
                     {t('beginReading', language)}
                   </button>
@@ -116,7 +116,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
                     <button
                       onClick={onViewHistory}
                       className="btn btn-secondary"
-                      style={{ width: '100%' }}
+                      style={{ width: '100%', height: '46px' }}
                     >
                       <BookmarkIcon style={{width: '1.25rem', height: '1.25rem'}} />
                       {t('savedReadings', language)}
@@ -126,7 +126,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
                     data-tour-id="learn-more-btn"
                     onClick={() => setIsAboutVisible(true)}
                     className="btn btn-secondary"
-                    style={{ width: '100%' }}
+                    style={{ width: '100%', height: '46px' }}
                   >
                     <BookOpenIcon style={{width: '1.25rem', height: '1.25rem'}} />
                     {t('learnAbout', language)}
@@ -136,7 +136,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
             </div>
           </div>
 
-          <div style={{ marginTop: '3rem', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
+          <div style={{ marginTop: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center', width: '100%' }}>
             <div style={{display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--color-text-dimmer)', fontSize: '0.875rem', flexWrap: 'wrap', justifyContent: 'center'}}>
               <PrivacyIcon style={{ width: '1.25rem', height: '1.25rem', color: 'var(--accent-primary)', opacity: 0.7 }} />
               <p style={{ fontSize: '0.875rem', margin: 0, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.25rem' }}>
