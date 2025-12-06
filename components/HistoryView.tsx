@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import type { HistoricalReport, Language } from '../types';
 import { BookmarkIcon } from './icons';
 import { t } from '../lib/translations';
+import './HistoryView.css';
 
 interface HistoryViewProps {
   onSelectReport: (report: HistoricalReport) => void;
@@ -9,8 +10,54 @@ interface HistoryViewProps {
   language: Language;
 }
 
+const MOBILE_VIRTUALIZATION_BREAKPOINT = 720;
+const DEFAULT_ITEM_HEIGHT = 380; // Fallback height for a card when we cannot measure it.
+const MOBILE_VIRTUALIZATION_OVERSCAN = 4;
+
+interface SavedReadingCardProps {
+  report: HistoricalReport;
+  onSelectReport: (report: HistoricalReport) => void;
+}
+
+const SavedReadingCard: React.FC<SavedReadingCardProps> = React.memo(({ report, onSelectReport }) => {
+  const dateLabel = useMemo(
+    () =>
+      new Date(report.date).toLocaleDateString('en-GB', {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      }),
+    [report.date]
+  );
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelectReport(report)}
+      className="glass-panel history-card"
+    >
+      <img
+        src={report.image}
+        alt={`Reading from ${dateLabel}`}
+        loading="lazy"
+        decoding="async"
+        className="history-card__image"
+      />
+      <p className="history-card__date">{dateLabel}</p>
+    </button>
+  );
+});
+
+SavedReadingCard.displayName = 'SavedReadingCard';
+
 const HistoryView: React.FC<HistoryViewProps> = ({ onSelectReport, onBack, language }) => {
   const [savedReadings, setSavedReadings] = useState<HistoricalReport[]>([]);
+  const [isVirtualized, setIsVirtualized] = useState(false);
+  const [viewportHeight, setViewportHeight] = useState(0);
+  const [scrollTop, setScrollTop] = useState(0);
+  const [estimatedItemHeight, setEstimatedItemHeight] = useState(DEFAULT_ITEM_HEIGHT);
+  const scrollParentRef = useRef<HTMLDivElement | null>(null);
+  const scrollRafRef = useRef<number | null>(null);
 
   useEffect(() => {
     try {
@@ -22,6 +69,70 @@ const HistoryView: React.FC<HistoryViewProps> = ({ onSelectReport, onBack, langu
       console.error("Failed to load saved readings:", e);
     }
   }, []);
+
+  useEffect(() => {
+    const node = scrollParentRef.current;
+    if (!node) return;
+
+    const measure = () => {
+      const width = node.clientWidth || window.innerWidth;
+      const height = node.clientHeight || window.innerHeight;
+      setViewportHeight(height);
+      setIsVirtualized(width < MOBILE_VIRTUALIZATION_BREAKPOINT);
+
+      // On mobile, card height ≈ container width (square image) + text + padding.
+      const nextEstimatedHeight = Math.max(DEFAULT_ITEM_HEIGHT, width + 80);
+      setEstimatedItemHeight(nextEstimatedHeight);
+    };
+
+    measure();
+
+    const resizeObserver = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    resizeObserver?.observe(node);
+    window.addEventListener('resize', measure);
+
+    return () => {
+      resizeObserver?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [savedReadings.length]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current) {
+        cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
+  }, []);
+
+  const handleScroll = useCallback(() => {
+    if (!isVirtualized) return;
+    const node = scrollParentRef.current;
+    if (!node) return;
+    const nextTop = node.scrollTop;
+    if (scrollRafRef.current) {
+      cancelAnimationFrame(scrollRafRef.current);
+    }
+    scrollRafRef.current = requestAnimationFrame(() => setScrollTop(nextTop));
+  }, [isVirtualized]);
+
+  const totalItems = savedReadings.length;
+  const startIndex = isVirtualized
+    ? Math.max(0, Math.floor(scrollTop / estimatedItemHeight) - MOBILE_VIRTUALIZATION_OVERSCAN)
+    : 0;
+  const endIndex = isVirtualized
+    ? Math.min(
+        totalItems,
+        Math.ceil((scrollTop + viewportHeight) / estimatedItemHeight) + MOBILE_VIRTUALIZATION_OVERSCAN
+      )
+    : totalItems;
+  const topPadding = isVirtualized ? startIndex * estimatedItemHeight : 0;
+  const bottomPadding = isVirtualized ? Math.max(0, (totalItems - endIndex) * estimatedItemHeight) : 0;
+
+  const visibleReadings = useMemo(
+    () => (isVirtualized ? savedReadings.slice(startIndex, endIndex) : savedReadings),
+    [savedReadings, isVirtualized, startIndex, endIndex]
+  );
 
   const handleClearHistory = () => {
     if (window.confirm(t('clearHistoryConfirmation', language))) {
@@ -48,44 +159,19 @@ const HistoryView: React.FC<HistoryViewProps> = ({ onSelectReport, onBack, langu
       </div>
 
       {savedReadings.length > 0 ? (
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-          gap: '1.5rem',
-        }}>
-          {savedReadings.map((report) => (
-            <div
-              key={report.date}
-              onClick={() => onSelectReport(report)}
-              className="glass-panel"
-              style={{
-                padding: '1rem',
-                cursor: 'pointer',
-                transition: 'transform 0.3s, box-shadow 0.3s',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-5px) scale(1.02)';
-                e.currentTarget.style.boxShadow = '0 12px 32px 0 rgba(0, 0, 0, 0.5)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'translateY(0) scale(1)';
-                e.currentTarget.style.boxShadow = '0 8px 32px 0 rgba(0, 0, 0, 0.37)';
-              }}
-            >
-              <img
-                src={report.image}
-                alt={`Reading from ${new Date(report.date).toLocaleDateString()}`}
-                style={{ width: '100%', borderRadius: '0.75rem', marginBottom: '1rem', aspectRatio: '1 / 1', objectFit: 'cover' }}
-              />
-              <p style={{ fontSize: '0.875rem', color: 'var(--color-text-dim)', textAlign: 'center', margin: 0, fontWeight: 500 }}>
-                {new Date(report.date).toLocaleDateString('en-GB', {
-                  day: 'numeric',
-                  month: 'long',
-                  year: 'numeric',
-                })}
-              </p>
-            </div>
-          ))}
+        <div
+          ref={scrollParentRef}
+          className={`history-scroll-container ${isVirtualized ? '' : 'history-scroll-container--static'}`}
+          onScroll={isVirtualized ? handleScroll : undefined}
+        >
+          <div
+            className={`history-grid ${isVirtualized ? 'history-grid--virtualized' : ''}`}
+            style={isVirtualized ? { paddingTop: topPadding, paddingBottom: bottomPadding } : undefined}
+          >
+            {visibleReadings.map((report) => (
+              <SavedReadingCard key={report.date} report={report} onSelectReport={onSelectReport} />
+            ))}
+          </div>
         </div>
       ) : (
         <div style={{ textAlign: 'center', color: 'var(--color-text-dim)' }}>
