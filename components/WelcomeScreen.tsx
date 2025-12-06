@@ -94,7 +94,13 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
                     alt="VisageCode"
                     loading="lazy"
                     decoding="async"
-                    style={{ width: '90%', height: '90%', objectFit: 'contain', filter: 'drop-shadow(0 0 6px rgba(255,255,255,0.2))' }}
+                    style={{
+                      width: '110%',
+                      height: '110%',
+                      objectFit: 'cover',
+                      objectPosition: '50% 30%', // bias crop upward to center the head inside the circle
+                      filter: 'drop-shadow(0 0 6px rgba(255,255,255,0.2))',
+                    }}
                   />
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', width: '100%' }}>
