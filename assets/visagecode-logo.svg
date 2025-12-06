@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" role="img" aria-labelledby="title desc">
+  <title id="title">VisageCode logo</title>
+  <desc id="desc">Gold face outline with stars on a dark gradient background</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0%" stop-color="#0d1221"/>
+      <stop offset="100%" stop-color="#080c19"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0%" stop-color="#f2d58a"/>
+      <stop offset="100%" stop-color="#b88a3c"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="400" fill="url(#bg)"/>
+
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+    <path stroke-width="5" d="M228 322c-62-8-93-67-93-132 0-70 44-113 100-113 34 0 64 22 64 67 0 45-29 73-66 81 2 35-3 75-5 97z"/>
+    <path stroke-width="5" d="M231 132c-10 14-17 39-17 61 0 20 5 36 16 46"/>
+    <path stroke-width="4" d="M270 153c-18-7-31-1-37 8m38 35c-13 11-34 15-44 9"/>
+    <path stroke-width="4" d="M274 197c-12-4-18-2-24 3m-21-47c-11 9-22 8-32 4"/>
+    <path stroke-width="5" d="M212 252c-10 4-17 16-17 28 0 7 2 12 8 16"/>
+    <path stroke-width="4" d="M269 245c6 16 2 28-11 39"/>
+    <path stroke-width="5" d="M209 183c-7-6-12-14-12-24 0-10 6-18 14-18 10 0 17 9 17 20 0 8-3 15-8 20"/>
+  </g>
+
+  <g fill="url(#gold)">
+    <circle cx="280" cy="110" r="4"/>
+    <circle cx="294" cy="132" r="3"/>
+    <circle cx="306" cy="158" r="3.5"/>
+    <circle cx="318" cy="184" r="3"/>
+    <circle cx="326" cy="214" r="2.5"/>
+    <circle cx="308" cy="234" r="2.5"/>
+    <circle cx="292" cy="248" r="2.5"/>
+    <circle cx="274" cy="264" r="2.5"/>
+    <path d="M304 96l3 8 8 3-8 3-3 8-3-8-8-3 8-3 3-8z"/>
+  </g>
+
+  <text x="200" y="345" text-anchor="middle" fill="url(#gold)" font-family="Georgia, 'Times New Roman', serif" font-size="32" letter-spacing="2">VISAGECODE</text>
+  <text x="200" y="372" text-anchor="middle" fill="#b88a3c" font-family="Georgia, 'Times New Roman', serif" font-size="14" letter-spacing="3">DECODE YOUR ESSENCE</text>
+</svg>
