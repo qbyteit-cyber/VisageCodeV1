@@ -853,7 +853,7 @@ const App: React.FC = () => {
   const renderContent = () => {
     switch (appState) {
       case AppState.Welcome:
-        return <WelcomeScreen onStartScan={handleBeginReadingClick} onViewHistory={handleViewHistory} language={language} onLanguageChange={setLanguage} onNavigate={handleNavigate} />;
+        return <WelcomeScreen onStartScan={handleBeginReadingClick} onUploadPhoto={handleCapture} onViewHistory={handleViewHistory} language={language} onLanguageChange={setLanguage} onNavigate={handleNavigate} />;
       case AppState.Scanning:
         return <CameraScan onCapture={handleCapture} onBack={compatibilityScanTarget ? () => setAppState(AppState.CompatibilityScanning) : handleBackToWelcome} language={language} />;
       case AppState.Analyzing:
@@ -947,7 +947,7 @@ const App: React.FC = () => {
           </div>
         );
       default:
-        return <WelcomeScreen onStartScan={handleBeginReadingClick} onViewHistory={handleViewHistory} language={language} onLanguageChange={setLanguage} onNavigate={handleNavigate} />;
+        return <WelcomeScreen onStartScan={handleBeginReadingClick} onUploadPhoto={handleCapture} onViewHistory={handleViewHistory} language={language} onLanguageChange={setLanguage} onNavigate={handleNavigate} />;
     }
   };
 

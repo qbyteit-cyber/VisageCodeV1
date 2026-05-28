@@ -16,6 +16,7 @@ type TranslationKeys = {
   welcomeTitle: string;
   welcomeSubtitle: string;
   beginReading: string;
+  uploadPhoto: string;
   learnAbout: string;
   privacyFirst: string;
   cameraInitializing: string;
@@ -139,6 +140,7 @@ const translations: Record<Language, TranslationKeys> = {
     welcomeTitle: "Every face hides a story.",
     welcomeSubtitle: "The ancient art of Al-Ferasa reads the map of your life, written in the lines of your face. Discover your journey.",
     beginReading: "Begin Reading",
+    uploadPhoto: "Upload Photo",
     learnAbout: "Learn About Al-Ferasa",
     privacyFirst: "Privacy First: No photos are ever stored or uploaded.",
     cameraInitializing: "Initializing camera...",
@@ -260,6 +262,7 @@ const translations: Record<Language, TranslationKeys> = {
     welcomeTitle: "Fiecare chip ascunde o poveste.",
     welcomeSubtitle: "Arta antică Al-Ferasa citește harta vieții tale, scrisă în liniile feței tale. Descoperă-ți călătoria.",
     beginReading: "Începe citirea",
+    uploadPhoto: "Încarcă o poză",
     learnAbout: "Află despre Al-Ferasa",
     privacyFirst: "Confidențialitate întâi: Nicio fotografie nu este stocată sau încărcată.",
     cameraInitializing: "Se inițializează camera...",
@@ -381,6 +384,7 @@ const translations: Record<Language, TranslationKeys> = {
     welcomeTitle: "Jedes Gesicht verbirgt eine Geschichte.",
     welcomeSubtitle: "Die alte Kunst von Al-Ferasa liest die Karte deines Lebens, geschrieben in den Linien deines Gesichts. Entdecke deine Reise.",
     beginReading: "Lesung beginnen",
+    uploadPhoto: "Foto hochladen",
     learnAbout: "Über Al-Ferasa lernen",
     privacyFirst: "Datenschutz zuerst: Es werden keine Fotos gespeichert oder hochgeladen.",
     cameraInitializing: "Kamera wird initialisiert...",
@@ -502,6 +506,7 @@ const translations: Record<Language, TranslationKeys> = {
     welcomeTitle: "हर चेहरे में एक कहानी छिपी होती है।",
     welcomeSubtitle: "अल-फेरसा की प्राचीन कला आपके जीवन का नक्शा पढ़ती है, जो आपके चेहरे की रेखाओं में लिखा है। अपनी यात्रा की खोज करें।",
     beginReading: "पढ़ना शुरू करें",
+    uploadPhoto: "फ़ोटो अपलोड करें",
     learnAbout: "अल-फेरसा के बारे में जानें",
     privacyFirst: "पहले गोपनीयता: कोई भी फोटो कभी संग्रहीत या अपलोड नहीं की जाती है।",
     cameraInitializing: "कैमरा शुरू हो रहा है...",

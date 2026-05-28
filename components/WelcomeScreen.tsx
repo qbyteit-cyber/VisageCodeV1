@@ -1,6 +1,6 @@
 
-import React, { useState, useEffect } from 'react';
-import { FaceIcon, PrivacyIcon, BookOpenIcon, BookmarkIcon } from './icons';
+import React, { useState, useEffect, useRef } from 'react';
+import { FaceIcon, PrivacyIcon, BookOpenIcon, BookmarkIcon, UploadIcon } from './icons';
 import AboutModal from './AboutModal';
 import type { Language, LegalRoute } from '../types';
 import { t } from '../lib/translations';
@@ -8,15 +8,53 @@ import WavyShader from './ui/wavy-shader-animation';
 
 interface WelcomeScreenProps {
   onStartScan: () => void;
+  onUploadPhoto: (imageData: string) => void;
   onViewHistory: () => void;
   language: Language;
   onLanguageChange: (lang: Language) => void;
   onNavigate: (path: LegalRoute, event?: React.MouseEvent) => void;
 }
 
-const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistory, language, onLanguageChange, onNavigate }) => {
+// Largest dimension (px) we keep when normalizing an uploaded gallery photo —
+// matches the rough size of a camera capture and keeps the base64 small enough
+// for localStorage history and the Gemini request.
+const MAX_UPLOAD_DIMENSION = 1024;
+
+const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onUploadPhoto, onViewHistory, language, onLanguageChange, onNavigate }) => {
   const [isAboutVisible, setIsAboutVisible] = useState(false);
   const [hasSavedReadings, setHasSavedReadings] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileSelected = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    // Reset so selecting the same file again still fires onChange.
+    event.target.value = '';
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width >= height && width > MAX_UPLOAD_DIMENSION) {
+          height = Math.round((height * MAX_UPLOAD_DIMENSION) / width);
+          width = MAX_UPLOAD_DIMENSION;
+        } else if (height > width && height > MAX_UPLOAD_DIMENSION) {
+          width = Math.round((width * MAX_UPLOAD_DIMENSION) / height);
+          height = MAX_UPLOAD_DIMENSION;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, width, height);
+        onUploadPhoto(canvas.toDataURL('image/jpeg', 0.92));
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  };
 
   useEffect(() => {
     try {
@@ -112,6 +150,23 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onViewHistor
                   >
                     {t('beginReading', language)}
                   </button>
+                  <button
+                    data-tour-id="upload-photo-btn"
+                    onClick={() => fileInputRef.current?.click()}
+                    className="btn btn-secondary"
+                    style={{ width: '100%' }}
+                  >
+                    <UploadIcon style={{ width: '1.25rem', height: '1.25rem' }} />
+                    {t('uploadPhoto', language)}
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleFileSelected}
+                    style={{ display: 'none' }}
+                    aria-hidden="true"
+                  />
                   {hasSavedReadings && (
                     <button
                       onClick={onViewHistory}
