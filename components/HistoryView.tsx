@@ -75,6 +75,8 @@ const HistoryView: React.FC<HistoryViewProps> = ({ onSelectReport, onBack, langu
               <img
                 src={report.image}
                 alt={`Reading from ${new Date(report.date).toLocaleDateString()}`}
+                loading="lazy"
+                decoding="async"
                 style={{ width: '100%', borderRadius: '0.75rem', marginBottom: '1rem', aspectRatio: '1 / 1', objectFit: 'cover' }}
               />
               <p style={{ fontSize: '0.875rem', color: 'var(--color-text-dim)', textAlign: 'center', margin: 0, fontWeight: 500 }}>

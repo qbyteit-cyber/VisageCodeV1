@@ -223,7 +223,7 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
           height: 5rem;
           border-radius: 50%;
           border: 3px solid rgba(217, 178, 95, 0.65);
-          background: radial-gradient(circle at 30% 30%, rgba(236, 215, 164, 0.3), rgba(217, 178, 95, 0.05));
+          background: rgba(6, 10, 20, 0.6);
           cursor: pointer;
           display: flex;
           align-items: center;
@@ -278,7 +278,7 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
           justifyContent: 'center',
           boxShadow: '0 0 40px rgba(217, 178, 95, 0.28), inset 0 0 22px rgba(5, 7, 16, 0.85)',
           border: '2px solid rgba(217, 178, 95, 0.55)',
-          background: 'radial-gradient(circle at 30% 20%, rgba(217, 178, 95, 0.12), transparent 60%)'
+          background: 'radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04), transparent 65%)'
       }}>
         <video ref={videoRef} autoPlay playsInline muted style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }}></video>
         

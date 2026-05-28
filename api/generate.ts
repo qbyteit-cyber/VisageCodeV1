@@ -2,7 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { GoogleGenAI, Type } from '@google/genai';
 import type {
   CareerReadingReport,
-  CareerResonanceMatch,
+  CareerResonanceResponse,
   CompatibilityReport,
   FaceTraits,
   FullCompatibilityReport,
@@ -465,10 +465,10 @@ async function generateCareerReading(traits: FaceTraits, language: Language): Pr
 const careerResonanceMatchSchema = {
   type: Type.OBJECT,
   properties: {
-    title: { type: Type.STRING, description: 'The name of the job or career path.' },
-    fit_score: { type: Type.NUMBER, description: 'An integer score from 70 to 95 representing the alignment.' },
-    reason: { type: Type.STRING, description: "2-3 sentences linking the user's traits to the job's core demands." },
-    growth_tip: { type: Type.STRING, description: 'One actionable suggestion for developing skills for this direction.' },
+    title: { type: Type.STRING },
+    fit_score: { type: Type.NUMBER, description: 'Match score from 0-100' },
+    reason: { type: Type.STRING },
+    growth_tip: { type: Type.STRING },
   },
   required: ['title', 'fit_score', 'reason', 'growth_tip'],
 };
@@ -476,39 +476,27 @@ const careerResonanceMatchSchema = {
 const careerResonanceSchema = {
   type: Type.OBJECT,
   properties: {
-    career_resonance: {
-      type: Type.ARRAY,
-      description: 'An array of 10 career path objects.',
-      items: careerResonanceMatchSchema,
-    },
+    career_resonance: { type: Type.ARRAY, items: careerResonanceMatchSchema },
   },
   required: ['career_resonance'],
 };
 
-async function generateCareerResonance(traits: FaceTraits, language: Language): Promise<{ career_resonance: CareerResonanceMatch[] }> {
+async function generateCareerResonance(traits: FaceTraits, language: Language): Promise<CareerResonanceResponse> {
   const ai = getGeminiClient();
   const targetLanguage = getTargetLanguage(language);
   const prompt = `
-        System: You are a career guide using Al-Ferasa-style personality profiles for self-reflection. You provide ethical, non-deterministic suggestions for career exploration.
-        Guidelines:
-        - Never reference race, ethnicity, gender, religion, or physical appearance.
-        - Do not claim scientific accuracy.
-        - Avoid medical, psychological, or predictive statements.
-        - Base recommendations on personality and working-style traits only.
-        - Return concise, useful reasoning and one growth tip per role.
+        System: You are a career resonance analyst blending Al-Ferasa insights with practical career guidance. You receive PRE-EXTRACTED facial traits, not images. Base all reasoning only on these traits and avoid medical or demographic claims.
 
-        User: Here is the user's structured personality profile derived from their reading:
+        User Traits:
         ${JSON.stringify(traits, null, 2)}
 
-        Based on this profile, output 10 career paths that align with their natural tendencies.
-        The entire response must be in ${targetLanguage}.
-        For each role, include:
-        - "title": job name
-        - "fit_score": integer 70-95
-        - "reason": 2-3 sentences linking traits to the job's core demands
-        - "growth_tip": one actionable suggestion for developing in that direction
+        Task: Produce 4-6 "Career Resonance" matches in ${targetLanguage}. Each match should include:
+        - title: the role or path name (concise)
+        - fit_score: integer 0-100 indicating natural alignment
+        - reason: a brief explanation of why their tendencies resonate with this role
+        - growth_tip: one actionable tip to lean into or balance this path
 
-        The final output must be a single JSON object adhering to the provided schema. Do not include any markdown formatting.
+        Keep tone constructive and exploratory. Return a single JSON object that matches the provided schema exactly. Do not include markdown or extra commentary.
     `;
 
   let responseText = '';
@@ -519,9 +507,7 @@ async function generateCareerResonance(traits: FaceTraits, language: Language): 
       config: { responseMimeType: 'application/json', responseSchema: careerResonanceSchema },
     });
     responseText = response.text;
-    const result = extractAndParseJson<{ career_resonance: CareerResonanceMatch[] }>(responseText);
-    result.career_resonance.sort((a, b) => b.fit_score - a.fit_score);
-    return result;
+    return extractAndParseJson<CareerResonanceResponse>(responseText);
   } catch (error) {
     console.error('Error in generateCareerResonance. Raw response was:', responseText);
     throw error;

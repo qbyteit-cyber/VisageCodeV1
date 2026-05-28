@@ -1,10 +1,9 @@
 
 import React, { useState, useEffect, useRef } from 'react';
-import { FaceIcon, PrivacyIcon, BookOpenIcon, BookmarkIcon, UploadIcon } from './icons';
+import { AlFerasaHeadIcon, FaceIcon, PrivacyIcon, BookOpenIcon, BookmarkIcon, UploadIcon } from './icons';
 import AboutModal from './AboutModal';
 import type { Language, LegalRoute } from '../types';
 import { t } from '../lib/translations';
-import WavyShader from './ui/wavy-shader-animation';
 
 interface WelcomeScreenProps {
   onStartScan: () => void;
@@ -97,7 +96,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onUploadPhot
             <div style={{ textAlign: 'left', padding: '0 0.5rem' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.4rem 0.8rem', borderRadius: '999px', border: '1px solid rgba(217, 178, 95, 0.35)', background: 'rgba(217, 178, 95, 0.08)', color: 'var(--accent-primary)', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '1.25rem' }}>
                 <PrivacyIcon style={{ width: '1rem', height: '1rem', color: 'var(--accent-primary)' }} />
-                Decode your essence
+                <span className="shine-text">Decode your essence</span>
               </div>
               <h1 style={{
                 color: 'var(--color-text)',
@@ -123,12 +122,6 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onUploadPhot
             <div className="glass-panel" style={{ position: 'relative', overflow: 'hidden', padding: '1.75rem', borderRadius: '1.5rem', boxShadow: '0 16px 50px rgba(0,0,0,0.55), 0 12px 32px rgba(217, 178, 95, 0.18)' }}>
               <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 25% 25%, rgba(217, 178, 95, 0.18), transparent 40%), radial-gradient(circle at 80% 10%, rgba(236, 215, 164, 0.12), transparent 35%)', pointerEvents: 'none', zIndex: 0 }} />
               <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(160deg, rgba(217, 178, 95, 0.12), transparent 50%)', pointerEvents: 'none', zIndex: 0 }} />
-              <WavyShader
-                speed={0.008}
-                className="wavy-shader-layer"
-                ariaLabel="Celestial background animation"
-                style={{ position: 'absolute', inset: 0, opacity: 0.4, mixBlendMode: 'screen', zIndex: 0 }}
-              />
               <div style={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
                 <div style={{ width: '6.5rem', height: '6.5rem', borderRadius: '50%', background: 'radial-gradient(circle at 30% 30%, rgba(236, 215, 164, 0.35), rgba(5, 7, 16, 0.6))', border: '1px solid rgba(217, 178, 95, 0.45)', display: 'flex', alignItems: 'center', justifyContent: 'center', boxShadow: '0 0 30px rgba(217, 178, 95, 0.4)' }}>
                   <FaceIcon style={{
