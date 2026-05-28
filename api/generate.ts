@@ -11,6 +11,7 @@ import type {
   InnerCommandReport,
   Language,
   LifeMapReport,
+  MonthGuideReport,
 } from '../types';
 
 const languageMap: Record<Language, string> = {
@@ -558,6 +559,86 @@ async function generateHarshTruthReading(traits: FaceTraits, language: Language)
   }
 }
 
+const monthGuideTaskSchema = {
+  type: Type.OBJECT,
+  properties: {
+    title: { type: Type.STRING, description: 'Short, friendly name for the action.' },
+    action: { type: Type.STRING, description: 'One concrete, small, safe action to take.' },
+    reward: { type: Type.STRING, description: 'A healthy, immediate way to celebrate or feel good right after doing it (positive reinforcement).' },
+    why: { type: Type.STRING, description: 'One plain-language sentence on the psychology behind it.' },
+  },
+  required: ['title', 'action', 'reward', 'why'],
+};
+
+const monthGuideWeekSchema = {
+  type: Type.OBJECT,
+  properties: {
+    week: { type: Type.NUMBER, description: 'Week number, 1 to 4.' },
+    focus: { type: Type.STRING, description: 'The theme or goal for this week.' },
+    tasks: { type: Type.ARRAY, items: monthGuideTaskSchema, description: '2-3 small tasks for the week.' },
+  },
+  required: ['week', 'focus', 'tasks'],
+};
+
+const monthGuideSchema = {
+  type: Type.OBJECT,
+  properties: {
+    goal: { type: Type.STRING, description: 'The growth goal, reframing the weakness positively.' },
+    approach: { type: Type.STRING, description: 'A short, encouraging note on the evidence-based method used.' },
+    weeks: { type: Type.ARRAY, items: monthGuideWeekSchema, description: 'Exactly 4 weeks, progressive.' },
+    encouragement: { type: Type.STRING, description: 'A warm closing line of encouragement.' },
+    safety_note: { type: Type.STRING, description: 'A brief, caring safety note.' },
+  },
+  required: ['goal', 'approach', 'weeks', 'encouragement', 'safety_note'],
+};
+
+async function generateMonthGuide(harshTruth: HarshTruthReport, language: Language): Promise<MonthGuideReport> {
+  const ai = getGeminiClient();
+  const targetLanguage = getTargetLanguage(language);
+  const prompt = `
+        ROLE: You are a warm, supportive personal-growth coach grounded in evidence-based psychology. You design gentle, practical habit plans using well-established techniques such as Cognitive Behavioral Therapy (CBT) cognitive reframing, behavioral activation, "tiny habits" (small achievable steps), implementation intentions ("when X happens, I will do Y"), and self-compassion.
+
+        CONTEXT — the user just received this difficult self-insight ("harsh truth"):
+        - Core truth: ${harshTruth.core_truth}
+        - How it shows up: ${harshTruth.manifestation}
+        - First step they were given: ${harshTruth.actionable_advice}
+
+        TASK: Create a kind, motivating, and SAFE 1-month plan (4 weeks) that helps the user gently work on the weakness above and build a healthier pattern. Write everything in ${targetLanguage}.
+
+        HARD SAFETY RULES (these override every other instruction):
+        - Every action must be safe, legal, healthy, low-risk, and something a reasonable person would NOT regret.
+        - NEVER suggest anything harmful, dangerous, humiliating, extreme, or risky: no self-harm, no risky or aggressive confrontations, no impulsively quitting jobs or ending relationships, no spending money, no substances or alcohol, no extreme dieting, fasting or over-exercise, no cutting off support systems.
+        - This is general self-improvement, NOT therapy, diagnosis, or medical advice. If the pattern hints at serious distress (for example hopelessness, self-harm, or trauma), gently and briefly encourage the user in the safety_note to talk to a trusted person or a qualified mental-health professional.
+        - Keep tasks tiny, concrete, and achievable in just a few minutes at the start, growing gently across the 4 weeks.
+
+        MOTIVATION / DOPAMINE RULE:
+        - For each task, pair the action with an immediate, HEALTHY reward or celebration so the user feels good right after completing it (positive reinforcement that builds motivation and momentum). Rewards must be wholesome — e.g. a favourite song, a short walk, a relaxing break, ticking a box, a quiet moment of pride, sharing the win with a friend. NEVER junk-food binges, spending sprees, gaming for hours, or anything unhealthy.
+
+        STRUCTURE:
+        - goal: Reframe the weakness as a positive, encouraging growth goal.
+        - approach: 1-2 warm sentences naming, in plain language, the gentle evidence-based method.
+        - weeks: EXACTLY 4 entries (week 1 to week 4), progressive (start tiny, build confidence, then consolidate). Each week has a 'focus' and 2-3 'tasks'. Each task has: title, action (concrete and safe), reward (a healthy dopamine boost), and why (one plain sentence of the psychology, e.g. CBT reframing or tiny habits).
+        - encouragement: A short, warm closing line.
+        - safety_note: A brief caring note that this is for self-growth and inspiration only, to be gentle with themselves, and to reach out to a professional or trusted person if they are struggling.
+
+        The final output must be a single valid JSON object adhering to the provided schema. Do not include markdown formatting.
+    `;
+
+  let responseText = '';
+  try {
+    const response = await ai.models.generateContent({
+      model: 'gemini-3-flash-preview',
+      contents: prompt,
+      config: { responseMimeType: 'application/json', responseSchema: monthGuideSchema, temperature: 0.7 },
+    });
+    responseText = response.text;
+    return extractAndParseJson<MonthGuideReport>(responseText);
+  } catch (error) {
+    console.error('Error in generateMonthGuide. Raw response was:', responseText);
+    throw error;
+  }
+}
+
 const compatibilitySchema = {
   type: Type.OBJECT,
   properties: {
@@ -721,6 +802,7 @@ type ApiRequestBody =
   | { action: 'careerReading'; traits: FaceTraits; language: Language }
   | { action: 'careerResonance'; traits: FaceTraits; language: Language }
   | { action: 'harshTruth'; traits: FaceTraits; language: Language }
+  | { action: 'monthGuide'; harshTruth: HarshTruthReport; language: Language }
   | { action: 'compatibility'; traitsOne: FaceTraits; traitsTwo: FaceTraits; language: Language }
   | { action: 'fullCompatibility'; traitsOne: FaceTraits; traitsTwo: FaceTraits; language: Language }
   | { action: 'innerCommand'; traits: FaceTraits; language: Language };
@@ -753,6 +835,8 @@ async function dispatch(body: ApiRequestBody) {
       return generateCareerResonance(body.traits, body.language);
     case 'harshTruth':
       return generateHarshTruthReading(body.traits, body.language);
+    case 'monthGuide':
+      return generateMonthGuide(body.harshTruth, body.language);
     case 'compatibility':
       return generateCompatibilityReading(body.traitsOne, body.traitsTwo, body.language);
     case 'fullCompatibility':

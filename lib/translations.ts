@@ -59,6 +59,13 @@ type TranslationKeys = {
   harshTruthObservation: string;
   harshTruthManifestation: string;
   harshTruthAdvice: string;
+  harshTruthMonthGuideButton: string;
+  harshTruthMonthGuideLoading: string;
+  harshTruthMonthGuideTitle: string;
+  monthGuideWeekLabel: string;
+  monthGuideActionLabel: string;
+  monthGuideRewardLabel: string;
+  monthGuideWhyLabel: string;
   compatibilityScanButton: string;
   compatibilityTitle: string;
   compatibilitySubtitle: string;
@@ -183,6 +190,13 @@ const translations: Record<Language, TranslationKeys> = {
     harshTruthObservation: "Observation",
     harshTruthManifestation: "How It Manifests",
     harshTruthAdvice: "Actionable Advice",
+    harshTruthMonthGuideButton: "1 Month Guide",
+    harshTruthMonthGuideLoading: "Building your plan...",
+    harshTruthMonthGuideTitle: "Your 1-Month Growth Plan",
+    monthGuideWeekLabel: "Week",
+    monthGuideActionLabel: "Do this",
+    monthGuideRewardLabel: "Reward",
+    monthGuideWhyLabel: "Why it works",
     compatibilityScanButton: "Compatibility Scan",
     compatibilityTitle: "COMPATIBILITY SCAN",
     compatibilitySubtitle: "Compare two insight profiles to discover your harmony",
@@ -305,6 +319,13 @@ const translations: Record<Language, TranslationKeys> = {
     harshTruthObservation: "Observație",
     harshTruthManifestation: "Cum se Manifestă",
     harshTruthAdvice: "Sfat Acționabil",
+    harshTruthMonthGuideButton: "Ghid de o Lună",
+    harshTruthMonthGuideLoading: "Îți pregătim planul...",
+    harshTruthMonthGuideTitle: "Planul tău de creștere pe o lună",
+    monthGuideWeekLabel: "Săptămâna",
+    monthGuideActionLabel: "Fă asta",
+    monthGuideRewardLabel: "Recompensă",
+    monthGuideWhyLabel: "De ce funcționează",
     compatibilityScanButton: "Scanare Compatibilitate",
     compatibilityTitle: "SCANARE COMPATIBILITATE",
     compatibilitySubtitle: "Compară două profiluri pentru a descoperi armonia dintre voi",
@@ -427,6 +448,13 @@ const translations: Record<Language, TranslationKeys> = {
     harshTruthObservation: "Beobachtung",
     harshTruthManifestation: "Wie es sich manifestiert",
     harshTruthAdvice: "Handlungsempfehlung",
+    harshTruthMonthGuideButton: "1-Monats-Leitfaden",
+    harshTruthMonthGuideLoading: "Dein Plan wird erstellt...",
+    harshTruthMonthGuideTitle: "Dein 1-Monats-Wachstumsplan",
+    monthGuideWeekLabel: "Woche",
+    monthGuideActionLabel: "Mach das",
+    monthGuideRewardLabel: "Belohnung",
+    monthGuideWhyLabel: "Warum es funktioniert",
     compatibilityScanButton: "Kompatibilitäts-Scan",
     compatibilityTitle: "KOMPATIBILITÄTS-SCAN",
     compatibilitySubtitle: "Vergleiche zwei Profile, um eure Harmonie zu entdecken",
@@ -549,6 +577,13 @@ const translations: Record<Language, TranslationKeys> = {
     harshTruthObservation: "अवलोकन",
     harshTruthManifestation: "यह कैसे प्रकट होता है",
     harshTruthAdvice: "कार्रवाई योग्य सलाह",
+    harshTruthMonthGuideButton: "1 महीने की गाइड",
+    harshTruthMonthGuideLoading: "आपकी योजना तैयार हो रही है...",
+    harshTruthMonthGuideTitle: "आपकी 1-महीने की विकास योजना",
+    monthGuideWeekLabel: "सप्ताह",
+    monthGuideActionLabel: "यह करें",
+    monthGuideRewardLabel: "इनाम",
+    monthGuideWhyLabel: "यह क्यों काम करता है",
     compatibilityScanButton: "संगतता स्कैन",
     compatibilityTitle: "संगतता स्कैन",
     compatibilitySubtitle: "अपनी संगतता खोजने के लिए दो प्रोफाइल की तुलना करें",

@@ -10,6 +10,7 @@ import type {
   InnerCommandReport,
   Language,
   LifeMapReport,
+  MonthGuideReport,
 } from '../types';
 
 const SNAPSHOT_CACHE_KEY = 'alferasaFaceSnapshots_v1';
@@ -21,6 +22,7 @@ type ApiRequestPayload =
   | { action: 'fullReading'; traits: FaceTraits; language: Language }
   | { action: 'careerReading'; traits: FaceTraits; language: Language }
   | { action: 'harshTruth'; traits: FaceTraits; language: Language }
+  | { action: 'monthGuide'; harshTruth: HarshTruthReport; language: Language }
   | { action: 'compatibility'; traitsOne: FaceTraits; traitsTwo: FaceTraits; language: Language }
   | { action: 'fullCompatibility'; traitsOne: FaceTraits; traitsTwo: FaceTraits; language: Language }
   | { action: 'careerResonance'; traits: FaceTraits; language: Language }
@@ -112,6 +114,9 @@ export const generateCareerReading = (traits: FaceTraits, language: Language) =>
 
 export const generateHarshTruthReading = (traits: FaceTraits, language: Language) =>
   callGenerateEndpoint<HarshTruthReport>({ action: 'harshTruth', traits, language });
+
+export const generateMonthGuide = (harshTruth: HarshTruthReport, language: Language) =>
+  callGenerateEndpoint<MonthGuideReport>({ action: 'monthGuide', harshTruth, language });
 
 export const generateCompatibilityReading = (traitsOne: FaceTraits, traitsTwo: FaceTraits, language: Language) =>
   callGenerateEndpoint<CompatibilityReport>({ action: 'compatibility', traitsOne, traitsTwo, language });

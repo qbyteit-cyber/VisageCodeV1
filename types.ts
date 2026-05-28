@@ -200,6 +200,30 @@ export interface HarshTruthReport {
     actionable_advice: string;
 }
 
+// A safe, CBT-informed 1-month plan that helps the user work on the weakness
+// surfaced by the Harsh Truth reading. Each task pairs an action with a healthy
+// reward (positive reinforcement) to keep motivation high.
+export interface MonthGuideTask {
+    title: string;
+    action: string;
+    reward: string;
+    why: string;
+}
+
+export interface MonthGuideWeek {
+    week: number; // 1-4
+    focus: string;
+    tasks: MonthGuideTask[];
+}
+
+export interface MonthGuideReport {
+    goal: string;
+    approach: string;
+    weeks: MonthGuideWeek[];
+    encouragement: string;
+    safety_note: string;
+}
+
 export interface InnerCommandReport {
     reading: string;
 }
