@@ -4,36 +4,21 @@ import React, { useState } from 'react';
 import type { Language, HarshTruthReport, MonthGuideReport } from '../types';
 import { t } from '../lib/translations';
 import { ConsiderIcon, ShareIcon, DownloadIcon } from './icons';
-import { generateMonthGuide } from '../services/geminiService';
 
 declare const jspdf: any;
 
 interface HarshTruthModalProps {
   reading: HarshTruthReport;
+  monthGuide: MonthGuideReport | null;
+  onRevealMonthGuide: () => void;
+  isMonthGuideLoading: boolean;
+  monthGuideError: string;
   onClose: () => void;
   language: Language;
 }
 
-const HarshTruthModal: React.FC<HarshTruthModalProps> = ({ reading, onClose, language }) => {
+const HarshTruthModal: React.FC<HarshTruthModalProps> = ({ reading, monthGuide, onRevealMonthGuide, isMonthGuideLoading, monthGuideError, onClose, language }) => {
   const [isExporting, setIsExporting] = useState(false);
-  const [monthGuide, setMonthGuide] = useState<MonthGuideReport | null>(null);
-  const [isGuideLoading, setIsGuideLoading] = useState(false);
-  const [guideError, setGuideError] = useState('');
-
-  const handleRevealMonthGuide = async () => {
-    if (monthGuide || isGuideLoading) return;
-    setIsGuideLoading(true);
-    setGuideError('');
-    try {
-      const guide = await generateMonthGuide(reading, language);
-      setMonthGuide(guide);
-    } catch (err) {
-      console.error('Failed to generate 1-month guide:', err);
-      setGuideError(t('errorApiModule', language));
-    } finally {
-      setIsGuideLoading(false);
-    }
-  };
 
   const handleShare = async () => {
       const shareText = `
@@ -374,14 +359,14 @@ ${reading.actionable_advice}
                 <p className="advice-text">{reading.actionable_advice}</p>
                 {!monthGuide && (
                   <button
-                    onClick={handleRevealMonthGuide}
-                    disabled={isGuideLoading}
+                    onClick={onRevealMonthGuide}
+                    disabled={isMonthGuideLoading}
                     className="month-guide-trigger"
                   >
-                    {isGuideLoading ? t('harshTruthMonthGuideLoading', language) : t('harshTruthMonthGuideButton', language)}
+                    {isMonthGuideLoading ? t('harshTruthMonthGuideLoading', language) : t('harshTruthMonthGuideButton', language)}
                   </button>
                 )}
-                {guideError && <p className="month-guide-error">{guideError}</p>}
+                {monthGuideError && <p className="month-guide-error">{monthGuideError}</p>}
             </div>
 
             {monthGuide && (

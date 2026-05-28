@@ -2,7 +2,7 @@
 import React, { useState, useCallback, useEffect, useMemo, Suspense, lazy } from 'react';
 import WelcomeScreen from './components/WelcomeScreen';
 import LoadingSpinner from './components/LoadingSpinner';
-import { getOrCreateFaceSnapshot, generateLifeMap, generateFullReading, generateCareerReading, generateHarshTruthReading, generateCompatibilityReading, generateFullCompatibilityReading, generateInnerCommandReading } from './services/geminiService';
+import { getOrCreateFaceSnapshot, generateLifeMap, generateFullReading, generateCareerReading, generateHarshTruthReading, generateMonthGuide, generateCompatibilityReading, generateFullCompatibilityReading, generateInnerCommandReading } from './services/geminiService';
 import type { HistoricalReport, Language, CompatibilityReport, FullCompatibilityReport, LegalRoute } from './types';
 import { FaceIcon } from './components/icons';
 import { t } from './lib/translations';
@@ -95,6 +95,8 @@ const App: React.FC = () => {
   const [isHarshTruthLoading, setIsHarshTruthLoading] = useState(false);
   const [harshTruthError, setHarshTruthError] = useState('');
   const [isHarshTruthModalVisible, setIsHarshTruthModalVisible] = useState(false);
+  const [isMonthGuideLoading, setIsMonthGuideLoading] = useState(false);
+  const [monthGuideError, setMonthGuideError] = useState('');
 
   // State for "Inner Command" feature
   const [isInnerCommandLoading, setIsInnerCommandLoading] = useState(false);
@@ -327,6 +329,7 @@ const App: React.FC = () => {
     setFullReadingError('');
     setCareerReadingError('');
     setHarshTruthError('');
+    setMonthGuideError('');
     setInnerCommandError('');
     handleStartScan();
   }, [isTourActive, handleNextStep, handleStartScan]);
@@ -336,6 +339,7 @@ const App: React.FC = () => {
     setFullReadingError('');
     setCareerReadingError('');
     setHarshTruthError('');
+    setMonthGuideError('');
     setInnerCommandError('');
     setAppState(AppState.Welcome);
   }, []);
@@ -444,6 +448,32 @@ const App: React.FC = () => {
       setHarshTruthError(t('errorApiModule', language));
     } finally {
       setIsHarshTruthLoading(false);
+    }
+  }, [currentReport, language]);
+
+  const handleRevealMonthGuide = useCallback(async () => {
+    if (!currentReport?.harshTruth || currentReport.monthGuide) return;
+
+    setIsMonthGuideLoading(true);
+    setMonthGuideError('');
+    try {
+      const guide = await generateMonthGuide(currentReport.harshTruth, language);
+      const updatedReport = { ...currentReport, monthGuide: guide };
+
+      setCurrentReport(updatedReport);
+
+      setHistory(prevHistory => {
+        const newHistory = prevHistory.map(report =>
+          report.date === updatedReport.date ? updatedReport : report
+        );
+        localStorage.setItem('alferasaHistory', JSON.stringify(newHistory));
+        return newHistory;
+      });
+    } catch (err) {
+      console.error("Failed to generate 1-month guide:", err);
+      setMonthGuideError(t('errorApiModule', language));
+    } finally {
+      setIsMonthGuideLoading(false);
     }
   }, [currentReport, language]);
 
@@ -618,7 +648,7 @@ const App: React.FC = () => {
               />
             )}
             {isFullReadingModalVisible && currentReport.fullReading && renderWithFallback(<FullReadingModal report={currentReport.fullReading} onClose={handleCloseFullReading} language={language} />)}
-            {isHarshTruthModalVisible && currentReport.harshTruth && renderWithFallback(<HarshTruthModal reading={currentReport.harshTruth} onClose={handleCloseHarshTruth} language={language} />)}
+            {isHarshTruthModalVisible && currentReport.harshTruth && renderWithFallback(<HarshTruthModal reading={currentReport.harshTruth} monthGuide={currentReport.monthGuide ?? null} onRevealMonthGuide={handleRevealMonthGuide} isMonthGuideLoading={isMonthGuideLoading} monthGuideError={monthGuideError} onClose={handleCloseHarshTruth} language={language} />)}
             {isCareerModalVisible && currentReport.careerReading && renderWithFallback(<CareerReadingModal report={currentReport.careerReading} snapshot={currentReport?.snapshot} onClose={handleCloseCareerReading} language={language} />)}
             {isInnerCommandModalVisible && currentReport.innerCommand && renderWithFallback(<InnerCommandModal reading={currentReport.innerCommand} onClose={handleCloseInnerCommand} language={language} />)}
           </>

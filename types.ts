@@ -88,6 +88,7 @@ export interface HistoricalReport extends LifeMapReport {
     fullReading?: FullReadingJson;
     careerReading?: CareerReadingReport;
     harshTruth?: HarshTruthReport;
+    monthGuide?: MonthGuideReport;
     innerCommand?: InnerCommandReport;
 }
 
