@@ -104,7 +104,7 @@ async function extractFacialTraits(imageDataUrl: string): Promise<FaceTraits> {
   let responseText = '';
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-live',
+      model: 'gemini-3-flash-preview',
       contents: { parts: [imagePart, textPart] },
       config: { responseMimeType: 'application/json', responseSchema: faceTraitsSchema },
     });
@@ -270,7 +270,7 @@ async function generateLifeMap(traits: FaceTraits, language: Language): Promise<
   let responseText = '';
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-live',
+      model: 'gemini-3-flash-preview',
       contents: prompt,
       config: { responseMimeType: 'application/json', responseSchema: lifeMapSchema, temperature: 0.8 },
     });
@@ -391,7 +391,7 @@ async function generateFullReading(traits: FaceTraits, language: Language): Prom
   let responseText = '';
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-live',
+      model: 'gemini-3-flash-preview',
       contents: prompt,
       config: { responseMimeType: 'application/json', responseSchema: fullReadingSchema },
     });
@@ -450,7 +450,7 @@ async function generateCareerReading(traits: FaceTraits, language: Language): Pr
   let responseText = '';
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-live',
+      model: 'gemini-3-flash-preview',
       contents: prompt,
       config: { responseMimeType: 'application/json', responseSchema: careerReadingSchema },
     });
@@ -502,7 +502,7 @@ async function generateCareerResonance(traits: FaceTraits, language: Language): 
   let responseText = '';
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-live',
+      model: 'gemini-3-flash-preview',
       contents: prompt,
       config: { responseMimeType: 'application/json', responseSchema: careerResonanceSchema },
     });
@@ -546,7 +546,7 @@ async function generateHarshTruthReading(traits: FaceTraits, language: Language)
   let responseText = '';
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-live',
+      model: 'gemini-3-flash-preview',
       contents: prompt,
       config: { responseMimeType: 'application/json', responseSchema: harshTruthSchema },
     });
@@ -588,7 +588,7 @@ async function generateCompatibilityReading(traitsOne: FaceTraits, traitsTwo: Fa
   let responseText = '';
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-live',
+      model: 'gemini-3-flash-preview',
       contents: prompt,
       config: { responseMimeType: 'application/json', responseSchema: compatibilitySchema },
     });
@@ -652,7 +652,7 @@ async function generateFullCompatibilityReading(
   let responseText = '';
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-live',
+      model: 'gemini-3-flash-preview',
       contents: prompt,
       config: { responseMimeType: 'application/json', responseSchema: fullCompatibilitySchema },
     });
@@ -702,7 +702,7 @@ async function generateInnerCommandReading(traits: FaceTraits, language: Languag
   let responseText = '';
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-live',
+      model: 'gemini-3-flash-preview',
       contents: prompt,
       config: { responseMimeType: 'application/json', responseSchema: innerCommandSchema, temperature: 0.3 },
     });

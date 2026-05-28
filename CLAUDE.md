@@ -33,7 +33,7 @@ This is a flat single-package layout (no `src/`). The `@` import alias resolves 
 
 ### Gemini model
 
-Every `ai.models.generateContent` call in `api/generate.ts` uses a single model: **`gemini-3-flash-live`**. (This replaced the earlier two-tier `gemini-2.5-pro` / `gemini-flash-lite-latest` split — all actions now share one model.) When adding a new reading type, use the same model string.
+Every `ai.models.generateContent` call in `api/generate.ts` uses a single model: **`gemini-3-flash-preview`**. (This replaced the earlier two-tier `gemini-2.5-pro` / `gemini-flash-lite-latest` split — all actions now share one model.) When adding a new reading type, use the same model string. Note: use the `-preview` REST/`generateContent` model ID, not a `-live` variant (those are for the realtime WebSocket Live API and will fail here).
 
 The image is sent to the model **only** on the `extractTraits` action. The whole point of the `localStorage` trait cache is that all other readings should **never** re-send the image — they consume the trait JSON only.
 
