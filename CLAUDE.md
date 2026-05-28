@@ -31,12 +31,11 @@ This is a flat single-package layout (no `src/`). The `@` import alias resolves 
 3. `services/geminiService.ts` is the **only** client-side entry point to the AI. It hashes the image (SHA-256), looks up cached `FaceTraits` in `localStorage` under `alferasaFaceSnapshots_v1`, and either reuses them or calls the serverless function to extract new ones. All subsequent reading types are then derived from those cached traits.
 4. `api/generate.ts` (Vercel Node serverless) is a single dispatcher: it switches on an `action` field (`extractTraits`, `lifeMap`, `fullReading`, `careerReading`, `careerResonance`, `harshTruth`, `compatibility`, `fullCompatibility`, `innerCommand`) and returns structured JSON.
 
-### Two-tier Gemini strategy — preserve this
+### Gemini model
 
-- **`gemini-2.5-pro`** — one-time feature extraction from the raw image, plus premium deep-dive readings (`fullReading`, `innerCommand`, full compatibility).
-- **`gemini-flash-lite-latest`** — all standard text-based readings that operate on already-cached `FaceTraits`.
+Every `ai.models.generateContent` call in `api/generate.ts` uses a single model: **`gemini-3-flash-live`**. (This replaced the earlier two-tier `gemini-2.5-pro` / `gemini-flash-lite-latest` split — all actions now share one model.) When adding a new reading type, use the same model string.
 
-When adding a new reading type, decide which tier it belongs to and route it accordingly. The whole point of the cache is that standard readings should **never** re-send the image — they consume the trait JSON only.
+The image is sent to the model **only** on the `extractTraits` action. The whole point of the `localStorage` trait cache is that all other readings should **never** re-send the image — they consume the trait JSON only.
 
 ### Persistence (all `localStorage`)
 
