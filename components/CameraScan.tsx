@@ -43,11 +43,12 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
   const streamRef = useRef<MediaStream | null>(null);
   const animationFrameId = useRef<number | null>(null);
   const faceDetectorRef = useRef<FaceDetector | null>(null);
+  const isCapturingRef = useRef(false);
+  const detectionLoopRef = useRef<() => void>(() => {});
 
   const [error, setError] = useState<string | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string>(t('cameraFrameFace', language));
-  const [isDetectorReady, setIsDetectorReady] = useState(false);
-  
+
   const [isAligned, setIsAligned] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
 
@@ -64,7 +65,6 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
           runningMode: 'VIDEO',
         });
         faceDetectorRef.current = detector;
-        setIsDetectorReady(true);
       } catch (e) {
         console.error("Failed to initialize face detector:", e);
         setError("Could not load face detection model.");
@@ -74,33 +74,41 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
   }, []);
 
   const handleActualCapture = useCallback(() => {
-    if (videoRef.current) {
-      const video = videoRef.current;
-      const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.translate(canvas.width, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg');
-        onCapture(dataUrl);
-      } else { onCapture(''); }
-    } else { onCapture(''); }
+    const video = videoRef.current;
+    // Only capture once the video actually has a decoded frame, otherwise we'd
+    // emit a black image. If not ready, abort the attempt so the user can retry.
+    if (!video || video.videoWidth === 0 || video.readyState < 2) {
+      isCapturingRef.current = false;
+      setIsCapturing(false);
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      isCapturingRef.current = false;
+      setIsCapturing(false);
+      return;
+    }
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    onCapture(canvas.toDataURL('image/jpeg'));
   }, [onCapture]);
-  
+
   const handleManualCapture = useCallback(() => {
-    if (videoRef.current && !isCapturing) {
+    if (videoRef.current && !isCapturingRef.current) {
       if (navigator.vibrate) {
         navigator.vibrate(100);
       }
+      isCapturingRef.current = true;
       setIsCapturing(true);
       setTimeout(() => {
         handleActualCapture();
       }, 300); // Wait for flash animation
     }
-  }, [isCapturing, handleActualCapture]);
+  }, [handleActualCapture]);
 
 
   const checkAlignment = useCallback((detections: Detection[]) => {
@@ -139,31 +147,46 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
       }
   }, [language]);
 
-  const detectionLoop = useCallback(async () => {
+  const detectionLoop = useCallback(() => {
     const video = videoRef.current;
     const detector = faceDetectorRef.current;
-    if (!video || video.videoWidth === 0 || !detector || isCapturing) {
-      animationFrameId.current = requestAnimationFrame(detectionLoop);
-      return;
+    if (video && video.videoWidth > 0 && detector && !isCapturingRef.current) {
+      const detections = detector.detectForVideo(video, Date.now()).detections;
+      checkAlignment(detections);
     }
-
-    const detections = detector.detectForVideo(video, Date.now()).detections;
-    checkAlignment(detections);
-    
-    animationFrameId.current = requestAnimationFrame(detectionLoop);
-  }, [isCapturing, checkAlignment]);
+    // Reschedule via the ref so the latest loop (e.g. after a language change)
+    // runs without needing to re-acquire the camera.
+    animationFrameId.current = requestAnimationFrame(() => detectionLoopRef.current());
+  }, [checkAlignment]);
 
   useEffect(() => {
+    detectionLoopRef.current = detectionLoop;
+  }, [detectionLoop]);
+
+  // Acquire the camera exactly once for the lifetime of this screen. The stream
+  // must NOT be torn down on re-render (e.g. when tapping the shutter), or the
+  // capture would draw from a dead stream and produce a black image.
+  useEffect(() => {
+    let cancelled = false;
+
     const enableCamera = async () => {
       try {
         const stream = await getCameraStream();
+        if (cancelled) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
         streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          videoRef.current.onloadedmetadata = () => {
-              if (isDetectorReady) {
-                  animationFrameId.current = requestAnimationFrame(detectionLoop);
-              }
+        const video = videoRef.current;
+        if (video) {
+          video.srcObject = stream;
+          try {
+            await video.play();
+          } catch {
+            /* play() can reject on a race; the live preview still renders */
+          }
+          if (animationFrameId.current == null) {
+            animationFrameId.current = requestAnimationFrame(() => detectionLoopRef.current());
           }
         }
       } catch (err) {
@@ -185,23 +208,25 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
                     break;
             }
         }
-        setError(errorMessage);
+        if (!cancelled) setError(errorMessage);
       }
     };
 
     enableCamera();
 
     return () => {
-      if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
-      if (streamRef.current) streamRef.current.getTracks().forEach(track => track.stop());
+      cancelled = true;
+      if (animationFrameId.current) {
+        cancelAnimationFrame(animationFrameId.current);
+        animationFrameId.current = null;
+      }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
+      }
     };
-  }, [isDetectorReady, detectionLoop, language]);
-
-  useEffect(() => {
-    if (isDetectorReady && videoRef.current?.readyState === 4) {
-      animationFrameId.current = requestAnimationFrame(detectionLoop);
-    }
-  }, [isDetectorReady, detectionLoop]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
 
   if (error) {
