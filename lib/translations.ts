@@ -296,7 +296,7 @@ const translations: Record<Language, TranslationKeys> = {
     welcomeTitle: "Fiecare chip ascunde o poveste.",
     welcomeSubtitle: "Arta antică Al-Ferasa citește harta vieții tale, scrisă în liniile feței tale. Descoperă-ți călătoria.",
     beginReading: "Începe citirea",
-    uploadPhoto: "Încarcă o poză",
+    uploadPhoto: "Încarcă Fotografie",
     learnAbout: "Află despre Al-Ferasa",
     privacyFirst: "Confidențialitate întâi: Nicio fotografie nu este stocată sau încărcată.",
     cameraInitializing: "Se inițializează camera...",
