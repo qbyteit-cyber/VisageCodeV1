@@ -562,12 +562,13 @@ async function generateHarshTruthReading(traits: FaceTraits, language: Language)
 const monthGuideTaskSchema = {
   type: Type.OBJECT,
   properties: {
+    day: { type: Type.NUMBER, description: 'The overall day number this task belongs to, from 1 to 28.' },
     title: { type: Type.STRING, description: 'Short, friendly name for the action.' },
-    action: { type: Type.STRING, description: 'One concrete, small, safe action to take.' },
+    action: { type: Type.STRING, description: 'One concrete, small, safe action to take that day.' },
     reward: { type: Type.STRING, description: 'A healthy, immediate way to celebrate or feel good right after doing it (positive reinforcement).' },
     why: { type: Type.STRING, description: 'One plain-language sentence on the psychology behind it.' },
   },
-  required: ['title', 'action', 'reward', 'why'],
+  required: ['day', 'title', 'action', 'reward', 'why'],
 };
 
 const monthGuideWeekSchema = {
@@ -575,7 +576,7 @@ const monthGuideWeekSchema = {
   properties: {
     week: { type: Type.NUMBER, description: 'Week number, 1 to 4.' },
     focus: { type: Type.STRING, description: 'The theme or goal for this week.' },
-    tasks: { type: Type.ARRAY, items: monthGuideTaskSchema, description: '2-3 small tasks for the week.' },
+    tasks: { type: Type.ARRAY, items: monthGuideTaskSchema, description: 'Exactly 7 tasks, one for each day of the week.' },
   },
   required: ['week', 'focus', 'tasks'],
 };
@@ -603,7 +604,7 @@ async function generateMonthGuide(harshTruth: HarshTruthReport, language: Langua
         - How it shows up: ${harshTruth.manifestation}
         - First step they were given: ${harshTruth.actionable_advice}
 
-        TASK: Create a kind, motivating, and SAFE 1-month plan (4 weeks) that helps the user gently work on the weakness above and build a healthier pattern. Write everything in ${targetLanguage}.
+        TASK: Create a kind, motivating, and SAFE 1-month plan that helps the user gently work on the weakness above and build a healthier pattern. The plan is DAILY: it is organised as 4 weeks of 7 days, with exactly ONE small task for every single day (28 days total). The user does just one task per day and unlocks the next day only after finishing the current one, so each day's task must be small enough to complete in a single day. Write everything in ${targetLanguage}.
 
         HARD SAFETY RULES (these override every other instruction):
         - Every action must be safe, legal, healthy, low-risk, and something a reasonable person would NOT regret.
@@ -617,7 +618,7 @@ async function generateMonthGuide(harshTruth: HarshTruthReport, language: Langua
         STRUCTURE:
         - goal: Reframe the weakness as a positive, encouraging growth goal.
         - approach: 1-2 warm sentences naming, in plain language, the gentle evidence-based method.
-        - weeks: EXACTLY 4 entries (week 1 to week 4), progressive (start tiny, build confidence, then consolidate). Each week has a 'focus' and 2-3 'tasks'. Each task has: title, action (concrete and safe), reward (a healthy dopamine boost), and why (one plain sentence of the psychology, e.g. CBT reframing or tiny habits).
+        - weeks: EXACTLY 4 entries (week 1 to week 4), progressive (start tiny, build confidence, then consolidate). Each week has a 'focus' and EXACTLY 7 'tasks', one for each day of that week. Number every task's 'day' field sequentially across the whole plan: week 1 uses days 1-7, week 2 uses days 8-14, week 3 uses days 15-21, week 4 uses days 22-28. Each task has: day, title, action (concrete and safe, completable in one day), reward (a healthy dopamine boost), and why (one plain sentence of the psychology, e.g. CBT reframing or tiny habits). Vary the daily tasks so the month does not feel repetitive.
         - encouragement: A short, warm closing line.
         - safety_note: A brief caring note that this is for self-growth and inspiration only, to be gentle with themselves, and to reach out to a professional or trusted person if they are struggling.
 

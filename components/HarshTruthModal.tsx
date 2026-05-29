@@ -1,7 +1,7 @@
 
 
 import React, { useState } from 'react';
-import type { Language, HarshTruthReport, MonthGuideReport } from '../types';
+import type { Language, HarshTruthReport, MonthGuideReport, MonthGuideProgress } from '../types';
 import { t } from '../lib/translations';
 import { ConsiderIcon, ShareIcon, DownloadIcon } from './icons';
 
@@ -13,12 +13,34 @@ interface HarshTruthModalProps {
   onRevealMonthGuide: () => void;
   isMonthGuideLoading: boolean;
   monthGuideError: string;
+  monthGuideProgress: MonthGuideProgress | null;
+  onCompleteMonthGuideDay: (day: number) => void;
   onClose: () => void;
   language: Language;
 }
 
-const HarshTruthModal: React.FC<HarshTruthModalProps> = ({ reading, monthGuide, onRevealMonthGuide, isMonthGuideLoading, monthGuideError, onClose, language }) => {
+type DayState = 'completed' | 'active' | 'waiting' | 'locked';
+
+const HarshTruthModal: React.FC<HarshTruthModalProps> = ({ reading, monthGuide, onRevealMonthGuide, isMonthGuideLoading, monthGuideError, monthGuideProgress, onCompleteMonthGuideDay, onClose, language }) => {
   const [isExporting, setIsExporting] = useState(false);
+
+  const completedDays = monthGuideProgress?.completedDays ?? [];
+  const lastCompletedDay = completedDays.length ? Math.max(...completedDays) : 0;
+  const totalDays = monthGuide ? monthGuide.weeks.reduce((n, w) => n + w.tasks.length, 0) : 0;
+  const todayStr = new Date().toLocaleDateString('en-CA');
+  const lastDateStr = monthGuideProgress?.lastCompletedAt
+    ? new Date(monthGuideProgress.lastCompletedAt).toLocaleDateString('en-CA')
+    : null;
+  const nextDay = lastCompletedDay + 1;
+  // The next day's task is available only once a new calendar day has begun.
+  const nextDayUnlocked = lastCompletedDay === 0 || lastDateStr === null || todayStr > lastDateStr;
+  const allComplete = totalDays > 0 && lastCompletedDay >= totalDays;
+
+  const getDayState = (day: number): DayState => {
+    if (day <= lastCompletedDay) return 'completed';
+    if (day === nextDay) return nextDayUnlocked ? 'active' : 'waiting';
+    return 'locked';
+  };
 
   const handleShare = async () => {
       const shareText = `
@@ -321,6 +343,85 @@ ${reading.actionable_advice}
             line-height: 1.6 !important;
             margin: 0 !important;
         }
+        .mg-day-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+        .mg-day-label {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--accent-primary);
+        }
+        .mg-badge {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+        }
+        .mg-badge-done {
+            background: rgba(127, 209, 140, 0.15);
+            color: #7fd18c;
+            border: 1px solid rgba(127, 209, 140, 0.4);
+        }
+        .mg-badge-locked {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--color-text-dimmer);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .month-guide-task.mg-state-completed {
+            opacity: 0.65;
+        }
+        .month-guide-task.mg-state-completed .month-guide-task-title {
+            margin-top: 0.35rem;
+        }
+        .month-guide-task.mg-state-locked,
+        .month-guide-task.mg-state-waiting {
+            opacity: 0.85;
+        }
+        .month-guide-task.mg-state-active {
+            border: 1px solid rgba(217, 178, 95, 0.45);
+            box-shadow: 0 0 0 1px rgba(217, 178, 95, 0.15), 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+        .month-guide-task.mg-state-active .month-guide-task-title {
+            margin-top: 0.5rem;
+        }
+        .mg-waiting {
+            color: var(--accent-primary) !important;
+            font-style: italic;
+            font-size: 0.92rem !important;
+            margin: 0.5rem 0 0 0 !important;
+        }
+        .mg-done-btn {
+            margin-top: 0.85rem;
+            padding: 0.55rem 1.1rem;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.88rem;
+            color: #0b0f1d;
+            background: linear-gradient(135deg, var(--gold), #f2e3bd);
+            box-shadow: 0 8px 20px rgba(217, 178, 95, 0.3);
+            transition: transform 140ms ease, box-shadow 180ms ease, filter 140ms ease;
+        }
+        .mg-done-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px rgba(217, 178, 95, 0.4);
+            filter: brightness(1.02);
+        }
+        .month-guide-allcomplete {
+            color: #7fd18c !important;
+            font-size: 1.1rem !important;
+            font-weight: 700;
+            text-align: center;
+            margin: 1.5rem 0 0.5rem 0 !important;
+        }
       `}</style>
       <div className="modal-overlay" onClick={onClose}>
         <div className="modal-content-harsh" onClick={(e) => e.stopPropagation()}>
@@ -381,17 +482,41 @@ ${reading.actionable_advice}
                       <span className="month-guide-week-focus">{wk.focus}</span>
                     </div>
                     <ul className="month-guide-tasks">
-                      {wk.tasks.map((task, i) => (
-                        <li key={i} className="month-guide-task">
-                          <strong className="month-guide-task-title">{task.title}</strong>
-                          <p><span className="mg-label">{t('monthGuideActionLabel', language)}:</span> {task.action}</p>
-                          <p><span className="mg-label mg-reward">{t('monthGuideRewardLabel', language)}:</span> {task.reward}</p>
-                          <p className="mg-why"><span className="mg-label">{t('monthGuideWhyLabel', language)}:</span> {task.why}</p>
-                        </li>
-                      ))}
+                      {wk.tasks.map((task) => {
+                        const state = getDayState(task.day);
+                        return (
+                          <li key={task.day} className={`month-guide-task mg-state-${state}`}>
+                            <div className="mg-day-row">
+                              <span className="mg-day-label">
+                                {state === 'completed' ? '✓ ' : state === 'locked' ? '🔒 ' : state === 'waiting' ? '⏳ ' : ''}
+                                {t('monthGuideDayLabel', language)} {task.day}
+                              </span>
+                              {state === 'completed' && <span className="mg-badge mg-badge-done">{t('monthGuideCompleted', language)}</span>}
+                              {state === 'locked' && <span className="mg-badge mg-badge-locked">{t('monthGuideLocked', language)}</span>}
+                            </div>
+                            {(state === 'active' || state === 'completed') && (
+                              <strong className="month-guide-task-title">{task.title}</strong>
+                            )}
+                            {state === 'active' && (
+                              <>
+                                <p><span className="mg-label">{t('monthGuideActionLabel', language)}:</span> {task.action}</p>
+                                <p><span className="mg-label mg-reward">{t('monthGuideRewardLabel', language)}:</span> {task.reward}</p>
+                                <p className="mg-why"><span className="mg-label">{t('monthGuideWhyLabel', language)}:</span> {task.why}</p>
+                                <button className="mg-done-btn" onClick={() => onCompleteMonthGuideDay(task.day)}>
+                                  {t('monthGuideMarkDone', language)}
+                                </button>
+                              </>
+                            )}
+                            {state === 'waiting' && (
+                              <p className="mg-waiting">{t('monthGuideUnlocksTomorrow', language)}</p>
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 ))}
+                {allComplete && <p className="month-guide-allcomplete">{t('monthGuideAllComplete', language)}</p>}
                 <p className="month-guide-encouragement">{monthGuide.encouragement}</p>
                 <p className="month-guide-safety">{monthGuide.safety_note}</p>
               </div>

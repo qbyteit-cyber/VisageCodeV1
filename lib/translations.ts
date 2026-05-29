@@ -66,6 +66,12 @@ type TranslationKeys = {
   monthGuideActionLabel: string;
   monthGuideRewardLabel: string;
   monthGuideWhyLabel: string;
+  monthGuideDayLabel: string;
+  monthGuideMarkDone: string;
+  monthGuideCompleted: string;
+  monthGuideLocked: string;
+  monthGuideUnlocksTomorrow: string;
+  monthGuideAllComplete: string;
   compatibilityScanButton: string;
   compatibilityTitle: string;
   compatibilitySubtitle: string;
@@ -197,6 +203,12 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideActionLabel: "Do this",
     monthGuideRewardLabel: "Reward",
     monthGuideWhyLabel: "Why it works",
+    monthGuideDayLabel: "Day",
+    monthGuideMarkDone: "Mark as done",
+    monthGuideCompleted: "Done",
+    monthGuideLocked: "Locked",
+    monthGuideUnlocksTomorrow: "Come back tomorrow to unlock your next task.",
+    monthGuideAllComplete: "You've completed your 1-month plan. Be proud of yourself!",
     compatibilityScanButton: "Compatibility Scan",
     compatibilityTitle: "COMPATIBILITY SCAN",
     compatibilitySubtitle: "Compare two insight profiles to discover your harmony",
@@ -326,6 +338,12 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideActionLabel: "Fă asta",
     monthGuideRewardLabel: "Recompensă",
     monthGuideWhyLabel: "De ce funcționează",
+    monthGuideDayLabel: "Ziua",
+    monthGuideMarkDone: "Marchează ca finalizat",
+    monthGuideCompleted: "Gata",
+    monthGuideLocked: "Blocat",
+    monthGuideUnlocksTomorrow: "Revino mâine pentru a debloca următoarea sarcină.",
+    monthGuideAllComplete: "Ți-ai finalizat planul de o lună. Fii mândru de tine!",
     compatibilityScanButton: "Scanare Compatibilitate",
     compatibilityTitle: "SCANARE COMPATIBILITATE",
     compatibilitySubtitle: "Compară două profiluri pentru a descoperi armonia dintre voi",
@@ -455,6 +473,12 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideActionLabel: "Mach das",
     monthGuideRewardLabel: "Belohnung",
     monthGuideWhyLabel: "Warum es funktioniert",
+    monthGuideDayLabel: "Tag",
+    monthGuideMarkDone: "Als erledigt markieren",
+    monthGuideCompleted: "Erledigt",
+    monthGuideLocked: "Gesperrt",
+    monthGuideUnlocksTomorrow: "Komm morgen wieder, um deine nächste Aufgabe freizuschalten.",
+    monthGuideAllComplete: "Du hast deinen 1-Monats-Plan abgeschlossen. Sei stolz auf dich!",
     compatibilityScanButton: "Kompatibilitäts-Scan",
     compatibilityTitle: "KOMPATIBILITÄTS-SCAN",
     compatibilitySubtitle: "Vergleiche zwei Profile, um eure Harmonie zu entdecken",
@@ -584,6 +608,12 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideActionLabel: "यह करें",
     monthGuideRewardLabel: "इनाम",
     monthGuideWhyLabel: "यह क्यों काम करता है",
+    monthGuideDayLabel: "दिन",
+    monthGuideMarkDone: "पूर्ण के रूप में चिह्नित करें",
+    monthGuideCompleted: "हो गया",
+    monthGuideLocked: "लॉक",
+    monthGuideUnlocksTomorrow: "अपना अगला कार्य अनलॉक करने के लिए कल वापस आएं।",
+    monthGuideAllComplete: "आपने अपनी 1-महीने की योजना पूरी कर ली है। खुद पर गर्व करें!",
     compatibilityScanButton: "संगतता स्कैन",
     compatibilityTitle: "संगतता स्कैन",
     compatibilitySubtitle: "अपनी संगतता खोजने के लिए दो प्रोफाइल की तुलना करें",

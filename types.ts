@@ -89,6 +89,7 @@ export interface HistoricalReport extends LifeMapReport {
     careerReading?: CareerReadingReport;
     harshTruth?: HarshTruthReport;
     monthGuide?: MonthGuideReport;
+    monthGuideProgress?: MonthGuideProgress;
     innerCommand?: InnerCommandReport;
 }
 
@@ -202,9 +203,11 @@ export interface HarshTruthReport {
 }
 
 // A safe, CBT-informed 1-month plan that helps the user work on the weakness
-// surfaced by the Harsh Truth reading. Each task pairs an action with a healthy
-// reward (positive reinforcement) to keep motivation high.
+// surfaced by the Harsh Truth reading. The plan is daily: one small task per day
+// across 4 weeks (28 days). Each task pairs an action with a healthy reward
+// (positive reinforcement) to keep motivation high.
 export interface MonthGuideTask {
+    day: number; // 1-28, the day this task belongs to (released one per day)
     title: string;
     action: string;
     reward: string;
@@ -214,15 +217,23 @@ export interface MonthGuideTask {
 export interface MonthGuideWeek {
     week: number; // 1-4
     focus: string;
-    tasks: MonthGuideTask[];
+    tasks: MonthGuideTask[]; // one task per day, 7 per week
 }
 
 export interface MonthGuideReport {
     goal: string;
     approach: string;
-    weeks: MonthGuideWeek[];
+    weeks: MonthGuideWeek[]; // 4 weeks x 7 daily tasks = 28 days
     encouragement: string;
     safety_note: string;
+}
+
+// User progress through the daily plan. Days unlock one at a time: a day's task
+// becomes available only after the previous day is completed AND a new calendar
+// day has begun.
+export interface MonthGuideProgress {
+    completedDays: number[];   // day numbers the user has marked done
+    lastCompletedAt?: string;  // ISO timestamp of the most recent completion
 }
 
 export interface InnerCommandReport {
