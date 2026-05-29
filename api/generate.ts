@@ -1,5 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { GoogleGenAI, Type } from '@google/genai';
+import { checkRateLimit } from './_ratelimit';
 import type {
   CareerReadingReport,
   CareerResonanceResponse,
@@ -808,6 +809,29 @@ type ApiRequestBody =
   | { action: 'fullCompatibility'; traitsOne: FaceTraits; traitsTwo: FaceTraits; language: Language }
   | { action: 'innerCommand'; traits: FaceTraits; language: Language };
 
+const ALLOWED_ACTIONS = new Set<string>([
+  'extractTraits',
+  'lifeMap',
+  'fullReading',
+  'careerReading',
+  'careerResonance',
+  'harshTruth',
+  'monthGuide',
+  'compatibility',
+  'fullCompatibility',
+  'innerCommand',
+]);
+
+// Guard against oversized image payloads (Vercel also caps the body, this rejects
+// early and clearly). ~7M base64 chars ≈ ~5MB binary.
+const MAX_IMAGE_CHARS = 7_000_000;
+
+function getClientId(req: VercelRequest): string {
+  const fwd = req.headers['x-forwarded-for'];
+  const ip = Array.isArray(fwd) ? fwd[0] : fwd?.split(',')[0]?.trim();
+  return ip || req.socket?.remoteAddress || 'unknown';
+}
+
 function parseBody(req: VercelRequest): ApiRequestBody {
   if (!req.body) {
     throw new ApiError('Request body is required');
@@ -817,6 +841,9 @@ function parseBody(req: VercelRequest): ApiRequestBody {
   if (!body || typeof body.action !== 'string') {
     throw new ApiError('Missing action');
   }
+  if (!ALLOWED_ACTIONS.has(body.action)) {
+    throw new ApiError(`Unsupported action: ${body.action}`);
+  }
 
   return body as ApiRequestBody;
 }
@@ -824,7 +851,12 @@ function parseBody(req: VercelRequest): ApiRequestBody {
 async function dispatch(body: ApiRequestBody) {
   switch (body.action) {
     case 'extractTraits':
-      if (!body.imageDataUrl) throw new ApiError('imageDataUrl is required');
+      if (typeof body.imageDataUrl !== 'string' || !body.imageDataUrl.startsWith('data:image/')) {
+        throw new ApiError('A valid image data URL is required');
+      }
+      if (body.imageDataUrl.length > MAX_IMAGE_CHARS) {
+        throw new ApiError('Image is too large', 413);
+      }
       return extractFacialTraits(body.imageDataUrl);
     case 'lifeMap':
       return generateLifeMap(body.traits, body.language);
@@ -856,13 +888,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   try {
+    const allowed = await checkRateLimit(getClientId(req));
+    if (!allowed) {
+      throw new ApiError('Too many requests. Please slow down and try again shortly.', 429);
+    }
     const body = parseBody(req);
     const result = await dispatch(body);
     res.status(200).json(result);
   } catch (error) {
-    const status = error instanceof ApiError ? error.status : 500;
-    const message = error instanceof Error ? error.message : 'Unexpected error';
+    if (error instanceof ApiError) {
+      // Intentional, safe-to-surface messages (validation, rate limit, etc.).
+      res.status(error.status).json({ error: error.message });
+      return;
+    }
+    // Unexpected errors: log server-side, return a generic message (no internals).
     console.error('API route error:', error);
-    res.status(status).json({ error: message });
+    res.status(500).json({ error: 'Internal error' });
   }
 }
