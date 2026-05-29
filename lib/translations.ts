@@ -294,7 +294,7 @@ const translations: Record<Language, TranslationKeys> = {
     analyzingTitle: "Se analizează trăsăturile...",
     analyzingSubtitle: "Cosmosul reflectă asupra călătoriei tale.",
     welcomeTitle: "Fiecare chip ascunde o poveste.",
-    welcomeSubtitle: "Arta antică Al-Ferasa citește harta vieții tale, scrisă în liniile feței tale. Descoperă-ți călătoria.",
+    welcomeSubtitle: "Arta antică Al-Ferasa citește harta vieții tale, scrisă în liniile feței. Descoperă-ți călătoria.",
     beginReading: "Începe citirea",
     uploadPhoto: "Încarcă Fotografie",
     learnAbout: "Află despre Al-Ferasa",
