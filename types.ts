@@ -234,6 +234,8 @@ export interface MonthGuideReport {
 export interface MonthGuideProgress {
     completedDays: number[];   // day numbers the user has marked done
     lastCompletedAt?: string;  // ISO timestamp of the most recent completion
+    currentStreak?: number;    // consecutive calendar days completed
+    bestStreak?: number;       // longest streak achieved
 }
 
 export interface InnerCommandReport {

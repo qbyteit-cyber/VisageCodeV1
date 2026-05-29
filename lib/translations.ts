@@ -72,6 +72,11 @@ type TranslationKeys = {
   monthGuideLocked: string;
   monthGuideUnlocksTomorrow: string;
   monthGuideAllComplete: string;
+  monthGuideTodayTask: string;
+  monthGuideStreak: string;
+  monthGuideBest: string;
+  monthGuideDoneForToday: string;
+  monthGuideNextUnlocksIn: string;
   compatibilityScanButton: string;
   compatibilityTitle: string;
   compatibilitySubtitle: string;
@@ -209,6 +214,11 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideLocked: "Locked",
     monthGuideUnlocksTomorrow: "Come back tomorrow to unlock your next task.",
     monthGuideAllComplete: "You've completed your 1-month plan. Be proud of yourself!",
+    monthGuideTodayTask: "Today's Task",
+    monthGuideStreak: "day streak",
+    monthGuideBest: "Best",
+    monthGuideDoneForToday: "Done for today — great work!",
+    monthGuideNextUnlocksIn: "Next task unlocks in",
     compatibilityScanButton: "Compatibility Scan",
     compatibilityTitle: "COMPATIBILITY SCAN",
     compatibilitySubtitle: "Compare two insight profiles to discover your harmony",
@@ -344,6 +354,11 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideLocked: "Blocat",
     monthGuideUnlocksTomorrow: "Revino mâine pentru a debloca următoarea sarcină.",
     monthGuideAllComplete: "Ți-ai finalizat planul de o lună. Fii mândru de tine!",
+    monthGuideTodayTask: "Sarcina de azi",
+    monthGuideStreak: "zile la rând",
+    monthGuideBest: "Record",
+    monthGuideDoneForToday: "Gata pe azi — bravo!",
+    monthGuideNextUnlocksIn: "Următoarea sarcină se deblochează în",
     compatibilityScanButton: "Scanare Compatibilitate",
     compatibilityTitle: "SCANARE COMPATIBILITATE",
     compatibilitySubtitle: "Compară două profiluri pentru a descoperi armonia dintre voi",
@@ -479,6 +494,11 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideLocked: "Gesperrt",
     monthGuideUnlocksTomorrow: "Komm morgen wieder, um deine nächste Aufgabe freizuschalten.",
     monthGuideAllComplete: "Du hast deinen 1-Monats-Plan abgeschlossen. Sei stolz auf dich!",
+    monthGuideTodayTask: "Heutige Aufgabe",
+    monthGuideStreak: "Tage in Folge",
+    monthGuideBest: "Rekord",
+    monthGuideDoneForToday: "Für heute geschafft — super!",
+    monthGuideNextUnlocksIn: "Nächste Aufgabe in",
     compatibilityScanButton: "Kompatibilitäts-Scan",
     compatibilityTitle: "KOMPATIBILITÄTS-SCAN",
     compatibilitySubtitle: "Vergleiche zwei Profile, um eure Harmonie zu entdecken",
@@ -614,6 +634,11 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideLocked: "लॉक",
     monthGuideUnlocksTomorrow: "अपना अगला कार्य अनलॉक करने के लिए कल वापस आएं।",
     monthGuideAllComplete: "आपने अपनी 1-महीने की योजना पूरी कर ली है। खुद पर गर्व करें!",
+    monthGuideTodayTask: "आज का कार्य",
+    monthGuideStreak: "दिन लगातार",
+    monthGuideBest: "सर्वश्रेष्ठ",
+    monthGuideDoneForToday: "आज के लिए पूरा — शाबाश!",
+    monthGuideNextUnlocksIn: "अगला कार्य अनलॉक होगा",
     compatibilityScanButton: "संगतता स्कैन",
     compatibilityTitle: "संगतता स्कैन",
     compatibilitySubtitle: "अपनी संगतता खोजने के लिए दो प्रोफाइल की तुलना करें",

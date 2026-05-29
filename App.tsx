@@ -482,9 +482,27 @@ const App: React.FC = () => {
     const existing = currentReport.monthGuideProgress;
     if (existing?.completedDays?.includes(day)) return;
 
+    const now = new Date();
+    // Streak grows when the previous completion was on the immediately preceding
+    // calendar day; otherwise it resets to 1 (kept gentle — no shaming).
+    let currentStreak = 1;
+    if (existing?.lastCompletedAt) {
+      const startOfToday = new Date(now);
+      startOfToday.setHours(0, 0, 0, 0);
+      const startOfPrev = new Date(existing.lastCompletedAt);
+      startOfPrev.setHours(0, 0, 0, 0);
+      const diffDays = Math.round((startOfToday.getTime() - startOfPrev.getTime()) / 86400000);
+      if (diffDays <= 1) {
+        currentStreak = (existing.currentStreak ?? 1) + (diffDays === 1 ? 1 : 0);
+      }
+    }
+    const bestStreak = Math.max(existing?.bestStreak ?? 0, currentStreak);
+
     const updatedProgress: MonthGuideProgress = {
       completedDays: [...(existing?.completedDays ?? []), day],
-      lastCompletedAt: new Date().toISOString(),
+      lastCompletedAt: now.toISOString(),
+      currentStreak,
+      bestStreak,
     };
     const updatedReport = { ...currentReport, monthGuideProgress: updatedProgress };
 
