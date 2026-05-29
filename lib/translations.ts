@@ -85,7 +85,6 @@ type TranslationKeys = {
   readyToScan: string;
   tapToScan: string;
   scanFace: string;
-  uploadPhoto: string;
   generateHarmonyReport: string;
   compatibilityReportTitle: string;
   harmonyScore: string;
@@ -227,7 +226,6 @@ const translations: Record<Language, TranslationKeys> = {
     readyToScan: "Ready to Scan",
     tapToScan: "Tap the button below to open your camera",
     scanFace: "Scan Face",
-    uploadPhoto: "Upload Photo",
     generateHarmonyReport: "Generate Harmony Report",
     compatibilityReportTitle: "Harmony Report",
     harmonyScore: "Harmony Score",
@@ -367,7 +365,6 @@ const translations: Record<Language, TranslationKeys> = {
     readyToScan: "Gata de Scanare",
     tapToScan: "Apasă butonul de mai jos pentru a deschide camera",
     scanFace: "Scanează Chipul",
-    uploadPhoto: "Încarcă Fotografie",
     generateHarmonyReport: "Generează Raport de Armonie",
     compatibilityReportTitle: "Raport de Armonie",
     harmonyScore: "Scor de Armonie",
@@ -507,7 +504,6 @@ const translations: Record<Language, TranslationKeys> = {
     readyToScan: "Bereit zum Scannen",
     tapToScan: "Tippe unten, um deine Kamera zu öffnen",
     scanFace: "Gesicht scannen",
-    uploadPhoto: "Foto hochladen",
     generateHarmonyReport: "Harmonie-Bericht erstellen",
     compatibilityReportTitle: "Harmonie-Bericht",
     harmonyScore: "Harmonie-Wert",
@@ -647,7 +643,6 @@ const translations: Record<Language, TranslationKeys> = {
     readyToScan: "स्कैन के लिए तैयार",
     tapToScan: "कैमरा खोलने के लिए नीचे दिए गए बटन को टैप करें",
     scanFace: "चेहरा स्कैन करें",
-    uploadPhoto: "फोटो अपलोड करें",
     generateHarmonyReport: "सद्भाव रिपोर्ट बनाएं",
     compatibilityReportTitle: "सद्भाव रिपोर्ट",
     harmonyScore: "सद्भाव स्कोर",
