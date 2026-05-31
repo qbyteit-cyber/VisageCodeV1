@@ -60,28 +60,57 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
       }
   };
   
-  const buildSections = (raw: string) => {
-    const cleaned = raw.replace(/^The Inner Command\s*/i, '').trim();
-    const analysisKey = 'Look at your face';
-    const frictionKey = 'Your core friction is this';
-    const mandateKey = 'This ends now';
+  // Common authoritative section labels the model emits. Splitting on these
+  // turns the AI's wall-of-text into proper paragraphs even when it inlines
+  // them mid-sentence.
+  const SECTION_LABELS = [
+    'The Foundation',
+    'The Core Friction',
+    'The Mandate',
+    'The Verdict',
+    'The Command',
+    'The Conclusion',
+    'The Resolution',
+    'The Analysis',
+    'The Direction',
+  ];
 
-    const analysisIdx = cleaned.indexOf(analysisKey);
-    const frictionIdx = cleaned.indexOf(frictionKey);
-    const mandateIdx = cleaned.indexOf(mandateKey);
+  // Sections that deserve the "command block" visual weight at the end.
+  const MANDATE_LABELS = new Set([
+    'the mandate',
+    'the command',
+    'the verdict',
+    'the conclusion',
+    'the resolution',
+  ]);
 
-    if (analysisIdx === -1 || frictionIdx === -1 || mandateIdx === -1) {
-      return { analysis: cleaned, friction: '', mandate: '' };
+  const paragraphizeReading = (raw: string) => {
+    let text = raw
+      .replace(/^[\s.·•—-]+/, '') // strip stray leading punctuation
+      .replace(/^The Inner Command[:\s—-]*/i, '')
+      .trim();
+
+    for (const label of SECTION_LABELS) {
+      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      text = text.replace(new RegExp(`\\s*${escaped}:`, 'g'), `\n\n${label}:`);
     }
 
-    const analysis = cleaned.substring(analysisIdx, frictionIdx).trim();
-    const friction = cleaned.substring(frictionIdx, mandateIdx).trim();
-    const mandate = cleaned.substring(mandateIdx).trim();
+    const chunks = text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 
-    return { analysis, friction, mandate };
+    return chunks.map((chunk) => {
+      const match = chunk.match(/^([A-Z][A-Za-z' -]{2,40}):\s*([\s\S]*)$/);
+      if (match) {
+        return {
+          label: match[1],
+          body: match[2].trim(),
+          isMandate: MANDATE_LABELS.has(match[1].toLowerCase()),
+        };
+      }
+      return { label: null as string | null, body: chunk, isMandate: false };
+    });
   };
 
-  const { analysis, friction, mandate } = buildSections(reading.reading);
+  const paragraphs = paragraphizeReading(reading.reading);
 
 
   return (
@@ -115,39 +144,76 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
             margin: 0;
         }
         .modal-body-command {
-          padding: 0 40px;
-          color: #E0E0E0;
-          font-size: 1.1rem;
-          line-height: 1.7;
+          padding: 0 1.2rem;
+          color: #e7e3d8;
         }
-        .reading-section-command { margin-bottom: 1.5rem; }
-        .reading-section-command h3 {
-            color: var(--accent-primary);
-            margin: 0 0 0.6rem 0;
-            font-size: 1rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            font-family: var(--font-display, 'Cinzel', serif);
-        }
-        .reading-section-command p {
-            color: #E0E0E0;
-            font-size: 1.1rem;
-            line-height: 1.7;
-            margin: 0;
-        }
-        .pull-quote {
+        .ic-ornament {
           text-align: center;
-          font-style: italic;
           color: var(--accent-primary);
-          font-size: 1.2rem;
-          margin: 1.2rem 0;
-          letter-spacing: 0.01em;
+          font-size: 1.05rem;
+          letter-spacing: 0.65em;
+          padding-right: 0.2em; /* offset the trailing letter-spacing */
+          margin: -0.25rem 0 1.5rem 0;
+          opacity: 0.7;
+          text-shadow: 0 0 14px rgba(217, 178, 95, 0.45);
         }
-        .mandate-block {
+        .ic-section {
+          margin-bottom: 1.5rem;
+        }
+        .ic-section:last-child {
+          margin-bottom: 0;
+        }
+        .ic-label {
+          display: block;
+          font-family: var(--font-display, 'Cinzel', serif);
+          font-size: 0.78rem;
+          font-weight: 700;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
+          color: var(--accent-primary);
+          margin-bottom: 0.5rem;
+          padding-left: 1.2rem;
+          position: relative;
+        }
+        .ic-label::before {
+          content: "✦";
+          position: absolute;
+          left: 0;
+          top: 0.05em;
+          color: var(--accent-primary);
+          font-size: 0.82em;
+          opacity: 0.85;
+        }
+        .ic-body {
+          color: #e7e3d8;
+          font-size: 1.06rem;
+          line-height: 1.8;
+          margin: 0;
+        }
+        /* Elegant drop cap on the very first paragraph for "command" gravitas. */
+        .ic-section:first-of-type .ic-body::first-letter {
+          font-family: var(--font-display, 'Cinzel', serif);
+          color: var(--accent-primary);
+          font-size: 3.2rem;
+          line-height: 0.9;
+          float: left;
+          padding: 0.22rem 0.6rem 0 0;
+          text-shadow: 0 0 18px rgba(217, 178, 95, 0.45);
+        }
+        .ic-mandate {
           border-left: 3px solid var(--accent-primary);
-          padding-left: 1rem;
-          background: linear-gradient(90deg, rgba(217,178,95,0.04), transparent);
-          color: #f2efe6;
+          padding: 0.8rem 0 0.8rem 1.1rem;
+          background: linear-gradient(90deg, rgba(217, 178, 95, 0.09), transparent 75%);
+          border-radius: 0 0.5rem 0.5rem 0;
+          margin-top: 1.8rem;
+        }
+        .ic-mandate .ic-body {
+          font-size: 1.12rem;
+          color: #f5efde;
+        }
+        .ic-mandate .ic-label {
+          color: var(--accent-primary);
+          opacity: 0.95;
         }
       `}</style>
       <div className="modal-overlay" onClick={onClose}>
@@ -169,33 +235,13 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
             </div>
           </div>
           <div className="modal-body modal-body-command">
-            {analysis && (
-              <div className="reading-section-command">
-                <h3>The Analysis</h3>
-                <p>{analysis}</p>
+            <div className="ic-ornament" aria-hidden="true">✦ ✦ ✦</div>
+            {paragraphs.map((p, i) => (
+              <div key={i} className={`ic-section${p.isMandate ? ' ic-mandate' : ''}`}>
+                {p.label && <span className="ic-label">{p.label}</span>}
+                <p className="ic-body">{p.body}</p>
               </div>
-            )}
-            {friction && (
-              <div className="reading-section-command">
-                <h3>The Core Friction</h3>
-                <div>
-                  {friction.split('You mistake endurance for action.').map((chunk, idx, arr) => (
-                    <React.Fragment key={idx}>
-                      {chunk && <p style={{ marginBottom: idx < arr.length - 1 ? '1rem' : 0 }}>{chunk.trim()}</p>}
-                      {idx < arr.length - 1 && (
-                        <div className="pull-quote">You mistake endurance for action.</div>
-                      )}
-                    </React.Fragment>
-                  ))}
-                </div>
-              </div>
-            )}
-            {mandate && (
-              <div className="reading-section-command">
-                <h3>The Mandate</h3>
-                <p className="mandate-block">{mandate}</p>
-              </div>
-            )}
+            ))}
           </div>
         </div>
       </div>
