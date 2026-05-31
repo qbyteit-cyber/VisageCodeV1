@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import type { Language } from '../types';
 import { t } from '../lib/translations';
-import { TIPI_ITEM_KEYS } from '../lib/personalityCheck';
+import { ALL_ITEM_KEYS, SECTIONS } from '../lib/personalityCheck';
 
 interface PersonalityCheckModalProps {
   initialAnswers?: number[];
@@ -19,9 +19,15 @@ const PersonalityCheckModal: React.FC<PersonalityCheckModalProps> = ({
   language,
 }) => {
   const [answers, setAnswers] = useState<(number | undefined)[]>(
-    () => (initialAnswers && initialAnswers.length === TIPI_ITEM_KEYS.length)
-      ? [...initialAnswers]
-      : Array(TIPI_ITEM_KEYS.length).fill(undefined)
+    () => {
+      // Pre-fill from previous answers when present, extending to the current
+      // item count (older 10-answer checks get the new 12 left blank).
+      const base: (number | undefined)[] = Array(ALL_ITEM_KEYS.length).fill(undefined);
+      if (initialAnswers) {
+        initialAnswers.slice(0, ALL_ITEM_KEYS.length).forEach((a, i) => { base[i] = a; });
+      }
+      return base;
+    }
   );
   const [showIncomplete, setShowIncomplete] = useState(false);
 
@@ -43,7 +49,7 @@ const PersonalityCheckModal: React.FC<PersonalityCheckModalProps> = ({
   };
 
   const answeredCount = answers.filter((a) => typeof a === 'number').length;
-  const progressPct = Math.round((answeredCount / TIPI_ITEM_KEYS.length) * 100);
+  const progressPct = Math.round((answeredCount / ALL_ITEM_KEYS.length) * 100);
 
   return (
     <>
@@ -104,6 +110,18 @@ const PersonalityCheckModal: React.FC<PersonalityCheckModalProps> = ({
           font-weight: 600;
           margin: 0 0 1.1rem 0;
         }
+        .pc-section-title {
+          color: var(--accent-primary);
+          font-family: var(--font-display, 'Cinzel', serif);
+          font-size: 0.85rem;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.12em;
+          margin: 1.6rem 0 0.6rem 0;
+          padding-bottom: 0.35rem;
+          border-bottom: 1px solid rgba(217, 178, 95, 0.25);
+        }
+        .pc-section-title:first-of-type { margin-top: 0.4rem; }
         .pc-anchors {
           display: flex; justify-content: space-between;
           color: var(--color-text-dimmer);
@@ -192,28 +210,36 @@ const PersonalityCheckModal: React.FC<PersonalityCheckModalProps> = ({
               <span>1 · {t('personalityCheckDisagreeStrongly', language)}</span>
               <span>{t('personalityCheckAgreeStrongly', language)} · 7</span>
             </div>
-            {TIPI_ITEM_KEYS.map((key, idx) => (
-              <div key={key} className="pc-item">
-                <p className="pc-item-text">{idx + 1}. {t(key, language)}</p>
-                <div className="pc-likert" role="radiogroup" aria-label={`Item ${idx + 1}`}>
-                  {SCALE.map((value) => {
-                    const selected = answers[idx] === value;
-                    return (
-                      <button
-                        key={value}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        className={`pc-likert-btn${selected ? ' is-selected' : ''}`}
-                        onClick={() => setAnswer(idx, value)}
-                      >
-                        {value}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
+            {ALL_ITEM_KEYS.map((key, idx) => {
+              const section = SECTIONS.find((s) => s.startIndex === idx);
+              return (
+                <React.Fragment key={key}>
+                  {section && (
+                    <h3 className="pc-section-title">{t(section.titleKey, language)}</h3>
+                  )}
+                  <div className="pc-item">
+                    <p className="pc-item-text">{idx + 1}. {t(key, language)}</p>
+                    <div className="pc-likert" role="radiogroup" aria-label={`Item ${idx + 1}`}>
+                      {SCALE.map((value) => {
+                        const selected = answers[idx] === value;
+                        return (
+                          <button
+                            key={value}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            className={`pc-likert-btn${selected ? ' is-selected' : ''}`}
+                            onClick={() => setAnswer(idx, value)}
+                          >
+                            {value}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </React.Fragment>
+              );
+            })}
           </div>
           <div className="pc-footer">
             {showIncomplete && <p className="pc-incomplete">{t('personalityCheckIncomplete', language)}</p>}

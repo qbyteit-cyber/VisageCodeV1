@@ -747,3 +747,32 @@
   padding: 0.5rem 1rem;
   font-size: 0.85rem;
 }
+.pc-retake-nudge {
+  margin: 0.55rem 0 0 0;
+  font-size: 0.8rem;
+  color: var(--color-text-dim);
+  text-align: center;
+}
+.pc-retake-meta {
+  color: var(--color-text-dimmer);
+  font-style: italic;
+}
+.pc-delta {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  margin-left: 0.35rem;
+  white-space: nowrap;
+}
+.pc-delta-up {
+  background: rgba(127, 209, 140, 0.18);
+  color: #7fd18c;
+  border: 1px solid rgba(127, 209, 140, 0.45);
+}
+.pc-delta-down {
+  background: rgba(248, 113, 113, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+}

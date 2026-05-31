@@ -95,7 +95,8 @@ export interface HistoricalReport extends LifeMapReport {
     snapshot: FaceSnapshot; // The cached, reusable data for generating all readings
     // Optional user-completed Big Five self-check (TIPI). When present, its
     // scores are blended into the displayed Personality Profile chart.
-    personalityCheck?: PersonalityCheck;
+    personalityCheck?: PersonalityCheck;            // latest completed check
+    personalityCheckHistory?: PersonalityCheck[];   // chronological list (oldest -> newest), enables longitudinal "since last check" delta
     // Session-cached readings
     fullReading?: FullReadingJson;
     careerReading?: CareerReadingReport;
@@ -105,10 +106,13 @@ export interface HistoricalReport extends LifeMapReport {
     innerCommand?: InnerCommandReport;
 }
 
-// User-completed Big Five self-check (TIPI). Scoring is deterministic
-// client-side; see lib/personalityCheck.ts.
+// User-completed self-check. The ~22 questions cover all 9 app traits:
+// 10 TIPI items (Big Five → 5 app traits) + 12 extra items from validated
+// short scales (BRS, NFC, REI, leadership) for the remaining 4 traits.
+// Scoring is deterministic client-side; see lib/personalityCheck.ts.
 export interface PersonalityCheck {
-    tipiAnswers: number[];                  // length 10, each 1-7
+    /** Renamed from tipiAnswers — now holds answers for ALL items (10 TIPI + 12 extra). */
+    tipiAnswers: number[];                  // length 10 (legacy) OR 22 (full)
     computedScores: Record<string, number>; // app-trait-name -> 0-100
     takenAt: string;                        // ISO timestamp
 }

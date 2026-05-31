@@ -4,7 +4,7 @@ import WelcomeScreen from './components/WelcomeScreen';
 import LoadingSpinner from './components/LoadingSpinner';
 import { getOrCreateFaceSnapshot, generateLifeMap, generateFullReading, generateCareerReading, generateHarshTruthReading, generateMonthGuide, generateCompatibilityReading, generateFullCompatibilityReading, generateInnerCommandReading } from './services/geminiService';
 import type { HistoricalReport, Language, CompatibilityReport, FullCompatibilityReport, LegalRoute, MonthGuideProgress, PersonalityCheck, FaceTraits } from './types';
-import { scoreTipi } from './lib/personalityCheck';
+import { scoreSelfCheck } from './lib/personalityCheck';
 import { readInviteFromUrl, clearInviteHash } from './lib/inviteLink';
 import { FaceIcon } from './components/icons';
 import { t } from './lib/translations';
@@ -599,13 +599,20 @@ const App: React.FC = () => {
   const handleClosePersonalityCheck = useCallback(() => setIsPersonalityCheckModalVisible(false), []);
   const handleSubmitPersonalityCheck = useCallback((answers: number[]) => {
     if (!currentReport) return;
-    const computedScores = scoreTipi(answers);
+    const computedScores = scoreSelfCheck(answers);
     const personalityCheck: PersonalityCheck = {
       tipiAnswers: answers,
       computedScores,
       takenAt: new Date().toISOString(),
     };
-    const updatedReport = { ...currentReport, personalityCheck };
+    const updatedReport: HistoricalReport = {
+      ...currentReport,
+      personalityCheck,
+      personalityCheckHistory: [
+        ...(currentReport.personalityCheckHistory ?? (currentReport.personalityCheck ? [currentReport.personalityCheck] : [])),
+        personalityCheck,
+      ],
+    };
 
     setCurrentReport(updatedReport);
     setHistory(prevHistory => {

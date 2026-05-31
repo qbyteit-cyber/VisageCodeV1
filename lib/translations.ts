@@ -179,6 +179,25 @@ type TranslationKeys = {
   tipi8: string;
   tipi9: string;
   tipi10: string;
+  pcSectionPersonality: string;
+  pcSectionResilience: string;
+  pcSectionAnalytical: string;
+  pcSectionIntuition: string;
+  pcSectionLeadership: string;
+  res1: string;
+  res2: string;
+  res3: string;
+  nfc1: string;
+  nfc2: string;
+  nfc3: string;
+  int1: string;
+  int2: string;
+  int3: string;
+  ld1: string;
+  ld2: string;
+  ld3: string;
+  pcRetakeNudge: string;
+  pcLastTakenDays: string;
 };
 
 const translations: Record<Language, TranslationKeys> = {
@@ -359,6 +378,25 @@ const translations: Record<Language, TranslationKeys> = {
     tipi8: "Disorganized, careless.",
     tipi9: "Calm, emotionally stable.",
     tipi10: "Conventional, uncreative.",
+    pcSectionPersonality: "About your personality",
+    pcSectionResilience: "How you bounce back",
+    pcSectionAnalytical: "How you think",
+    pcSectionIntuition: "Trusting your gut",
+    pcSectionLeadership: "Taking the lead",
+    res1: "I tend to bounce back quickly after hard times.",
+    res2: "It doesn't take me long to recover from a stressful event.",
+    res3: "I usually come through difficult times with little trouble.",
+    nfc1: "I really enjoy tasks that involve coming up with new solutions to problems.",
+    nfc2: "I prefer complex problems to simple ones.",
+    nfc3: "I find satisfaction in deliberating hard and for long hours.",
+    int1: "I trust my initial feelings about people.",
+    int2: "I believe in trusting my hunches.",
+    int3: "I often go with my gut when making decisions.",
+    ld1: "I naturally take charge in group situations.",
+    ld2: "I am comfortable leading others toward a shared goal.",
+    ld3: "People often look to me for direction.",
+    pcRetakeNudge: "Re-take to see how you've changed",
+    pcLastTakenDays: "Last taken {n} days ago",
   },
   ro: {
     errorCameraAccess: "Nu s-a putut accesa camera.",
@@ -537,6 +575,25 @@ const translations: Record<Language, TranslationKeys> = {
     tipi8: "Dezorganizat/ă, neglijent/ă.",
     tipi9: "Calm/ă, stabil/ă emoțional.",
     tipi10: "Convențional/ă, necreativ/ă.",
+    pcSectionPersonality: "Despre personalitatea ta",
+    pcSectionResilience: "Cum îți revii",
+    pcSectionAnalytical: "Cum gândești",
+    pcSectionIntuition: "Încrederea în intuiție",
+    pcSectionLeadership: "Asumarea conducerii",
+    res1: "Mă recuperez rapid după momente grele.",
+    res2: "Nu îmi ia mult să-mi revin după un eveniment stresant.",
+    res3: "De obicei trec prin momente dificile fără probleme mari.",
+    nfc1: "Îmi plac sarcinile care necesită soluții noi la probleme.",
+    nfc2: "Prefer problemele complexe celor simple.",
+    nfc3: "Găsesc satisfacție în a delibera mult și serios.",
+    int1: "Am încredere în primele mele impresii despre oameni.",
+    int2: "Cred în urmărirea intuiției mele.",
+    int3: "Adesea iau decizii ascultându-mi instinctul.",
+    ld1: "Iau natural inițiativa în situații de grup.",
+    ld2: "Mă simt confortabil conducând oamenii spre un scop comun.",
+    ld3: "Oamenii vin adesea la mine pentru îndrumare.",
+    pcRetakeNudge: "Refă testul ca să vezi cum te-ai schimbat",
+    pcLastTakenDays: "Ultima dată făcut acum {n} zile",
   },
   de: { // Note: German translations for new tour keys are illustrative
     errorCameraAccess: "Kamerazugriff fehlgeschlagen.",
@@ -715,6 +772,25 @@ const translations: Record<Language, TranslationKeys> = {
     tipi8: "Unorganisiert, nachlässig.",
     tipi9: "Ruhig, emotional stabil.",
     tipi10: "Konventionell, unkreativ.",
+    pcSectionPersonality: "Über deine Persönlichkeit",
+    pcSectionResilience: "Wie du dich erholst",
+    pcSectionAnalytical: "Wie du denkst",
+    pcSectionIntuition: "Auf dein Gefühl vertrauen",
+    pcSectionLeadership: "Die Führung übernehmen",
+    res1: "Ich erhole mich nach schweren Zeiten schnell.",
+    res2: "Es dauert nicht lange, bis ich mich von einem stressigen Ereignis erhole.",
+    res3: "Ich komme normalerweise ohne große Probleme durch schwierige Zeiten.",
+    nfc1: "Ich genieße Aufgaben, die neue Lösungen für Probleme erfordern.",
+    nfc2: "Ich bevorzuge komplexe Probleme gegenüber einfachen.",
+    nfc3: "Ich finde Befriedigung darin, lange und gründlich nachzudenken.",
+    int1: "Ich vertraue meinen ersten Gefühlen über Menschen.",
+    int2: "Ich glaube daran, meinem Bauchgefühl zu vertrauen.",
+    int3: "Ich treffe oft Entscheidungen aus dem Bauch heraus.",
+    ld1: "Ich übernehme in Gruppen natürlich die Führung.",
+    ld2: "Es fällt mir leicht, andere auf ein gemeinsames Ziel hinzuführen.",
+    ld3: "Leute kommen oft zu mir für eine Richtung.",
+    pcRetakeNudge: "Wiederholen, um zu sehen, wie du dich verändert hast",
+    pcLastTakenDays: "Zuletzt vor {n} Tagen gemacht",
   },
   hi: { // Note: Hindi translations for new tour keys are illustrative
     errorCameraAccess: "कैमरे तक नहीं पहुंच सका।",
@@ -893,6 +969,25 @@ const translations: Record<Language, TranslationKeys> = {
     tipi8: "अव्यवस्थित, लापरवाह।",
     tipi9: "शांत, भावनात्मक रूप से स्थिर।",
     tipi10: "पारंपरिक, गैर-रचनात्मक।",
+    pcSectionPersonality: "आपके व्यक्तित्व के बारे में",
+    pcSectionResilience: "आप कैसे संभलते हैं",
+    pcSectionAnalytical: "आप कैसे सोचते हैं",
+    pcSectionIntuition: "अपनी अंतर्ज्ञान पर भरोसा",
+    pcSectionLeadership: "नेतृत्व लेना",
+    res1: "मैं कठिन समय के बाद जल्दी सँभल जाता/ती हूँ।",
+    res2: "मुझे तनावपूर्ण घटना से उबरने में ज़्यादा समय नहीं लगता।",
+    res3: "मैं आमतौर पर कठिन समय से बिना अधिक परेशानी के निकल आता/ती हूँ।",
+    nfc1: "मुझे ऐसे कार्य पसंद हैं जिनमें समस्याओं के नए समाधान खोजने पड़ते हैं।",
+    nfc2: "मैं सरल समस्याओं की तुलना में जटिल समस्याओं को पसंद करता/ती हूँ।",
+    nfc3: "मुझे लंबे समय तक कठिन विचार-विमर्श में संतुष्टि मिलती है।",
+    int1: "मैं लोगों के बारे में अपनी पहली भावनाओं पर भरोसा करता/ती हूँ।",
+    int2: "मैं अपने अंदाज़ों पर भरोसा करने में विश्वास रखता/ती हूँ।",
+    int3: "मैं अक्सर निर्णय लेते समय अपनी अंतर्ज्ञान पर चलता/ती हूँ।",
+    ld1: "मैं समूह स्थितियों में स्वाभाविक रूप से नेतृत्व लेता/ती हूँ।",
+    ld2: "मैं दूसरों को साझा लक्ष्य की ओर ले जाने में सहज महसूस करता/ती हूँ।",
+    ld3: "लोग अक्सर मार्गदर्शन के लिए मुझसे संपर्क करते हैं।",
+    pcRetakeNudge: "यह देखने के लिए फिर से परीक्षण करें कि आप कैसे बदले हैं",
+    pcLastTakenDays: "{n} दिन पहले लिया गया",
   },
 };
 

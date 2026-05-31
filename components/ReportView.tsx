@@ -236,10 +236,16 @@ const ReportView: React.FC<ReportViewProps> = ({
                   )}
               </div>
               <div className="progress-list" ref={traitSectionRef}>
-                  {report.personalityProfile.traits.map(({ name, score }) => {
+                  {(() => {
+                    const history = report.personalityCheckHistory ?? [];
+                    const prevCheck = history.length >= 2 ? history[history.length - 2] : null;
+                    return report.personalityProfile.traits.map(({ name, score }) => {
                       const selfScore = personalityCheck?.computedScores[name];
                       const displayScore = blendScore(score, selfScore);
                       const isRefined = typeof selfScore === 'number';
+                      const prevSelfScore = prevCheck?.computedScores[name];
+                      const prevDisplay = typeof prevSelfScore === 'number' ? blendScore(score, prevSelfScore) : null;
+                      const delta = prevDisplay !== null ? displayScore - prevDisplay : 0;
                       return (
                       <div key={name} className="progress-item-wrapper">
                           <div className="progress-item-header">
@@ -258,6 +264,11 @@ const ReportView: React.FC<ReportViewProps> = ({
                                       <InfoIcon />
                                   </button>
                                   {isRefined && <span className="pc-refined-dot" aria-hidden="true" title={t('personalityCheckRefinedBadge', language)}>•</span>}
+                                  {delta !== 0 && (
+                                    <span className={`pc-delta${delta > 0 ? ' pc-delta-up' : ' pc-delta-down'}`} title={t('personalityCheckRefinedBadge', language)}>
+                                      {delta > 0 ? '↑' : '↓'}{Math.abs(delta)}
+                                    </span>
+                                  )}
                               </div>
                               <span className="progress-score">{displayScore}%</span>
                           </div>
@@ -266,12 +277,23 @@ const ReportView: React.FC<ReportViewProps> = ({
                           </div>
                       </div>
                       );
-                  })}
+                    });
+                  })()}
               </div>
               <div className="pc-cta-row">
                 <button onClick={onOpenPersonalityCheck} className="btn btn--ghost pc-cta">
                   {personalityCheck ? `✓ ${t('personalityCheckRetake', language)}` : `✨ ${t('personalityCheckCta', language)}`}
                 </button>
+                {(() => {
+                  if (!personalityCheck) return null;
+                  const daysSince = Math.floor((Date.now() - new Date(personalityCheck.takenAt).getTime()) / 86400000);
+                  if (daysSince < 90) return null;
+                  return (
+                    <p className="pc-retake-nudge">
+                      {t('pcRetakeNudge', language)} · <span className="pc-retake-meta">{t('pcLastTakenDays', language).replace('{n}', String(daysSince))}</span>
+                    </p>
+                  );
+                })()}
               </div>
 
               {isPersonalityReadingVisible ? (
