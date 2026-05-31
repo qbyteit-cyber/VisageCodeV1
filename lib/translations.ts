@@ -82,6 +82,15 @@ type TranslationKeys = {
   speechListen: string;
   speechStop: string;
   speechFallbackEnglish: string;
+  inviteShareButton: string;
+  inviteLinkCopied: string;
+  inviteShareTitle: string;
+  inviteShareText: string;
+  invitePrivacyNote: string;
+  inviteReceivedBanner: string;
+  inviteFromFriend: string;
+  inviteTraitSketch: string;
+  inviteCopyManual: string;
   monthGuideTodayTask: string;
   monthGuideStreak: string;
   monthGuideBest: string;
@@ -254,6 +263,15 @@ const translations: Record<Language, TranslationKeys> = {
     speechListen: "Listen",
     speechStop: "Stop",
     speechFallbackEnglish: "Playing in English (no local voice for this language).",
+    inviteShareButton: "Share invite",
+    inviteLinkCopied: "Link copied ✓",
+    inviteShareTitle: "Al-Ferasa AI: Compatibility invite",
+    inviteShareText: "I just had my Al-Ferasa reading — scan your selfie to see how we match.",
+    invitePrivacyNote: "The link contains a brief trait sketch of you, not your photo. It never leaves your browser unless you share it.",
+    inviteReceivedBanner: "🎁 A friend invited you to a compatibility check. Add your selfie below to see how you match.",
+    inviteFromFriend: "From your friend",
+    inviteTraitSketch: "Their trait sketch (no photo)",
+    inviteCopyManual: "Copy this link to share:",
     monthGuideTodayTask: "Today's Task",
     monthGuideStreak: "day streak",
     monthGuideBest: "Best",
@@ -423,6 +441,15 @@ const translations: Record<Language, TranslationKeys> = {
     speechListen: "Ascultă",
     speechStop: "Oprește",
     speechFallbackEnglish: "Se redă în engleză (nu există voce locală pentru această limbă).",
+    inviteShareButton: "Trimite invitație",
+    inviteLinkCopied: "Link copiat ✓",
+    inviteShareTitle: "Al-Ferasa AI: invitație de compatibilitate",
+    inviteShareText: "Tocmai mi-am făcut citirea Al-Ferasa — scanează-ți poza ca să vezi cât de bine ne potrivim.",
+    invitePrivacyNote: "Linkul conține o scurtă descriere a trăsăturilor tale, nu poza. Nu părăsește browserul decât dacă îl trimiți tu.",
+    inviteReceivedBanner: "🎁 Un prieten te-a invitat la un test de compatibilitate. Adaugă-ți poza mai jos ca să vezi cât de bine vă potriviți.",
+    inviteFromFriend: "De la prietenul tău",
+    inviteTraitSketch: "Schița trăsăturilor (fără poză)",
+    inviteCopyManual: "Copiază acest link pentru a-l trimite:",
     monthGuideTodayTask: "Sarcina de azi",
     monthGuideStreak: "zile la rând",
     monthGuideBest: "Record",
@@ -592,6 +619,15 @@ const translations: Record<Language, TranslationKeys> = {
     speechListen: "Anhören",
     speechStop: "Stopp",
     speechFallbackEnglish: "Wird auf Englisch abgespielt (keine lokale Stimme für diese Sprache).",
+    inviteShareButton: "Einladung teilen",
+    inviteLinkCopied: "Link kopiert ✓",
+    inviteShareTitle: "Al-Ferasa AI: Kompatibilitäts-Einladung",
+    inviteShareText: "Ich habe gerade meine Al-Ferasa-Lesung gemacht — scanne dein Selfie, um zu sehen, wie wir zusammenpassen.",
+    invitePrivacyNote: "Der Link enthält eine kurze Skizze deiner Merkmale, nicht dein Foto. Er verlässt deinen Browser nur, wenn du ihn teilst.",
+    inviteReceivedBanner: "🎁 Ein Freund hat dich zu einem Kompatibilitäts-Check eingeladen. Füge unten dein Selfie hinzu, um zu sehen, wie ihr zusammenpasst.",
+    inviteFromFriend: "Von deinem Freund",
+    inviteTraitSketch: "Merkmals-Skizze (kein Foto)",
+    inviteCopyManual: "Kopiere diesen Link zum Teilen:",
     monthGuideTodayTask: "Heutige Aufgabe",
     monthGuideStreak: "Tage in Folge",
     monthGuideBest: "Rekord",
@@ -761,6 +797,15 @@ const translations: Record<Language, TranslationKeys> = {
     speechListen: "सुनें",
     speechStop: "रोकें",
     speechFallbackEnglish: "अंग्रेज़ी में चल रहा है (इस भाषा के लिए स्थानीय आवाज़ नहीं है)।",
+    inviteShareButton: "आमंत्रण साझा करें",
+    inviteLinkCopied: "लिंक कॉपी हो गया ✓",
+    inviteShareTitle: "अल-फेरसा AI: अनुकूलता आमंत्रण",
+    inviteShareText: "मैंने अभी अपनी अल-फेरसा रीडिंग की है — अपनी सेल्फी स्कैन करके देखो हम कितने मेल खाते हैं।",
+    invitePrivacyNote: "इस लिंक में आपका छोटा सा गुण-स्केच है, फ़ोटो नहीं। यह आपके ब्राउज़र को तभी छोड़ता है जब आप साझा करते हैं।",
+    inviteReceivedBanner: "🎁 एक मित्र ने आपको अनुकूलता परीक्षण के लिए आमंत्रित किया है। नीचे अपनी सेल्फी जोड़ें यह देखने के लिए कि आप कितने मेल खाते हैं।",
+    inviteFromFriend: "आपके मित्र की ओर से",
+    inviteTraitSketch: "उनका गुण-स्केच (कोई फ़ोटो नहीं)",
+    inviteCopyManual: "साझा करने के लिए यह लिंक कॉपी करें:",
     monthGuideTodayTask: "आज का कार्य",
     monthGuideStreak: "दिन लगातार",
     monthGuideBest: "सर्वश्रेष्ठ",

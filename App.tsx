@@ -3,8 +3,9 @@ import React, { useState, useCallback, useEffect, useMemo, Suspense, lazy } from
 import WelcomeScreen from './components/WelcomeScreen';
 import LoadingSpinner from './components/LoadingSpinner';
 import { getOrCreateFaceSnapshot, generateLifeMap, generateFullReading, generateCareerReading, generateHarshTruthReading, generateMonthGuide, generateCompatibilityReading, generateFullCompatibilityReading, generateInnerCommandReading } from './services/geminiService';
-import type { HistoricalReport, Language, CompatibilityReport, FullCompatibilityReport, LegalRoute, MonthGuideProgress, PersonalityCheck } from './types';
+import type { HistoricalReport, Language, CompatibilityReport, FullCompatibilityReport, LegalRoute, MonthGuideProgress, PersonalityCheck, FaceTraits } from './types';
 import { scoreTipi } from './lib/personalityCheck';
+import { readInviteFromUrl, clearInviteHash } from './lib/inviteLink';
 import { FaceIcon } from './components/icons';
 import { t } from './lib/translations';
 import OnboardingTour from './components/OnboardingTour';
@@ -106,6 +107,9 @@ const App: React.FC = () => {
   const [isInnerCommandModalVisible, setIsInnerCommandModalVisible] = useState(false);
   const [isPersonalityCheckModalVisible, setIsPersonalityCheckModalVisible] = useState(false);
 
+  // Compatibility invite from a shared link (sender's traits in URL hash)
+  const [inviteFriendTraits, setInviteFriendTraits] = useState<FaceTraits | null>(null);
+
   // State for Compatibility Scan
   const [compatibilityScanTarget, setCompatibilityScanTarget] = useState<'one' | 'two' | null>(null);
   const [personOneImage, setPersonOneImage] = useState<string | null>(null);
@@ -178,6 +182,15 @@ const App: React.FC = () => {
       }
     } catch (e) {
       console.error("Failed to initialize from localStorage", e);
+    }
+
+    // If the URL carries a Compatibility invite from a friend, decode it
+    // (client-side only — the hash never reaches the server) and stash it
+    // so the Compatibility flow can use it as the "other person".
+    const invited = readInviteFromUrl();
+    if (invited) {
+      setInviteFriendTraits(invited);
+      clearInviteHash();
     }
   }, []);
 
@@ -630,17 +643,20 @@ const App: React.FC = () => {
   }, []);
 
   const handleGenerateCompatibility = useCallback(async () => {
-    if (!personOneImage || !personTwoImage) return;
+    if (!personOneImage) return;
+    // The second person can be either a captured image OR a sender's traits
+    // from a shared invite link (no image involved).
+    if (!personTwoImage && !inviteFriendTraits) return;
     setAppState(AppState.CompatibilityAnalyzing);
     setIsCompatibilityLoading(true);
     setCompatibilityError('');
     try {
-      // OPTIMIZATION: Get snapshots for both people
       const snapshotOne = await getOrCreateFaceSnapshot(personOneImage);
-      const snapshotTwo = await getOrCreateFaceSnapshot(personTwoImage);
+      const traitsTwo = inviteFriendTraits
+        ? inviteFriendTraits
+        : (await getOrCreateFaceSnapshot(personTwoImage as string)).traitsJson;
 
-      // Pass traits to the service function
-      const report = await generateCompatibilityReading(snapshotOne.traitsJson, snapshotTwo.traitsJson, language);
+      const report = await generateCompatibilityReading(snapshotOne.traitsJson, traitsTwo, language);
       setCompatibilityReport(report);
     } catch (err) {
       console.error("Failed to generate compatibility report:", err);
@@ -649,19 +665,20 @@ const App: React.FC = () => {
       setIsCompatibilityLoading(false);
       setAppState(AppState.CompatibilityScanning);
     }
-  }, [personOneImage, personTwoImage, language]);
+  }, [personOneImage, personTwoImage, inviteFriendTraits, language]);
 
   const handleGenerateFullCompatibility = useCallback(async () => {
-    if (!personOneImage || !personTwoImage) return;
+    if (!personOneImage) return;
+    if (!personTwoImage && !inviteFriendTraits) return;
     setIsFullCompatibilityLoading(true);
     setFullCompatibilityError('');
     try {
-      // OPTIMIZATION: Get snapshots for both people
       const snapshotOne = await getOrCreateFaceSnapshot(personOneImage);
-      const snapshotTwo = await getOrCreateFaceSnapshot(personTwoImage);
+      const traitsTwo = inviteFriendTraits
+        ? inviteFriendTraits
+        : (await getOrCreateFaceSnapshot(personTwoImage as string)).traitsJson;
 
-      // Pass traits to the service function
-      const report = await generateFullCompatibilityReading(snapshotOne.traitsJson, snapshotTwo.traitsJson, language);
+      const report = await generateFullCompatibilityReading(snapshotOne.traitsJson, traitsTwo, language);
       setFullCompatibilityReport(report);
     } catch (err) {
       console.error("Failed to generate full compatibility report:", err);
@@ -669,7 +686,7 @@ const App: React.FC = () => {
     } finally {
       setIsFullCompatibilityLoading(false);
     }
-  }, [personOneImage, personTwoImage, language]);
+  }, [personOneImage, personTwoImage, inviteFriendTraits, language]);
 
   const handleCloseCompatibilityReport = useCallback(() => setCompatibilityReport(null), []);
   const handleCloseFullCompatibilityReport = useCallback(() => setFullCompatibilityReport(null), []);
@@ -691,7 +708,16 @@ const App: React.FC = () => {
   const renderContent = () => {
     switch (appState) {
       case AppState.Welcome:
-        return <WelcomeScreen onStartScan={handleBeginReadingClick} onUploadPhoto={handleCapture} onViewHistory={handleViewHistory} language={language} onLanguageChange={setLanguage} onNavigate={handleNavigate} />;
+        return (
+          <>
+            {inviteFriendTraits && (
+              <div style={{ position: 'fixed', top: 0, left: 0, right: 0, padding: '0.85rem 1rem', background: 'rgba(217, 178, 95, 0.14)', borderBottom: '1px solid rgba(217, 178, 95, 0.35)', color: 'var(--accent-primary)', textAlign: 'center', fontSize: '0.92rem', fontWeight: 600, zIndex: 40, backdropFilter: 'blur(10px)' }}>
+                {t('inviteReceivedBanner', language)}
+              </div>
+            )}
+            <WelcomeScreen onStartScan={handleBeginReadingClick} onUploadPhoto={handleCapture} onViewHistory={handleViewHistory} language={language} onLanguageChange={setLanguage} onNavigate={handleNavigate} />
+          </>
+        );
       case AppState.Scanning:
         return renderWithFallback(
           <CameraScan
@@ -765,6 +791,8 @@ const App: React.FC = () => {
                 language={language}
                 isGenerating={isCompatibilityLoading}
                 error={compatibilityError}
+                inviteFriendTraits={inviteFriendTraits}
+                senderTraits={currentReport?.snapshot?.traitsJson ?? null}
               />
             )}
             {compatibilityReport && renderWithFallback(
