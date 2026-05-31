@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-**Al-Ferasa AI: Life Map** — a privacy-first React SPA that captures a selfie, runs on-device face landmark detection with MediaPipe, then uses Google Gemini to generate Al-Ferasa-style face readings (life map, career, harsh truth, compatibility, etc.). Deployed on Vercel; reading generation runs through a single serverless function.
+**Al-Ferasa AI: Life Map** — a privacy-first React SPA that captures a selfie, runs on-device face landmark detection with MediaPipe, then uses Google Gemini to generate Al-Ferasa-style face readings (life map, career, harsh truth, inner command, compatibility, 1-month guide). Deployed on Vercel; reading generation runs through a single rate-limited serverless function.
 
 ## Commands
 
@@ -14,40 +14,71 @@ npm run build    # Production build
 npm run preview  # Preview built bundle locally
 ```
 
-There are **no test, lint, or format scripts** defined. Don't invent commands — if you change code, validate by running `npm run build` (catches TS errors) and exercising the flow in `npm run dev`.
+There are **no test, lint, or format scripts** defined. Don't invent commands — if you change code, validate by running `npm run build` (catches TS errors) and exercising the flow in `npm run dev`. The `api/` serverless functions are built by Vercel separately and not exercised by `vite build`, so changes there must be deploy-tested.
 
 ## Environment
 
-- `API_KEY` — Gemini API key, read **server-side only** via `process.env.API_KEY` in `api/generate.ts` (the env var name is `API_KEY`, not `GEMINI_API_KEY`). The client never sees it — `geminiService.ts` calls the serverless function, which holds the key. Keep it that way: do not expose the key to the Vite client bundle.
+- `API_KEY` — Gemini API key. Read **server-side only** via `process.env.API_KEY` in `api/generate.ts` (the env var name is `API_KEY`, not `GEMINI_API_KEY`). The client never sees it — `geminiService.ts` calls the serverless function, which holds the key. Keep it that way: never expose the key to the Vite client bundle.
+- `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` — Upstash Redis credentials for the rate limiter. Without them the limiter falls back to an in-memory per-instance counter (weaker; resets on cold start), so the function keeps working but protection is partial.
 
 ## Architecture
 
-This is a flat single-package layout (no `src/`). The `@` import alias resolves to the **project root**, not `src/`.
+Flat single-package layout (no `src/`). The `@` import alias resolves to the **project root**, not `src/`.
 
 ### Request flow
 
-1. `index.tsx` mounts `App.tsx`, which is the single stateful root holding `appState`, `currentReport`, `history`, language, and modal flags. There is no router or external state library — screen transitions are driven by the `AppState` enum in `types.ts`.
-2. `components/CameraScan.tsx` uses `@mediapipe/tasks-vision` for on-device face detection/alignment, then hands a base64 JPEG to `services/geminiService.ts`.
-3. `services/geminiService.ts` is the **only** client-side entry point to the AI. It hashes the image (SHA-256), looks up cached `FaceTraits` in `localStorage` under `alferasaFaceSnapshots_v1`, and either reuses them or calls the serverless function to extract new ones. All subsequent reading types are then derived from those cached traits.
-4. `api/generate.ts` (Vercel Node serverless) is a single dispatcher: it switches on an `action` field (`extractTraits`, `lifeMap`, `fullReading`, `careerReading`, `careerResonance`, `harshTruth`, `compatibility`, `fullCompatibility`, `innerCommand`) and returns structured JSON.
+1. `index.tsx` mounts `App.tsx`, the single stateful root holding `appState`, `currentReport`, `history`, language, modal flags, and the optional `inviteFriendTraits` from a Compatibility invite URL. No router or external state library — screen transitions are driven by the `AppState` enum in `types.ts`.
+2. `components/CameraScan.tsx` uses `@mediapipe/tasks-vision` for on-device face detection/alignment, then hands a base64 JPEG to `services/geminiService.ts`. The capture refuses to emit a frame unless `video.videoWidth > 0 && video.readyState >= 2` — preserves the black-frame fix.
+3. `services/geminiService.ts` is the **only** client-side entry point to the AI. It hashes the image (SHA-256), looks up cached `FaceTraits` in `localStorage` under `alferasaFaceSnapshots_v1`, and either reuses them or calls the serverless function to extract new ones. **All subsequent reading types are then derived from those cached traits — the image is sent to the model only once, on `extractTraits`.**
+4. `api/generate.ts` (Vercel Node serverless, ESM) is a single dispatcher. It rate-limits the request via `api/_ratelimit.ts`, validates the body (action allowlist, image size cap), and switches on an `action` field. **Current actions:** `extractTraits`, `lifeMap`, `fullReading`, `careerReading`, `careerResonance`, `harshTruth`, `monthGuide`, `compatibility`, `fullCompatibility`, `innerCommand`. Returns structured JSON.
 
 ### Gemini model
 
-Every `ai.models.generateContent` call in `api/generate.ts` uses a single model: **`gemini-3-flash-preview`**. (This replaced the earlier two-tier `gemini-2.5-pro` / `gemini-flash-lite-latest` split — all actions now share one model.) When adding a new reading type, use the same model string. Note: use the `-preview` REST/`generateContent` model ID, not a `-live` variant (those are for the realtime WebSocket Live API and will fail here).
+Every `ai.models.generateContent` call uses a single model: **`gemini-3-flash-preview`**. Note: use the `-preview` REST/`generateContent` model ID, not a `-live` variant (those are for the realtime WebSocket Live API and will fail here).
 
-The image is sent to the model **only** on the `extractTraits` action. The whole point of the `localStorage` trait cache is that all other readings should **never** re-send the image — they consume the trait JSON only.
+**Temperatures are pinned per call** (intentional — don't drop them):
+- `extractFacialTraits` 0.2 — consistent traits for the same image.
+- `lifeMap` 0.8, `fullReading` 0.7, `careerReading` 0.7, `careerResonance` 0.7, `compatibility` 0.7, `fullCompatibility` 0.7, `monthGuide` 0.7 — distinctive wording.
+- `harshTruth` 0.8 — sharper Unflinching Mirror voice.
+- `innerCommand` 0.3 — near-deterministic Blunt Master voice.
+
+The `FaceTraits` schema has 15 objective descriptors (9 original + 6 richer fields). The extraction prompt forbids demographic inference (ethnicity/age/gender/origin).
+
+### Rate limiting + serverless gotchas
+
+- `api/_ratelimit.ts` provides `checkRateLimit(clientId)` — Upstash sliding window 20/60s when env vars are set, in-memory fallback otherwise. **Always** wrapped in try/catch so an Upstash outage can never break user requests.
+- `@vercel/node` v5 runs the function as **pure ESM**. Relative imports in `api/*.ts` **must include the `.js` extension** (e.g. `import './_ratelimit.js'`), even though the source is `.ts` — TypeScript build is fine but the Node ESM runtime resolver fails without the extension.
+- Files prefixed with `_` in `api/` are not treated as routes by Vercel, so `api/_ratelimit.ts` is a shared helper, not an endpoint.
+- The handler returns generic `Internal error` (status 500) for unexpected failures and logs the real cause server-side as `[api/generate] Unexpected error: <Name>: <message>` — check the Vercel function logs to diagnose.
 
 ### Persistence (all `localStorage`)
 
-- `alferasaFaceSnapshots_v1` — hash → `FaceSnapshot { traits, timestamp }`. The cache that backs the tiered model strategy.
-- `alferasaHistory` — `HistoricalReport[]` with base64 image + traits + all generated readings.
+- `alferasaFaceSnapshots_v1` — hash → `FaceSnapshot { traits, timestamp }`. Backs the trait cache.
+- `alferasaHistory` — `HistoricalReport[]` with base64 image + snapshot + every cached reading: `fullReading`, `careerReading`, `harshTruth`, `monthGuide`, `monthGuideProgress` (completed days, streak, reflections), `innerCommand`, `personalityCheck`, `personalityCheckHistory[]`.
 - `alferasaTourCompleted` — onboarding flag.
 
-There is no server-side storage and no auth.
+No server-side storage and no auth.
 
 ### Types
 
-`types.ts` is the source of truth for every reading payload, `FaceTraits`, `FaceSnapshot`, `HistoricalReport`, `AppState`, and `Language` (`'en' | 'ro' | 'de' | 'hi'`). Update it before, not after, changing a reading shape — both `geminiService.ts` and `api/generate.ts` import from it.
+`types.ts` is the source of truth for every reading payload, `FaceTraits`, `FaceSnapshot`, `HistoricalReport`, `AppState`, `Language` (`'en' | 'ro' | 'de' | 'hi'`), `PersonalityCheck`, `MonthGuideReport`, `MonthGuideProgress`, etc. Update it **before** changing a reading shape — both `geminiService.ts` and `api/generate.ts` import from it.
+
+### Notable helpers in `lib/`
+
+- `lib/translations.ts` — every user-visible string keyed by `Language`. When adding UI copy, add a key + translate to all four languages.
+- `lib/personalityCheck.ts` — pure-function scoring for the 22-item TIPI + BRS + NFC + REI + leadership self-check; `blendScore(faceScore, selfScore)` does the 0.25/0.75 face/self mix on the chart.
+- `lib/speech.ts` — Web Speech API wrapper (voice selection per `Language`, async voice-load wait, `usedFallback` return for the Hindi → English notice).
+- `lib/inviteLink.ts` — base64-encode `FaceTraits` into the URL **hash** (`#invite=…`); the hash is never sent to a server, so trait sketches stay client-side.
+
+### Security headers / CSP
+
+`vercel.json` ships HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera kept `self` for MediaPipe), and a strict **`Content-Security-Policy-Report-Only`** allowlisting the actual CDNs in use (`cdn.jsdelivr.net`, `cdnjs.cloudflare.com`, `aistudiocdn.com`, fonts.googleapis.com/gstatic.com, `storage.googleapis.com` for MediaPipe model). Flip from Report-Only to enforcing after verifying no violations in a deployed preview; the inline `<script type="importmap">` in `index.html` will need its `sha256-…` hash added to `script-src` when you enforce.
+
+### Repo hygiene
+
+- `node_modules/` is **not** tracked. `.gitignore` covers it.
+- `package-lock.json` **is** tracked (intentionally, for reproducible installs and audit).
+- All work is committed and pushed to `main`. The `everyone` branch holds the all-ages copy variant; `security-hardening` is a historical branch already merged.
 
 ## AI prompt conventions
 
@@ -60,3 +91,6 @@ There is no server-side storage and no auth.
   - *Unflinching Mirror* — Harsh Truth (direct, sharp)
   - *Blunt Master* — Inner Command (stoic, authoritative)
 - Include the ethical disclaimer ("for personal insight and inspiration only, not a scientific diagnosis") on user-visible readings.
+- The 1-Month Guide prompt has **hard safety rules** — only safe, legal, healthy, low-risk actions; no self-harm, no risky confrontations, no substances; rewards must be wholesome; this is self-improvement, not therapy/medical advice.
+- The `extractFacialTraits` prompt **explicitly bans** demographic inference (ethnicity, age, gender, origin).
+- For the Life Map personality scores: each score must carry an `evidence` field citing the 1–2 specific face traits that drove it.
