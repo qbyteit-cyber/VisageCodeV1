@@ -91,6 +91,9 @@ export interface HistoricalReport extends LifeMapReport {
     date: string; // ISO Date string
     image: string; // base64 image data URL (for display only)
     snapshot: FaceSnapshot; // The cached, reusable data for generating all readings
+    // Optional user-completed Big Five self-check (TIPI). When present, its
+    // scores are blended into the displayed Personality Profile chart.
+    personalityCheck?: PersonalityCheck;
     // Session-cached readings
     fullReading?: FullReadingJson;
     careerReading?: CareerReadingReport;
@@ -98,6 +101,14 @@ export interface HistoricalReport extends LifeMapReport {
     monthGuide?: MonthGuideReport;
     monthGuideProgress?: MonthGuideProgress;
     innerCommand?: InnerCommandReport;
+}
+
+// User-completed Big Five self-check (TIPI). Scoring is deterministic
+// client-side; see lib/personalityCheck.ts.
+export interface PersonalityCheck {
+    tipiAnswers: number[];                  // length 10, each 1-7
+    computedScores: Record<string, number>; // app-trait-name -> 0-100
+    takenAt: string;                        // ISO timestamp
 }
 
 // --- END OF NEW TYPES ---

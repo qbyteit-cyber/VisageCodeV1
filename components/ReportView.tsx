@@ -1,7 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
-import type { HistoricalReport, Language, TraitName } from '../types';
+import type { HistoricalReport, Language, PersonalityCheck, TraitName } from '../types';
 import { CareerIcon, KeyStrengthsIcon, MotivatesIcon, ConsiderIcon, ShareIcon, InfoIcon } from './icons';
 import { t } from '../lib/translations';
+import { blendScore } from '../lib/personalityCheck';
 import './ReportView.css';
 import AnimatedCard from './AnimatedCard';
 import InfoTooltip from './InfoTooltip';
@@ -24,6 +25,8 @@ interface ReportViewProps {
   isInnerCommandLoading: boolean;
   innerCommandError: string;
   onStartCompatibilityScan: () => void;
+  personalityCheck: PersonalityCheck | null;
+  onOpenPersonalityCheck: () => void;
 }
 
 const traitDescriptions: Record<TraitName, string> = {
@@ -55,7 +58,9 @@ const ReportView: React.FC<ReportViewProps> = ({
   onRevealInnerCommand,
   isInnerCommandLoading,
   innerCommandError,
-  onStartCompatibilityScan
+  onStartCompatibilityScan,
+  personalityCheck,
+  onOpenPersonalityCheck,
 }) => {
   const [isPersonalityReadingVisible, setIsPersonalityReadingVisible] = useState(false);
   const [isSynthesisExpanded, setIsSynthesisExpanded] = useState(false);
@@ -221,11 +226,20 @@ const ReportView: React.FC<ReportViewProps> = ({
         {/* Column 2 */}
         <div className="report-column">
           <AnimatedCard data-tour-id="personality-profile-card" className="glass-panel reading-card reading-card--primary personality-card" delay={100}>
-              <div className="card-header">
+              <div className="card-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
                   <h3 className="reading-title">{t('reportPersonalityProfile', language)}</h3>
+                  {personalityCheck && (
+                    <span className="pc-refined-badge" title={t('personalityCheckRefinedBadge', language)}>
+                      ✓ {t('personalityCheckRefinedBadge', language)}
+                    </span>
+                  )}
               </div>
               <div className="progress-list" ref={traitSectionRef}>
-                  {report.personalityProfile.traits.map(({ name, score }) => (
+                  {report.personalityProfile.traits.map(({ name, score }) => {
+                      const selfScore = personalityCheck?.computedScores[name];
+                      const displayScore = blendScore(score, selfScore);
+                      const isRefined = typeof selfScore === 'number';
+                      return (
                       <div key={name} className="progress-item-wrapper">
                           <div className="progress-item-header">
                               <div className="progress-item-name">
@@ -242,14 +256,21 @@ const ReportView: React.FC<ReportViewProps> = ({
                                   >
                                       <InfoIcon />
                                   </button>
+                                  {isRefined && <span className="pc-refined-dot" aria-hidden="true" title={t('personalityCheckRefinedBadge', language)}>•</span>}
                               </div>
-                              <span className="progress-score">{score}%</span>
+                              <span className="progress-score">{displayScore}%</span>
                           </div>
                           <div className="progress-track">
-                              <div className="progress-fill" style={{ width: hasAnimatedTraits ? `${score}%` : '0%' }}></div>
+                              <div className="progress-fill" style={{ width: hasAnimatedTraits ? `${displayScore}%` : '0%' }}></div>
                           </div>
                       </div>
-                  ))}
+                      );
+                  })}
+              </div>
+              <div className="pc-cta-row">
+                <button onClick={onOpenPersonalityCheck} className="btn btn--ghost pc-cta">
+                  {personalityCheck ? `✓ ${t('personalityCheckRetake', language)}` : `✨ ${t('personalityCheckCta', language)}`}
+                </button>
               </div>
 
               {isPersonalityReadingVisible ? (

@@ -3,7 +3,8 @@ import React, { useState, useCallback, useEffect, useMemo, Suspense, lazy } from
 import WelcomeScreen from './components/WelcomeScreen';
 import LoadingSpinner from './components/LoadingSpinner';
 import { getOrCreateFaceSnapshot, generateLifeMap, generateFullReading, generateCareerReading, generateHarshTruthReading, generateMonthGuide, generateCompatibilityReading, generateFullCompatibilityReading, generateInnerCommandReading } from './services/geminiService';
-import type { HistoricalReport, Language, CompatibilityReport, FullCompatibilityReport, LegalRoute, MonthGuideProgress } from './types';
+import type { HistoricalReport, Language, CompatibilityReport, FullCompatibilityReport, LegalRoute, MonthGuideProgress, PersonalityCheck } from './types';
+import { scoreTipi } from './lib/personalityCheck';
 import { FaceIcon } from './components/icons';
 import { t } from './lib/translations';
 import OnboardingTour from './components/OnboardingTour';
@@ -20,6 +21,7 @@ const CompatibilityReportModal = lazy(() => import('./components/CompatibilityRe
 const FullCompatibilityReportModal = lazy(() => import('./components/FullCompatibilityReportModal'));
 const CareerReadingModal = lazy(() => import('./components/CareerReadingModal'));
 const InnerCommandModal = lazy(() => import('./components/InnerCommandModal'));
+const PersonalityCheckModal = lazy(() => import('./components/PersonalityCheckModal'));
 const LegalPage = lazy(() => import('./components/LegalPage'));
 
 
@@ -102,6 +104,7 @@ const App: React.FC = () => {
   const [isInnerCommandLoading, setIsInnerCommandLoading] = useState(false);
   const [innerCommandError, setInnerCommandError] = useState('');
   const [isInnerCommandModalVisible, setIsInnerCommandModalVisible] = useState(false);
+  const [isPersonalityCheckModalVisible, setIsPersonalityCheckModalVisible] = useState(false);
 
   // State for Compatibility Scan
   const [compatibilityScanTarget, setCompatibilityScanTarget] = useState<'one' | 'two' | null>(null);
@@ -553,6 +556,29 @@ const App: React.FC = () => {
   const handleCloseFullReading = useCallback(() => setIsFullReadingModalVisible(false), []);
   const handleCloseHarshTruth = useCallback(() => setIsHarshTruthModalVisible(false), []);
   const handleCloseInnerCommand = useCallback(() => setIsInnerCommandModalVisible(false), []);
+
+  const handleOpenPersonalityCheck = useCallback(() => setIsPersonalityCheckModalVisible(true), []);
+  const handleClosePersonalityCheck = useCallback(() => setIsPersonalityCheckModalVisible(false), []);
+  const handleSubmitPersonalityCheck = useCallback((answers: number[]) => {
+    if (!currentReport) return;
+    const computedScores = scoreTipi(answers);
+    const personalityCheck: PersonalityCheck = {
+      tipiAnswers: answers,
+      computedScores,
+      takenAt: new Date().toISOString(),
+    };
+    const updatedReport = { ...currentReport, personalityCheck };
+
+    setCurrentReport(updatedReport);
+    setHistory(prevHistory => {
+      const newHistory = prevHistory.map(report =>
+        report.date === updatedReport.date ? updatedReport : report
+      );
+      localStorage.setItem('alferasaHistory', JSON.stringify(newHistory));
+      return newHistory;
+    });
+    setIsPersonalityCheckModalVisible(false);
+  }, [currentReport]);
   const handleCloseCareerReading = useCallback(() => setIsCareerModalVisible(false), []);
 
   const handleStartCompatibilityScan = useCallback(() => {
@@ -685,8 +711,11 @@ const App: React.FC = () => {
                 isInnerCommandLoading={isInnerCommandLoading}
                 innerCommandError={innerCommandError}
                 onStartCompatibilityScan={handleStartCompatibilityScan}
+                personalityCheck={currentReport.personalityCheck ?? null}
+                onOpenPersonalityCheck={handleOpenPersonalityCheck}
               />
             )}
+            {isPersonalityCheckModalVisible && renderWithFallback(<PersonalityCheckModal initialAnswers={currentReport.personalityCheck?.tipiAnswers} onSubmit={handleSubmitPersonalityCheck} onClose={handleClosePersonalityCheck} language={language} />)}
             {isFullReadingModalVisible && currentReport.fullReading && renderWithFallback(<FullReadingModal report={currentReport.fullReading} onClose={handleCloseFullReading} language={language} />)}
             {isHarshTruthModalVisible && currentReport.harshTruth && renderWithFallback(<HarshTruthModal reading={currentReport.harshTruth} monthGuide={currentReport.monthGuide ?? null} onRevealMonthGuide={handleRevealMonthGuide} isMonthGuideLoading={isMonthGuideLoading} monthGuideError={monthGuideError} monthGuideProgress={currentReport.monthGuideProgress ?? null} onCompleteMonthGuideDay={handleCompleteMonthGuideDay} onClose={handleCloseHarshTruth} language={language} />)}
             {isCareerModalVisible && currentReport.careerReading && renderWithFallback(<CareerReadingModal report={currentReport.careerReading} snapshot={currentReport?.snapshot} onClose={handleCloseCareerReading} language={language} />)}

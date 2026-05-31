@@ -139,6 +139,27 @@ type TranslationKeys = {
   clearHistoryButton: string;
   clearHistoryConfirmation: string;
   clearHistoryError: string;
+  // Personality self-check (TIPI)
+  personalityCheckCta: string;
+  personalityCheckRetake: string;
+  personalityCheckRefinedBadge: string;
+  personalityCheckModalTitle: string;
+  personalityCheckIntro: string;
+  personalityCheckPrompt: string;
+  personalityCheckDisagreeStrongly: string;
+  personalityCheckAgreeStrongly: string;
+  personalityCheckSubmit: string;
+  personalityCheckIncomplete: string;
+  tipi1: string;
+  tipi2: string;
+  tipi3: string;
+  tipi4: string;
+  tipi5: string;
+  tipi6: string;
+  tipi7: string;
+  tipi8: string;
+  tipi9: string;
+  tipi10: string;
 };
 
 const translations: Record<Language, TranslationKeys> = {
@@ -280,6 +301,26 @@ const translations: Record<Language, TranslationKeys> = {
     clearHistoryButton: "Clear History",
     clearHistoryConfirmation: "Are you sure you want to permanently delete all saved readings? This action cannot be undone.",
     clearHistoryError: "Could not clear history. Please try again.",
+    personalityCheckCta: "Refine with a 1-minute personality check",
+    personalityCheckRetake: "Re-take check",
+    personalityCheckRefinedBadge: "Refined",
+    personalityCheckModalTitle: "Personality Check",
+    personalityCheckIntro: "Rate how well each pair describes you. Takes about a minute.",
+    personalityCheckPrompt: "I see myself as someone who is:",
+    personalityCheckDisagreeStrongly: "Disagree strongly",
+    personalityCheckAgreeStrongly: "Agree strongly",
+    personalityCheckSubmit: "Save & refine my chart",
+    personalityCheckIncomplete: "Please answer every item.",
+    tipi1: "Extraverted, enthusiastic.",
+    tipi2: "Critical, quarrelsome.",
+    tipi3: "Dependable, self-disciplined.",
+    tipi4: "Anxious, easily upset.",
+    tipi5: "Open to new experiences, complex.",
+    tipi6: "Reserved, quiet.",
+    tipi7: "Sympathetic, warm.",
+    tipi8: "Disorganized, careless.",
+    tipi9: "Calm, emotionally stable.",
+    tipi10: "Conventional, uncreative.",
   },
   ro: {
     errorCameraAccess: "Nu s-a putut accesa camera.",
@@ -419,6 +460,26 @@ const translations: Record<Language, TranslationKeys> = {
     clearHistoryButton: "Șterge Istoric",
     clearHistoryConfirmation: "Sunteți sigur că doriți să ștergeți permanent toate citirile salvate? Această acțiune nu poate fi anulată.",
     clearHistoryError: "Nu s-a putut șterge istoricul. Vă rugăm încercați din nou.",
+    personalityCheckCta: "Rafinează cu un test de personalitate de 1 minut",
+    personalityCheckRetake: "Refă testul",
+    personalityCheckRefinedBadge: "Rafinat",
+    personalityCheckModalTitle: "Test de personalitate",
+    personalityCheckIntro: "Evaluează cât de bine te descrie fiecare pereche. Durează aproximativ un minut.",
+    personalityCheckPrompt: "Mă văd ca o persoană care este:",
+    personalityCheckDisagreeStrongly: "Total dezacord",
+    personalityCheckAgreeStrongly: "Total acord",
+    personalityCheckSubmit: "Salvează și rafinează graficul",
+    personalityCheckIncomplete: "Te rog să răspunzi la fiecare întrebare.",
+    tipi1: "Extravertit/ă, entuziast/ă.",
+    tipi2: "Critic/ă, conflictual/ă.",
+    tipi3: "De încredere, disciplinat/ă.",
+    tipi4: "Anxios/oasă, ușor de tulburat.",
+    tipi5: "Deschis/ă la experiențe noi, complex/ă.",
+    tipi6: "Rezervat/ă, tăcut/ă.",
+    tipi7: "Empatic/ă, cald/ă.",
+    tipi8: "Dezorganizat/ă, neglijent/ă.",
+    tipi9: "Calm/ă, stabil/ă emoțional.",
+    tipi10: "Convențional/ă, necreativ/ă.",
   },
   de: { // Note: German translations for new tour keys are illustrative
     errorCameraAccess: "Kamerazugriff fehlgeschlagen.",
@@ -558,6 +619,26 @@ const translations: Record<Language, TranslationKeys> = {
     clearHistoryButton: "Verlauf löschen",
     clearHistoryConfirmation: "Möchten Sie wirklich alle gespeicherten Lesungen dauerhaft löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
     clearHistoryError: "Verlauf konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.",
+    personalityCheckCta: "Mit einem 1-minütigen Persönlichkeitstest verfeinern",
+    personalityCheckRetake: "Test wiederholen",
+    personalityCheckRefinedBadge: "Verfeinert",
+    personalityCheckModalTitle: "Persönlichkeitstest",
+    personalityCheckIntro: "Bewerte, wie gut jedes Paar zu dir passt. Dauert etwa eine Minute.",
+    personalityCheckPrompt: "Ich sehe mich als jemanden, der:",
+    personalityCheckDisagreeStrongly: "Stimme überhaupt nicht zu",
+    personalityCheckAgreeStrongly: "Stimme voll zu",
+    personalityCheckSubmit: "Speichern & Diagramm verfeinern",
+    personalityCheckIncomplete: "Bitte beantworte jede Aussage.",
+    tipi1: "Extravertiert, enthusiastisch.",
+    tipi2: "Kritisch, streitsüchtig.",
+    tipi3: "Zuverlässig, selbstdiszipliniert.",
+    tipi4: "Ängstlich, leicht verärgert.",
+    tipi5: "Offen für Neues, komplex.",
+    tipi6: "Zurückhaltend, ruhig.",
+    tipi7: "Mitfühlend, herzlich.",
+    tipi8: "Unorganisiert, nachlässig.",
+    tipi9: "Ruhig, emotional stabil.",
+    tipi10: "Konventionell, unkreativ.",
   },
   hi: { // Note: Hindi translations for new tour keys are illustrative
     errorCameraAccess: "कैमरे तक नहीं पहुंच सका।",
@@ -697,6 +778,26 @@ const translations: Record<Language, TranslationKeys> = {
     clearHistoryButton: "इतिहास साफ़ करें",
     clearHistoryConfirmation: "क्या आप वाकई सभी सहेजी गई रीडिंग्स को स्थायी रूप से हटाना चाहते हैं? यह कार्रवाई पूर्ववत नहीं की जा सकती।",
     clearHistoryError: "इतिहास साफ़ नहीं किया जा सका। कृपया पुनः प्रयास करें।",
+    personalityCheckCta: "1-मिनट के व्यक्तित्व परीक्षण से परिष्कृत करें",
+    personalityCheckRetake: "परीक्षण फिर से लें",
+    personalityCheckRefinedBadge: "परिष्कृत",
+    personalityCheckModalTitle: "व्यक्तित्व परीक्षण",
+    personalityCheckIntro: "रेट करें कि प्रत्येक जोड़ी आपको कितनी अच्छी तरह वर्णित करती है। लगभग एक मिनट लगता है।",
+    personalityCheckPrompt: "मैं खुद को ऐसा व्यक्ति देखता/ती हूँ जो:",
+    personalityCheckDisagreeStrongly: "बिल्कुल असहमत",
+    personalityCheckAgreeStrongly: "बिल्कुल सहमत",
+    personalityCheckSubmit: "सहेजें और मेरा चार्ट परिष्कृत करें",
+    personalityCheckIncomplete: "कृपया हर वस्तु का उत्तर दें।",
+    tipi1: "बहिर्मुखी, उत्साही।",
+    tipi2: "आलोचनात्मक, झगड़ालू।",
+    tipi3: "भरोसेमंद, आत्म-अनुशासित।",
+    tipi4: "चिंतित, आसानी से परेशान।",
+    tipi5: "नए अनुभवों के लिए खुला, जटिल।",
+    tipi6: "आरक्षित, शांत।",
+    tipi7: "सहानुभूतिपूर्ण, गर्मजोश।",
+    tipi8: "अव्यवस्थित, लापरवाह।",
+    tipi9: "शांत, भावनात्मक रूप से स्थिर।",
+    tipi10: "पारंपरिक, गैर-रचनात्मक।",
   },
 };
 
