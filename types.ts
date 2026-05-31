@@ -68,6 +68,13 @@ export interface FaceTraits {
   jawline_and_chin_shape: string;
   facial_symmetry_and_balance: string;
   prominent_lines_or_creases: string;
+  // Richer descriptors so different faces yield more distinctive readings.
+  face_shape_overall: string;
+  eye_set_depth_and_color: string;
+  mouth_corners_resting: string;
+  chin_definition: string;
+  complexion_texture: string;
+  hairline_and_temple: string;
 }
 
 /**

@@ -77,6 +77,12 @@ const faceTraitsSchema = {
     jawline_and_chin_shape: { type: Type.STRING, description: "e.g., 'Strong, square jawline', 'Pointed chin with a softer jaw'" },
     facial_symmetry_and_balance: { type: Type.STRING, description: "e.g., 'Notably symmetrical', 'Slight asymmetry in the lower face'" },
     prominent_lines_or_creases: { type: Type.STRING, description: "e.g., 'Noticeable smile lines', 'Vertical lines between the brows', 'None prominent'" },
+    face_shape_overall: { type: Type.STRING, description: "Overall face shape, e.g., 'Oval', 'Square', 'Heart-shaped', 'Round', 'Oblong'" },
+    eye_set_depth_and_color: { type: Type.STRING, description: "How deep-set the eyes are and their apparent color, e.g., 'Deep-set, dark brown', 'Almond, light hazel'" },
+    mouth_corners_resting: { type: Type.STRING, description: "Resting position of the mouth corners, e.g., 'Slightly upturned', 'Neutral', 'Downturned'" },
+    chin_definition: { type: Type.STRING, description: "Chin shape and feature, e.g., 'Pronounced cleft', 'Soft and rounded', 'Defined and pointed'" },
+    complexion_texture: { type: Type.STRING, description: "Skin surface texture (descriptive only), e.g., 'Smooth and clear', 'Lightly weathered', 'Freckled across nose'" },
+    hairline_and_temple: { type: Type.STRING, description: "Hairline shape where visible, e.g., 'High and even', 'Receding at temples', 'Widow's peak'" },
   },
   required: [
     'forehead_shape',
@@ -88,6 +94,12 @@ const faceTraitsSchema = {
     'jawline_and_chin_shape',
     'facial_symmetry_and_balance',
     'prominent_lines_or_creases',
+    'face_shape_overall',
+    'eye_set_depth_and_color',
+    'mouth_corners_resting',
+    'chin_definition',
+    'complexion_texture',
+    'hairline_and_temple',
   ],
 };
 
@@ -99,6 +111,7 @@ async function extractFacialTraits(imageDataUrl: string): Promise<FaceTraits> {
         Analyze the face in the image and extract key facial features according to Al-Ferasa principles.
         Provide only objective, descriptive observations. Do not interpret meaning.
         For example, instead of "intelligent forehead," say "Broad and high forehead."
+        Cover every field in the provided schema. Describe only what is visually present in the image; do not infer ethnicity, age, gender, or origin.
         The response must be a single JSON object matching the provided schema.
     `,
   };
@@ -108,7 +121,7 @@ async function extractFacialTraits(imageDataUrl: string): Promise<FaceTraits> {
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: { parts: [imagePart, textPart] },
-      config: { responseMimeType: 'application/json', responseSchema: faceTraitsSchema },
+      config: { responseMimeType: 'application/json', responseSchema: faceTraitsSchema, temperature: 0.2 },
     });
     responseText = response.text;
     return extractAndParseJson<FaceTraits>(responseText);
@@ -395,7 +408,7 @@ async function generateFullReading(traits: FaceTraits, language: Language): Prom
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: fullReadingSchema },
+      config: { responseMimeType: 'application/json', responseSchema: fullReadingSchema, temperature: 0.7 },
     });
     responseText = response.text;
     return extractAndParseJson<FullReadingJson>(responseText);
@@ -454,7 +467,7 @@ async function generateCareerReading(traits: FaceTraits, language: Language): Pr
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: careerReadingSchema },
+      config: { responseMimeType: 'application/json', responseSchema: careerReadingSchema, temperature: 0.7 },
     });
     responseText = response.text;
     return extractAndParseJson<CareerReadingReport>(responseText);
@@ -506,7 +519,7 @@ async function generateCareerResonance(traits: FaceTraits, language: Language): 
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: careerResonanceSchema },
+      config: { responseMimeType: 'application/json', responseSchema: careerResonanceSchema, temperature: 0.7 },
     });
     responseText = response.text;
     return extractAndParseJson<CareerResonanceResponse>(responseText);
@@ -550,7 +563,7 @@ async function generateHarshTruthReading(traits: FaceTraits, language: Language)
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: harshTruthSchema },
+      config: { responseMimeType: 'application/json', responseSchema: harshTruthSchema, temperature: 0.8 },
     });
     responseText = response.text;
     return extractAndParseJson<HarshTruthReport>(responseText);
@@ -673,7 +686,7 @@ async function generateCompatibilityReading(traitsOne: FaceTraits, traitsTwo: Fa
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: compatibilitySchema },
+      config: { responseMimeType: 'application/json', responseSchema: compatibilitySchema, temperature: 0.7 },
     });
     responseText = response.text;
     return extractAndParseJson<CompatibilityReport>(responseText);
@@ -737,7 +750,7 @@ async function generateFullCompatibilityReading(
     const response = await ai.models.generateContent({
       model: 'gemini-3-flash-preview',
       contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: fullCompatibilitySchema },
+      config: { responseMimeType: 'application/json', responseSchema: fullCompatibilitySchema, temperature: 0.7 },
     });
     responseText = response.text;
     return extractAndParseJson<FullCompatibilityReport>(responseText);
