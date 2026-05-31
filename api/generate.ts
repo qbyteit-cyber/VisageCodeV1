@@ -901,8 +901,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       res.status(error.status).json({ error: error.message });
       return;
     }
-    // Unexpected errors: log server-side, return a generic message (no internals).
-    console.error('API route error:', error);
+    // Unexpected errors: log a clear diagnostic server-side, return a generic
+    // message to the client (no internals). Check Vercel function logs to see
+    // the actual cause (e.g. Gemini auth failure, network issue).
+    const name = error instanceof Error ? error.name : 'UnknownError';
+    const message = error instanceof Error ? error.message : String(error);
+    console.error(`[api/generate] Unexpected error: ${name}: ${message}`, error);
     res.status(500).json({ error: 'Internal error' });
   }
 }

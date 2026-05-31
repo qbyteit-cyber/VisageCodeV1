@@ -9,6 +9,7 @@ const MAX_REQUESTS = 20;
 
 let upstashLimiter: Ratelimit | null = null;
 let warnedNoUpstash = false;
+let warnedUpstashError = false;
 
 function getUpstashLimiter(): Ratelimit | null {
   if (upstashLimiter) return upstashLimiter;
@@ -46,8 +47,18 @@ function memoryAllow(id: string): boolean {
 export async function checkRateLimit(clientId: string): Promise<boolean> {
   const limiter = getUpstashLimiter();
   if (limiter) {
-    const { success } = await limiter.limit(clientId);
-    return success;
+    try {
+      const { success } = await limiter.limit(clientId);
+      return success;
+    } catch (err) {
+      // Never break user requests because of a rate-limit infra issue
+      // (bad credentials, network blip). Log loudly, fall back to in-memory.
+      if (!warnedUpstashError) {
+        console.error('[rate-limit] Upstash limit check failed; falling back to in-memory limiter. Verify UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN in Vercel env.', err);
+        warnedUpstashError = true;
+      }
+      return memoryAllow(clientId);
+    }
   }
   if (!warnedNoUpstash) {
     console.warn('[rate-limit] UPSTASH_REDIS_REST_URL/TOKEN not set — using weaker in-memory limiter.');
