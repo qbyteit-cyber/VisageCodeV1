@@ -79,6 +79,9 @@ type TranslationKeys = {
   monthGuideReflectionNotePlaceholder: string;
   monthGuideReflectionSave: string;
   monthGuideReflectionSkip: string;
+  speechListen: string;
+  speechStop: string;
+  speechFallbackEnglish: string;
   monthGuideTodayTask: string;
   monthGuideStreak: string;
   monthGuideBest: string;
@@ -248,6 +251,9 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideReflectionNotePlaceholder: "Add a quick note (optional)",
     monthGuideReflectionSave: "Save",
     monthGuideReflectionSkip: "Skip",
+    speechListen: "Listen",
+    speechStop: "Stop",
+    speechFallbackEnglish: "Playing in English (no local voice for this language).",
     monthGuideTodayTask: "Today's Task",
     monthGuideStreak: "day streak",
     monthGuideBest: "Best",
@@ -414,6 +420,9 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideReflectionNotePlaceholder: "Adaugă o notă scurtă (opțional)",
     monthGuideReflectionSave: "Salvează",
     monthGuideReflectionSkip: "Sari",
+    speechListen: "Ascultă",
+    speechStop: "Oprește",
+    speechFallbackEnglish: "Se redă în engleză (nu există voce locală pentru această limbă).",
     monthGuideTodayTask: "Sarcina de azi",
     monthGuideStreak: "zile la rând",
     monthGuideBest: "Record",
@@ -580,6 +589,9 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideReflectionNotePlaceholder: "Eine kurze Notiz hinzufügen (optional)",
     monthGuideReflectionSave: "Speichern",
     monthGuideReflectionSkip: "Überspringen",
+    speechListen: "Anhören",
+    speechStop: "Stopp",
+    speechFallbackEnglish: "Wird auf Englisch abgespielt (keine lokale Stimme für diese Sprache).",
     monthGuideTodayTask: "Heutige Aufgabe",
     monthGuideStreak: "Tage in Folge",
     monthGuideBest: "Rekord",
@@ -746,6 +758,9 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideReflectionNotePlaceholder: "एक छोटा नोट जोड़ें (वैकल्पिक)",
     monthGuideReflectionSave: "सहेजें",
     monthGuideReflectionSkip: "छोड़ें",
+    speechListen: "सुनें",
+    speechStop: "रोकें",
+    speechFallbackEnglish: "अंग्रेज़ी में चल रहा है (इस भाषा के लिए स्थानीय आवाज़ नहीं है)।",
     monthGuideTodayTask: "आज का कार्य",
     monthGuideStreak: "दिन लगातार",
     monthGuideBest: "सर्वश्रेष्ठ",

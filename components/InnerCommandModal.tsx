@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { Language, InnerCommandReport } from '../types';
 import { t } from '../lib/translations';
 import { ShareIcon, DownloadIcon } from './icons';
+import SpeechPlayButton from './SpeechPlayButton';
 
 declare const jspdf: any;
 
@@ -235,6 +236,9 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
             </div>
           </div>
           <div className="modal-body modal-body-command">
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.6rem' }}>
+              <SpeechPlayButton text={reading.reading} language={language} />
+            </div>
             <div className="ic-ornament" aria-hidden="true">✦ ✦ ✦</div>
             {paragraphs.map((p, i) => (
               <div key={i} className={`ic-section${p.isMandate ? ' ic-mandate' : ''}`}>

@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import type { Language, HarshTruthReport, MonthGuideReport, MonthGuideProgress } from '../types';
 import { t } from '../lib/translations';
 import { ConsiderIcon, ShareIcon, DownloadIcon } from './icons';
+import SpeechPlayButton from './SpeechPlayButton';
 
 declare const jspdf: any;
 
@@ -814,6 +815,12 @@ ${reading.actionable_advice}
           </div>
 
           <div className="modal-body">
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '1rem' }}>
+              <SpeechPlayButton
+                text={`${reading.core_truth}. ${reading.observation}. ${reading.manifestation}. ${reading.actionable_advice}`}
+                language={language}
+              />
+            </div>
             <div className="reading-section">
                 <h3>{t('harshTruthCore', language)}</h3>
                 <p className="core-truth-text">{reading.core_truth}</p>

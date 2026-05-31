@@ -6,6 +6,7 @@ import { blendScore } from '../lib/personalityCheck';
 import './ReportView.css';
 import AnimatedCard from './AnimatedCard';
 import InfoTooltip from './InfoTooltip';
+import SpeechPlayButton from './SpeechPlayButton';
 
 interface ReportViewProps {
   report: HistoricalReport;
@@ -275,6 +276,12 @@ const ReportView: React.FC<ReportViewProps> = ({
 
               {isPersonalityReadingVisible ? (
                 <div className="personality-reading animate-fade-in-scale">
+                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.85rem' }}>
+                      <SpeechPlayButton
+                        text={`${report.personalityProfile.reading.personality_synthesis} ${report.personalityProfile.reading.life_guidance} ${report.personalityProfile.reading.closing_affirmation}`}
+                        language={language}
+                      />
+                    </div>
                     <div className={`reading-section ${isSynthesisExpanded ? 'expanded' : 'collapsed'}`}>
                       <h4>Personality Synthesis</h4>
                       <p>{report.personalityProfile.reading.personality_synthesis}</p>
