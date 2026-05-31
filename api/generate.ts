@@ -149,8 +149,9 @@ const personalityTraitSchema = {
       ],
     },
     score: { type: Type.NUMBER, description: 'An integer score from 0 to 100, where 50 is average. Scores are adjusted based on visual cues.' },
+    evidence: { type: Type.STRING, description: 'One short clause (max ~12 words) citing the 1-2 specific face traits from the input that drove this score, e.g. "Strong square jawline + prominent chin".' },
   },
-  required: ['name', 'score'],
+  required: ['name', 'score', 'evidence'],
 };
 
 const personalityProfileSchema = {
@@ -266,6 +267,7 @@ async function generateLifeMap(traits: FaceTraits, language: Language): Promise<
     - Avoid extreme scores (below 30 or above 70) unless the facial traits provide exceptionally strong evidence for a particular characteristic.
     - The scores for the 9 traits DO NOT need to sum to 100.
     - The traits MUST be named exactly as follows from the schema: 'Leadership', 'Openness', 'Analytical Reasoning', 'Sociability', 'Intuition', 'Conscientiousness', 'Empathy', 'Resilience', 'Emotional Stability'.
+    - For each trait, also fill in 'evidence': a single short clause (max ~12 words) naming the 1-2 specific facial traits from the input that justified your score. Reference the actual traits you received (e.g., 'Strong, square jawline + prominent chin' for Leadership). Never invent a feature that isn't in the input.
 
     3. **Third, write the \`life_guidance\` and \`closing_affirmation\`.**
     - Life Guidance (2 paragraphs): Give hopeful, practical direction.

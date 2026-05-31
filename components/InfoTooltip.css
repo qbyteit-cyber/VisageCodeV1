@@ -44,3 +44,27 @@
   line-height: 1.6;
   font-size: 0.9rem;
 }
+
+.tooltip-evidence {
+  margin-top: 0.65rem !important;
+  padding-top: 0.55rem;
+  border-top: 1px solid rgba(217, 178, 95, 0.18);
+  font-style: italic;
+  color: var(--color-text-dim) !important;
+  font-size: 0.85rem !important;
+}
+
+.tooltip-evidence-label {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--accent-primary);
+  letter-spacing: 0.02em;
+  margin-right: 0.3rem;
+}
+
+.tooltip-refined {
+  margin-top: 0.4rem !important;
+  color: #7fd18c !important;
+  font-size: 0.82rem !important;
+  font-weight: 600;
+}

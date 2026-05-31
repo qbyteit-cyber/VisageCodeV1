@@ -16,6 +16,8 @@ export type TraitName =
 export interface PersonalityTrait {
     name: TraitName;
     score: number;
+    /** One short clause citing the 1-2 face traits that drove this score (optional, populated by Life Map). */
+    evidence?: string;
 }
 
 export interface PersonalityReading {

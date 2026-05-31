@@ -368,6 +368,8 @@ const ReportView: React.FC<ReportViewProps> = ({
             <InfoTooltip
                 title={activeTooltip}
                 description={traitDescriptions[activeTooltip]}
+                evidence={report.personalityProfile.traits.find(t => t.name === activeTooltip)?.evidence}
+                refinedByCheck={typeof personalityCheck?.computedScores[activeTooltip] === 'number'}
                 targetElement={infoButtonRefs.current[activeTooltip]}
                 onClose={() => setActiveTooltip(null)}
             />
