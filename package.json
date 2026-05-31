@@ -19,9 +19,8 @@
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
-    "@vercel/node": "^3.2.7",
+    "@vercel/node": "^5.8.8",
     "@vitejs/plugin-react": "^5.0.0",
-    "shadcn": "^3.5.1",
     "typescript": "~5.8.2",
     "vite": "^6.2.0"
   }
