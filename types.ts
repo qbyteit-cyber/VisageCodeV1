@@ -251,11 +251,19 @@ export interface MonthGuideReport {
 // User progress through the daily plan. Days unlock one at a time: a day's task
 // becomes available only after the previous day is completed AND a new calendar
 // day has begun.
+export interface MonthGuideReflection {
+    mood: number;       // 1-5 ("Tough" -> "Great")
+    note?: string;      // optional one-line note
+    at: string;         // ISO timestamp of when the reflection was saved
+}
+
 export interface MonthGuideProgress {
     completedDays: number[];   // day numbers the user has marked done
     lastCompletedAt?: string;  // ISO timestamp of the most recent completion
     currentStreak?: number;    // consecutive calendar days completed
     bestStreak?: number;       // longest streak achieved
+    /** Per-day reflection captured right after marking the task done. */
+    reflections?: Record<number, MonthGuideReflection>;
 }
 
 export interface InnerCommandReport {

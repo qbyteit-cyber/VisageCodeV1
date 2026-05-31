@@ -72,6 +72,13 @@ type TranslationKeys = {
   monthGuideLocked: string;
   monthGuideUnlocksTomorrow: string;
   monthGuideAllComplete: string;
+  monthGuideReflectionLabel: string;
+  monthGuideReflectionTitle: string;
+  monthGuideReflectionAnchorLow: string;
+  monthGuideReflectionAnchorHigh: string;
+  monthGuideReflectionNotePlaceholder: string;
+  monthGuideReflectionSave: string;
+  monthGuideReflectionSkip: string;
   monthGuideTodayTask: string;
   monthGuideStreak: string;
   monthGuideBest: string;
@@ -234,6 +241,13 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideLocked: "Locked",
     monthGuideUnlocksTomorrow: "Come back tomorrow to unlock your next task.",
     monthGuideAllComplete: "You've completed your 1-month plan. Be proud of yourself!",
+    monthGuideReflectionLabel: "Reflection",
+    monthGuideReflectionTitle: "How did that feel?",
+    monthGuideReflectionAnchorLow: "Tough",
+    monthGuideReflectionAnchorHigh: "Great",
+    monthGuideReflectionNotePlaceholder: "Add a quick note (optional)",
+    monthGuideReflectionSave: "Save",
+    monthGuideReflectionSkip: "Skip",
     monthGuideTodayTask: "Today's Task",
     monthGuideStreak: "day streak",
     monthGuideBest: "Best",
@@ -393,6 +407,13 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideLocked: "Blocat",
     monthGuideUnlocksTomorrow: "Revino mâine pentru a debloca următoarea sarcină.",
     monthGuideAllComplete: "Ți-ai finalizat planul de o lună. Fii mândru de tine!",
+    monthGuideReflectionLabel: "Reflecție",
+    monthGuideReflectionTitle: "Cum ți s-a părut?",
+    monthGuideReflectionAnchorLow: "Greu",
+    monthGuideReflectionAnchorHigh: "Grozav",
+    monthGuideReflectionNotePlaceholder: "Adaugă o notă scurtă (opțional)",
+    monthGuideReflectionSave: "Salvează",
+    monthGuideReflectionSkip: "Sari",
     monthGuideTodayTask: "Sarcina de azi",
     monthGuideStreak: "zile la rând",
     monthGuideBest: "Record",
@@ -552,6 +573,13 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideLocked: "Gesperrt",
     monthGuideUnlocksTomorrow: "Komm morgen wieder, um deine nächste Aufgabe freizuschalten.",
     monthGuideAllComplete: "Du hast deinen 1-Monats-Plan abgeschlossen. Sei stolz auf dich!",
+    monthGuideReflectionLabel: "Reflexion",
+    monthGuideReflectionTitle: "Wie hat sich das angefühlt?",
+    monthGuideReflectionAnchorLow: "Schwierig",
+    monthGuideReflectionAnchorHigh: "Großartig",
+    monthGuideReflectionNotePlaceholder: "Eine kurze Notiz hinzufügen (optional)",
+    monthGuideReflectionSave: "Speichern",
+    monthGuideReflectionSkip: "Überspringen",
     monthGuideTodayTask: "Heutige Aufgabe",
     monthGuideStreak: "Tage in Folge",
     monthGuideBest: "Rekord",
@@ -711,6 +739,13 @@ const translations: Record<Language, TranslationKeys> = {
     monthGuideLocked: "लॉक",
     monthGuideUnlocksTomorrow: "अपना अगला कार्य अनलॉक करने के लिए कल वापस आएं।",
     monthGuideAllComplete: "आपने अपनी 1-महीने की योजना पूरी कर ली है। खुद पर गर्व करें!",
+    monthGuideReflectionLabel: "चिंतन",
+    monthGuideReflectionTitle: "यह कैसा लगा?",
+    monthGuideReflectionAnchorLow: "कठिन",
+    monthGuideReflectionAnchorHigh: "शानदार",
+    monthGuideReflectionNotePlaceholder: "एक छोटा नोट जोड़ें (वैकल्पिक)",
+    monthGuideReflectionSave: "सहेजें",
+    monthGuideReflectionSkip: "छोड़ें",
     monthGuideTodayTask: "आज का कार्य",
     monthGuideStreak: "दिन लगातार",
     monthGuideBest: "सर्वश्रेष्ठ",

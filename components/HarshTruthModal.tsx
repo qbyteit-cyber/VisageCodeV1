@@ -15,6 +15,7 @@ interface HarshTruthModalProps {
   monthGuideError: string;
   monthGuideProgress: MonthGuideProgress | null;
   onCompleteMonthGuideDay: (day: number) => void;
+  onSaveMonthGuideReflection: (day: number, mood: number, note?: string) => void;
   onClose: () => void;
   language: Language;
 }
@@ -44,7 +45,7 @@ const formatCountdown = (ms: number): string => {
   return `${h}h ${m}m`;
 };
 
-const HarshTruthModal: React.FC<HarshTruthModalProps> = ({ reading, monthGuide, onRevealMonthGuide, isMonthGuideLoading, monthGuideError, monthGuideProgress, onCompleteMonthGuideDay, onClose, language }) => {
+const HarshTruthModal: React.FC<HarshTruthModalProps> = ({ reading, monthGuide, onRevealMonthGuide, isMonthGuideLoading, monthGuideError, monthGuideProgress, onCompleteMonthGuideDay, onSaveMonthGuideReflection, onClose, language }) => {
   const [isExporting, setIsExporting] = useState(false);
   const [celebration, setCelebration] = useState<string | null>(null);
   const [countdown, setCountdown] = useState('');
@@ -85,6 +86,10 @@ const HarshTruthModal: React.FC<HarshTruthModalProps> = ({ reading, monthGuide, 
     return () => window.clearInterval(id);
   }, [isWaiting]);
 
+  const [reflectingDay, setReflectingDay] = useState<number | null>(null);
+  const [reflectionMood, setReflectionMood] = useState<number | null>(null);
+  const [reflectionNote, setReflectionNote] = useState('');
+
   const handleMarkDone = (day: number) => {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
       navigator.vibrate([40, 30, 70]);
@@ -92,7 +97,28 @@ const HarshTruthModal: React.FC<HarshTruthModalProps> = ({ reading, monthGuide, 
     const pool = PRAISE[language] ?? PRAISE.en;
     setCelebration(pool[Math.floor(Math.random() * pool.length)]);
     onCompleteMonthGuideDay(day);
+    // Open the reflection prompt unless this day already has one (e.g. somehow
+    // re-marked). State clears it after save/skip.
+    if (!monthGuideProgress?.reflections?.[day]) {
+      setReflectingDay(day);
+      setReflectionMood(null);
+      setReflectionNote('');
+    }
     window.setTimeout(() => setCelebration(null), 2200);
+  };
+
+  const handleSaveReflection = () => {
+    if (reflectingDay === null || reflectionMood === null) return;
+    onSaveMonthGuideReflection(reflectingDay, reflectionMood, reflectionNote);
+    setReflectingDay(null);
+    setReflectionMood(null);
+    setReflectionNote('');
+  };
+
+  const handleSkipReflection = () => {
+    setReflectingDay(null);
+    setReflectionMood(null);
+    setReflectionNote('');
   };
 
   const handleShare = async () => {
@@ -536,6 +562,86 @@ ${reading.actionable_advice}
             border: 1px solid rgba(127, 209, 140, 0.35);
             text-align: center;
         }
+        .mg-hero-reflect {
+            background: radial-gradient(circle at 20% 0%, rgba(127, 209, 140, 0.12), rgba(8, 12, 24, 0.8) 70%);
+            border: 1px solid rgba(127, 209, 140, 0.45);
+            box-shadow: 0 0 0 1px rgba(127, 209, 140, 0.1), 0 12px 28px rgba(0, 0, 0, 0.35);
+        }
+        .mg-mood-anchors {
+            display: flex;
+            justify-content: space-between;
+            color: var(--color-text-dimmer);
+            font-size: 0.78rem;
+            margin: 0.5rem 0 0.3rem;
+        }
+        .mg-mood-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 0.4rem;
+            margin-bottom: 0.85rem;
+        }
+        .mg-mood-btn {
+            height: 2.4rem;
+            border-radius: 999px;
+            border: 1px solid rgba(217, 178, 95, 0.3);
+            background: rgba(8, 12, 24, 0.5);
+            color: var(--color-text-dim);
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 100ms ease, background 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+        }
+        .mg-mood-btn:hover {
+            border-color: rgba(217, 178, 95, 0.55);
+            color: var(--color-text);
+        }
+        .mg-mood-btn.is-selected {
+            background: linear-gradient(135deg, var(--gold), #f2e3bd);
+            border-color: var(--gold);
+            color: #0b0f1d;
+            box-shadow: 0 6px 16px rgba(217, 178, 95, 0.4);
+            transform: translateY(-1px);
+        }
+        .mg-reflect-note {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(8, 12, 24, 0.6);
+            border: 1px solid rgba(217, 178, 95, 0.25);
+            border-radius: 0.6rem;
+            color: var(--color-text);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            padding: 0.55rem 0.7rem;
+            resize: vertical;
+            margin-bottom: 0.85rem;
+        }
+        .mg-reflect-note:focus {
+            outline: none;
+            border-color: rgba(217, 178, 95, 0.6);
+            box-shadow: 0 0 0 3px rgba(217, 178, 95, 0.12);
+        }
+        .mg-reflect-actions {
+            display: flex;
+            gap: 0.6rem;
+            align-items: center;
+            justify-content: flex-end;
+        }
+        .mg-reflect-skip {
+            background: transparent;
+            border: none;
+            color: var(--color-text-dimmer);
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            padding: 0.55rem 0.9rem;
+            border-radius: 999px;
+        }
+        .mg-reflect-skip:hover { color: var(--color-text-dim); }
+        .mg-hero-reflect .mg-done-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
         .mg-hero-eyebrow {
             display: block;
             color: var(--accent-primary);
@@ -758,7 +864,51 @@ ${reading.actionable_advice}
                   </div>
                 </div>
 
-                {activeTask && (
+                {reflectingDay !== null ? (
+                  <div className="mg-hero mg-hero-reflect">
+                    <span className="mg-hero-eyebrow">{t('monthGuideDayLabel', language)} {reflectingDay} · {t('monthGuideReflectionLabel', language)}</span>
+                    <strong className="mg-hero-title">{t('monthGuideReflectionTitle', language)}</strong>
+                    <div className="mg-mood-anchors">
+                      <span>{t('monthGuideReflectionAnchorLow', language)}</span>
+                      <span>{t('monthGuideReflectionAnchorHigh', language)}</span>
+                    </div>
+                    <div className="mg-mood-row" role="radiogroup" aria-label="Mood">
+                      {[1, 2, 3, 4, 5].map((m) => (
+                        <button
+                          key={m}
+                          type="button"
+                          role="radio"
+                          aria-checked={reflectionMood === m}
+                          className={`mg-mood-btn${reflectionMood === m ? ' is-selected' : ''}`}
+                          onClick={() => setReflectionMood(m)}
+                        >
+                          {m}
+                        </button>
+                      ))}
+                    </div>
+                    <textarea
+                      className="mg-reflect-note"
+                      placeholder={t('monthGuideReflectionNotePlaceholder', language)}
+                      value={reflectionNote}
+                      onChange={(e) => setReflectionNote(e.target.value)}
+                      rows={2}
+                      maxLength={240}
+                    />
+                    <div className="mg-reflect-actions">
+                      <button type="button" className="mg-reflect-skip" onClick={handleSkipReflection}>
+                        {t('monthGuideReflectionSkip', language)}
+                      </button>
+                      <button
+                        type="button"
+                        className="mg-done-btn"
+                        disabled={reflectionMood === null}
+                        onClick={handleSaveReflection}
+                      >
+                        {t('monthGuideReflectionSave', language)}
+                      </button>
+                    </div>
+                  </div>
+                ) : activeTask && (
                   <div className="mg-hero mg-hero-active">
                     <span className="mg-hero-eyebrow">{t('monthGuideTodayTask', language)} · {t('monthGuideDayLabel', language)} {activeTask.day}</span>
                     <strong className="mg-hero-title">{activeTask.title}</strong>
@@ -770,13 +920,13 @@ ${reading.actionable_advice}
                     </button>
                   </div>
                 )}
-                {isWaiting && (
+                {reflectingDay === null && isWaiting && (
                   <div className="mg-hero mg-hero-waiting">
                     <strong className="mg-hero-title">{t('monthGuideDoneForToday', language)}</strong>
                     <p className="mg-countdown">{t('monthGuideNextUnlocksIn', language)} <strong>{countdown}</strong></p>
                   </div>
                 )}
-                {allComplete && (
+                {reflectingDay === null && allComplete && (
                   <div className="mg-hero mg-hero-complete">
                     <p className="month-guide-allcomplete">{t('monthGuideAllComplete', language)}</p>
                   </div>

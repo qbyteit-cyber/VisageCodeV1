@@ -506,11 +506,36 @@ const App: React.FC = () => {
       lastCompletedAt: now.toISOString(),
       currentStreak,
       bestStreak,
+      reflections: existing?.reflections, // preserve any past reflections
     };
     const updatedReport = { ...currentReport, monthGuideProgress: updatedProgress };
 
     setCurrentReport(updatedReport);
 
+    setHistory(prevHistory => {
+      const newHistory = prevHistory.map(report =>
+        report.date === updatedReport.date ? updatedReport : report
+      );
+      localStorage.setItem('alferasaHistory', JSON.stringify(newHistory));
+      return newHistory;
+    });
+  }, [currentReport]);
+
+  const handleSaveMonthGuideReflection = useCallback((day: number, mood: number, note?: string) => {
+    if (!currentReport) return;
+    const existing = currentReport.monthGuideProgress;
+    if (!existing) return;
+
+    const updatedProgress: MonthGuideProgress = {
+      ...existing,
+      reflections: {
+        ...(existing.reflections ?? {}),
+        [day]: { mood, note: note?.trim() || undefined, at: new Date().toISOString() },
+      },
+    };
+    const updatedReport = { ...currentReport, monthGuideProgress: updatedProgress };
+
+    setCurrentReport(updatedReport);
     setHistory(prevHistory => {
       const newHistory = prevHistory.map(report =>
         report.date === updatedReport.date ? updatedReport : report
@@ -717,7 +742,7 @@ const App: React.FC = () => {
             )}
             {isPersonalityCheckModalVisible && renderWithFallback(<PersonalityCheckModal initialAnswers={currentReport.personalityCheck?.tipiAnswers} onSubmit={handleSubmitPersonalityCheck} onClose={handleClosePersonalityCheck} language={language} />)}
             {isFullReadingModalVisible && currentReport.fullReading && renderWithFallback(<FullReadingModal report={currentReport.fullReading} onClose={handleCloseFullReading} language={language} />)}
-            {isHarshTruthModalVisible && currentReport.harshTruth && renderWithFallback(<HarshTruthModal reading={currentReport.harshTruth} monthGuide={currentReport.monthGuide ?? null} onRevealMonthGuide={handleRevealMonthGuide} isMonthGuideLoading={isMonthGuideLoading} monthGuideError={monthGuideError} monthGuideProgress={currentReport.monthGuideProgress ?? null} onCompleteMonthGuideDay={handleCompleteMonthGuideDay} onClose={handleCloseHarshTruth} language={language} />)}
+            {isHarshTruthModalVisible && currentReport.harshTruth && renderWithFallback(<HarshTruthModal reading={currentReport.harshTruth} monthGuide={currentReport.monthGuide ?? null} onRevealMonthGuide={handleRevealMonthGuide} isMonthGuideLoading={isMonthGuideLoading} monthGuideError={monthGuideError} monthGuideProgress={currentReport.monthGuideProgress ?? null} onCompleteMonthGuideDay={handleCompleteMonthGuideDay} onSaveMonthGuideReflection={handleSaveMonthGuideReflection} onClose={handleCloseHarshTruth} language={language} />)}
             {isCareerModalVisible && currentReport.careerReading && renderWithFallback(<CareerReadingModal report={currentReport.careerReading} snapshot={currentReport?.snapshot} onClose={handleCloseCareerReading} language={language} />)}
             {isInnerCommandModalVisible && currentReport.innerCommand && renderWithFallback(<InnerCommandModal reading={currentReport.innerCommand} onClose={handleCloseInnerCommand} language={language} />)}
           </>
