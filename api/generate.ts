@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { GoogleGenAI, Type } from '@google/genai';
-import { checkRateLimit } from './_ratelimit';
+import { checkRateLimit } from './_ratelimit.js';
 import type {
   CareerReadingReport,
   CareerResonanceResponse,
