@@ -64,6 +64,10 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
     if (isExporting) return;
     setIsExporting(true);
 
+    // The bundled jsPDF font (Helvetica) can't render Devanagari, so Hindi
+    // PDFs fall back to English. Latin scripts (ro/de) export as selected.
+    const pdfLang: Language = language === 'hi' ? 'en' : language;
+
     try {
         const { jsPDF } = jspdf;
         const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
@@ -96,10 +100,10 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
             y += lines.length * 12 + 8;
         };
 
-        addTitle("Al-Ferasa AI: Career Path Reading");
+        addTitle(t('pdfCareerTitle', pdfLang));
         y += 20;
 
-        addHeading1(t('reportCareerPaths', language));
+        addHeading1(t('reportCareerPaths', pdfLang));
 
         report.career_paths.forEach(path => {
             if (y > pdf.internal.pageSize.getHeight() - 100) {
@@ -108,14 +112,14 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
             }
             pdf.setFont("Helvetica", "bold");
             pdf.setFontSize(12);
-            pdf.text(`${path.name} - ${path.match}% ${t('reportMatch', language)}`, MARGIN, y);
+            pdf.text(`${path.name} - ${path.match}% ${t('reportMatch', pdfLang)}`, MARGIN, y);
             y += 20;
 
             pdf.setFont("Helvetica", "normal");
             addBodyText(path.description);
-            
+
             pdf.setFont("Helvetica", "italic");
-            addBodyText(`Example Roles: ${path.example_roles.join(', ')}`);
+            addBodyText(`${t('pdfExampleRoles', pdfLang)} ${path.example_roles.join(', ')}`);
             y+=15;
         });
 

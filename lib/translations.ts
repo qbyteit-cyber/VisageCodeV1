@@ -264,6 +264,22 @@ type TranslationKeys = {
   rvKeySkills: string;
   rvWorkLifeBalance: string;
   rvEarningPotential: string;
+  // Trait tooltip descriptions
+  traitDescLeadership: string;
+  traitDescOpenness: string;
+  traitDescAnalytical: string;
+  traitDescSociability: string;
+  traitDescIntuition: string;
+  traitDescConscientiousness: string;
+  traitDescEmpathy: string;
+  traitDescResilience: string;
+  traitDescEmotionalStability: string;
+  // PDF export (Hindi falls back to English at call site — Devanagari can't render in the PDF font)
+  pdfFullReadingTitle: string;
+  pdfReportGenerated: string;
+  pdfFullDisclaimer: string;
+  pdfCareerTitle: string;
+  pdfExampleRoles: string;
 };
 
 const translations: Record<Language, TranslationKeys> = {
@@ -523,6 +539,20 @@ const translations: Record<Language, TranslationKeys> = {
     rvKeySkills: "Key Skills",
     rvWorkLifeBalance: "Work-Life Balance",
     rvEarningPotential: "Earning Potential",
+    traitDescLeadership: "How naturally you take charge and guide others.",
+    traitDescOpenness: "How curious, imaginative and open to new ideas you are.",
+    traitDescAnalytical: "How strongly you rely on logic and structured thinking.",
+    traitDescSociability: "How much you enjoy interaction, sharing and group energy.",
+    traitDescIntuition: "How much you trust gut feelings and subtle inner signals.",
+    traitDescConscientiousness: "How disciplined, organised and follow-through-oriented you are.",
+    traitDescEmpathy: "How easily you feel and understand other people’s emotions.",
+    traitDescResilience: "How well you bounce back from stress and setbacks.",
+    traitDescEmotionalStability: "How steady you stay emotionally when life gets intense.",
+    pdfFullReadingTitle: "Al-Ferasa AI Full Reading",
+    pdfReportGenerated: "Report Generated:",
+    pdfFullDisclaimer: "This Al-Ferasa reading is for personal insight and inspiration only. These insights are interpretive cues, not facts. This analysis is designed for self-reflection and personal growth. Please keep what resonates and discard the rest.",
+    pdfCareerTitle: "Al-Ferasa AI: Career Path Reading",
+    pdfExampleRoles: "Example Roles:",
   },
   ro: {
     errorCameraAccess: "Nu s-a putut accesa camera.",
@@ -780,6 +810,20 @@ const translations: Record<Language, TranslationKeys> = {
     rvKeySkills: "Competențe cheie",
     rvWorkLifeBalance: "Echilibru muncă-viață",
     rvEarningPotential: "Potențial de câștig",
+    traitDescLeadership: "Cât de natural preiei conducerea și îi ghidezi pe ceilalți.",
+    traitDescOpenness: "Cât de curios, imaginativ și deschis la idei noi ești.",
+    traitDescAnalytical: "Cât de mult te bazezi pe logică și gândire structurată.",
+    traitDescSociability: "Cât de mult te bucuri de interacțiune, împărtășire și energia grupului.",
+    traitDescIntuition: "Cât de mult ai încredere în instinct și în semnalele interioare subtile.",
+    traitDescConscientiousness: "Cât de disciplinat, organizat și orientat spre finalizare ești.",
+    traitDescEmpathy: "Cât de ușor simți și înțelegi emoțiile celorlalți.",
+    traitDescResilience: "Cât de bine îți revii după stres și eșecuri.",
+    traitDescEmotionalStability: "Cât de stabil rămâi emoțional când viața devine intensă.",
+    pdfFullReadingTitle: "Citire completă Al-Ferasa AI",
+    pdfReportGenerated: "Raport generat:",
+    pdfFullDisclaimer: "Această citire Al-Ferasa este doar pentru perspectivă personală și inspirație. Aceste indicii sunt sugestii interpretative, nu fapte. Această analiză este concepută pentru autoreflecție și dezvoltare personală. Te rugăm să păstrezi ce rezonează și să lași deoparte restul.",
+    pdfCareerTitle: "Al-Ferasa AI: Citire carieră",
+    pdfExampleRoles: "Roluri exemplu:",
   },
   de: { // Note: German translations for new tour keys are illustrative
     errorCameraAccess: "Kamerazugriff fehlgeschlagen.",
@@ -1037,6 +1081,20 @@ const translations: Record<Language, TranslationKeys> = {
     rvKeySkills: "Schlüsselkompetenzen",
     rvWorkLifeBalance: "Work-Life-Balance",
     rvEarningPotential: "Verdienstpotenzial",
+    traitDescLeadership: "Wie natürlich du die Führung übernimmst und andere leitest.",
+    traitDescOpenness: "Wie neugierig, fantasievoll und offen für neue Ideen du bist.",
+    traitDescAnalytical: "Wie stark du dich auf Logik und strukturiertes Denken verlässt.",
+    traitDescSociability: "Wie sehr du Interaktion, Austausch und Gruppenenergie genießt.",
+    traitDescIntuition: "Wie sehr du auf dein Bauchgefühl und subtile innere Signale vertraust.",
+    traitDescConscientiousness: "Wie diszipliniert, organisiert und zielstrebig du bist.",
+    traitDescEmpathy: "Wie leicht du die Gefühle anderer spürst und verstehst.",
+    traitDescResilience: "Wie gut du dich von Stress und Rückschlägen erholst.",
+    traitDescEmotionalStability: "Wie emotional stabil du bleibst, wenn das Leben intensiv wird.",
+    pdfFullReadingTitle: "Al-Ferasa KI Vollständige Lesung",
+    pdfReportGenerated: "Bericht erstellt:",
+    pdfFullDisclaimer: "Diese Al-Ferasa-Lesung dient nur der persönlichen Einsicht und Inspiration. Diese Einsichten sind interpretative Hinweise, keine Fakten. Diese Analyse ist für Selbstreflexion und persönliche Weiterentwicklung gedacht. Bitte behalte, was bei dir ankommt, und verwirf den Rest.",
+    pdfCareerTitle: "Al-Ferasa KI: Karriereweg-Lesung",
+    pdfExampleRoles: "Beispielrollen:",
   },
   hi: { // Note: Hindi translations for new tour keys are illustrative
     errorCameraAccess: "कैमरे तक नहीं पहुंच सका।",
@@ -1294,6 +1352,20 @@ const translations: Record<Language, TranslationKeys> = {
     rvKeySkills: "मुख्य कौशल",
     rvWorkLifeBalance: "कार्य-जीवन संतुलन",
     rvEarningPotential: "कमाई की संभावना",
+    traitDescLeadership: "आप कितनी स्वाभाविकता से नेतृत्व संभालते हैं और दूसरों का मार्गदर्शन करते हैं।",
+    traitDescOpenness: "आप कितने जिज्ञासु, कल्पनाशील और नए विचारों के लिए खुले हैं।",
+    traitDescAnalytical: "आप तर्क और संरचित सोच पर कितना भरोसा करते हैं।",
+    traitDescSociability: "आप बातचीत, साझा करने और समूह ऊर्जा का कितना आनंद लेते हैं।",
+    traitDescIntuition: "आप अपने अंतर्ज्ञान और सूक्ष्म आंतरिक संकेतों पर कितना भरोसा करते हैं।",
+    traitDescConscientiousness: "आप कितने अनुशासित, संगठित और काम पूरा करने पर केंद्रित हैं।",
+    traitDescEmpathy: "आप दूसरों की भावनाओं को कितनी आसानी से महसूस और समझते हैं।",
+    traitDescResilience: "आप तनाव और असफलताओं से कितनी अच्छी तरह उबरते हैं।",
+    traitDescEmotionalStability: "जीवन तीव्र होने पर आप भावनात्मक रूप से कितने स्थिर रहते हैं।",
+    pdfFullReadingTitle: "अल-फेरसा AI पूर्ण रीडिंग",
+    pdfReportGenerated: "रिपोर्ट तैयार:",
+    pdfFullDisclaimer: "यह अल-फेरसा रीडिंग केवल व्यक्तिगत अंतर्दृष्टि और प्रेरणा के लिए है। ये अंतर्दृष्टि व्याख्यात्मक संकेत हैं, तथ्य नहीं। यह विश्लेषण आत्म-चिंतन और व्यक्तिगत विकास के लिए बनाया गया है। कृपया जो प्रतिध्वनित हो उसे रखें और बाकी को छोड़ दें।",
+    pdfCareerTitle: "अल-फेरसा AI: करियर पथ रीडिंग",
+    pdfExampleRoles: "उदाहरण भूमिकाएँ:",
   },
 };
 

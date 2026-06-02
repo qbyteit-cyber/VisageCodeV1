@@ -30,16 +30,16 @@ interface ReportViewProps {
   onOpenPersonalityCheck: () => void;
 }
 
-const traitDescriptions: Record<TraitName, string> = {
-    'Leadership': 'How naturally you take charge and guide others.',
-    'Openness': 'How curious, imaginative and open to new ideas you are.',
-    'Analytical Reasoning': 'How strongly you rely on logic and structured thinking.',
-    'Sociability': 'How much you enjoy interaction, sharing and group energy.',
-    'Intuition': 'How much you trust gut feelings and subtle inner signals.',
-    'Conscientiousness': 'How disciplined, organised and follow-through-oriented you are.',
-    'Empathy': 'How easily you feel and understand other people’s emotions.',
-    'Resilience': 'How well you bounce back from stress and setbacks.',
-    'Emotional Stability': 'How steady you stay emotionally when life gets intense.',
+const traitDescriptionKeys: Record<TraitName, Parameters<typeof t>[0]> = {
+    'Leadership': 'traitDescLeadership',
+    'Openness': 'traitDescOpenness',
+    'Analytical Reasoning': 'traitDescAnalytical',
+    'Sociability': 'traitDescSociability',
+    'Intuition': 'traitDescIntuition',
+    'Conscientiousness': 'traitDescConscientiousness',
+    'Empathy': 'traitDescEmpathy',
+    'Resilience': 'traitDescResilience',
+    'Emotional Stability': 'traitDescEmotionalStability',
 };
 
 const ReportView: React.FC<ReportViewProps> = ({ 
@@ -396,7 +396,7 @@ const ReportView: React.FC<ReportViewProps> = ({
         {activeTooltip && (
             <InfoTooltip
                 title={activeTooltip}
-                description={traitDescriptions[activeTooltip]}
+                description={t(traitDescriptionKeys[activeTooltip], language)}
                 evidence={report.personalityProfile.traits.find(t => t.name === activeTooltip)?.evidence}
                 refinedByCheck={typeof personalityCheck?.computedScores[activeTooltip] === 'number'}
                 language={language}

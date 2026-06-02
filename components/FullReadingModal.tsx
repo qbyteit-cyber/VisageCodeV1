@@ -78,7 +78,11 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
     const handleExport = () => {
         if (isExporting) return;
         setIsExporting(true);
-    
+
+        // The bundled jsPDF font (Helvetica) can't render Devanagari, so Hindi
+        // PDFs fall back to English. Latin scripts (ro/de) export as selected.
+        const pdfLang: Language = language === 'hi' ? 'en' : language;
+
         try {
             const { jsPDF } = jspdf;
             const pdf = new jsPDF({
@@ -161,13 +165,13 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
             // --- PDF Content Generation ---
     
             // Title Page
-            addTitle("Al-Ferasa AI Full Reading");
+            addTitle(t('pdfFullReadingTitle', pdfLang));
             y += 20;
             pdf.setFont("Helvetica", "normal");
             pdf.setFontSize(12);
-            pdf.text(`Report Generated: ${new Date().toLocaleDateString('en-GB')}`, pageWidth / 2, y, { align: 'center' });
+            pdf.text(`${t('pdfReportGenerated', pdfLang)} ${new Date().toLocaleDateString('en-GB')}`, pageWidth / 2, y, { align: 'center' });
             y += 200;
-            const disclaimer = "This Al-Ferasa reading is for personal insight and inspiration only. These insights are interpretive cues, not facts. This analysis is designed for self-reflection and personal growth. Please keep what resonates and discard the rest.";
+            const disclaimer = t('pdfFullDisclaimer', pdfLang);
             pdf.setFont("Helvetica", "italic");
             pdf.setFontSize(9);
             const disclaimerLines = pdf.splitTextToSize(disclaimer, MAX_WIDTH - 100);
@@ -177,55 +181,58 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
             y = MARGIN;
             
             // Synthesis
-            addHeading1("Synthesis");
-            addHeading2("Core Strengths");
+            addHeading1(t('frSynthesis', pdfLang));
+            addHeading2(t('frCoreStrengths', pdfLang));
             addBulletList(report.synthesis.strengths);
-            addHeading2("Potential Blind Spots");
+            addHeading2(t('frBlindSpots', pdfLang));
             addBulletList(report.synthesis.blind_spots);
-            addHeading2("Actionable Tips");
+            addHeading2(t('frActionableTips', pdfLang));
             addBulletList(report.synthesis.tips);
-    
+
             // Feature-by-Feature
             y += 20;
-            addHeading1("Feature-by-Feature Reading");
-    
+            addHeading1(t('frFeatureByFeature', pdfLang));
+
             Object.entries(report.features).forEach(([key, value]) => {
                 if (typeof value === 'object' && value !== null && 'obs' in value && 'al_ferasa' in value) {
                     const data = value as FullReadingJson['features']['forehead_temporal'];
-                    const title = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-    
+                    const titleKey = FEATURE_NAME_KEYS[key];
+                    const title = titleKey
+                        ? t(titleKey, pdfLang)
+                        : key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+
                     y += 15;
                     checkPageBreak(1); // Ensure space for the new section
                     pdf.setDrawColor(50, 50, 70); // separator line color
                     pdf.line(MARGIN, y, pageWidth - MARGIN, y); // separator line
                     y += 20;
-    
-                    addHeading2(title, `${data.confidence}% confidence`);
-                    
-                    addHeading3("Observation");
+
+                    addHeading2(title, `${data.confidence}% ${t('frConfidence', pdfLang)}`);
+
+                    addHeading3(t('frObservation', pdfLang));
                     addBodyText(data.obs);
-                    
-                    addHeading3("Al-Ferasa Interpretation");
+
+                    addHeading3(t('frInterpretation', pdfLang));
                     addBodyText(data.al_ferasa);
-                    
-                    addHeading3("Modern Rationale");
+
+                    addHeading3(t('frModernRationale', pdfLang));
                     addBodyText(data.modern_rationale);
-                    
-                    addHeading3("Behavioral Tendencies");
+
+                    addHeading3(t('frTendencies', pdfLang));
                     addBulletList(data.tendencies);
-    
-                    addHeading3("Counter-Signals");
+
+                    addHeading3(t('frCounterSignals', pdfLang));
                     addBulletList(data.counter_signals);
                 }
             });
-    
+
             // Ethics
             const finalSectionHeight = pdf.getTextDimensions(disclaimer, {fontSize: 10}).h + 50;
             if (y + finalSectionHeight > pdf.internal.pageSize.getHeight() - MARGIN) {
                 pdf.addPage();
                 y = MARGIN;
             }
-            addHeading1("Uncertainty & Ethics");
+            addHeading1(t('frEthicsTitle', pdfLang));
             addBodyText(disclaimer);
     
             // Save
