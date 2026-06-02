@@ -69,6 +69,7 @@ No server-side storage and no auth.
 - `lib/personalityCheck.ts` — pure-function scoring for the 22-item TIPI + BRS + NFC + REI + leadership self-check; `blendScore(faceScore, selfScore)` does the 0.25/0.75 face/self mix on the chart.
 - `lib/speech.ts` — Web Speech API wrapper (voice selection per `Language`, async voice-load wait, `usedFallback` return for the Hindi → English notice).
 - `lib/inviteLink.ts` — base64-encode `FaceTraits` into the URL **hash** (`#invite=…`); the hash is never sent to a server, so trait sketches stay client-side.
+- `lib/pdfFont.ts` — embedded base64 subset of **Liberation Sans** (Regular/Bold/Italic/BoldItalic), metric-compatible with jsPDF's built-in Helvetica. `registerPdfFont(pdf)` registers all four faces on a jsPDF instance and returns the family name. The Full Reading / Career PDF exporters use it so Romanian (ș/ț/ă/â/î) and German (ä/ö/ü/ß) export correctly; **Hindi PDFs fall back to English** (`pdfLang = language === 'hi' ? 'en' : language`) because the subset is Latin-only. Regenerate by re-subsetting `LiberationSans-*.ttf` to the same unicode ranges with fontTools' pyftsubset.
 
 ### Security headers / CSP
 

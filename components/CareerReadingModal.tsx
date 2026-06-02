@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { generateCareerResonance } from '../services/geminiService';
 import type { CareerReadingReport, Language, FaceSnapshot, CareerResonanceMatch } from '../types';
 import { t } from '../lib/translations';
+import { registerPdfFont } from '../lib/pdfFont';
 import { CareerIcon, DownloadIcon, ShareIcon, ConsiderIcon, ChevronRightIcon } from './icons';
 
 declare const jspdf: any;
@@ -71,14 +72,17 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
     try {
         const { jsPDF } = jspdf;
         const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-        
+        // Liberation Sans (metric-compatible with Helvetica) so ro/de
+        // diacritics render correctly without shifting the layout.
+        const FONT = registerPdfFont(pdf);
+
         const pageWidth = pdf.internal.pageSize.getWidth();
         const MARGIN = 40;
         const MAX_WIDTH = pageWidth - MARGIN * 2;
         let y = MARGIN;
 
         const addTitle = (text: string) => {
-            pdf.setFont("Helvetica", "bold");
+            pdf.setFont(FONT, "bold");
             pdf.setFontSize(22);
             pdf.text(text, pageWidth / 2, y, { align: 'center' });
             y += 40;
@@ -86,14 +90,14 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
 
         const addHeading1 = (text: string) => {
             y += 10;
-            pdf.setFont("Helvetica", "bold");
+            pdf.setFont(FONT, "bold");
             pdf.setFontSize(16);
             pdf.text(text, MARGIN, y);
             y += 25;
         };
         
         const addBodyText = (text: string) => {
-            pdf.setFont("Helvetica", "normal");
+            pdf.setFont(FONT, "normal");
             pdf.setFontSize(10);
             const lines = pdf.splitTextToSize(text, MAX_WIDTH);
             pdf.text(lines, MARGIN, y);
@@ -110,15 +114,15 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
                 pdf.addPage();
                 y = MARGIN;
             }
-            pdf.setFont("Helvetica", "bold");
+            pdf.setFont(FONT, "bold");
             pdf.setFontSize(12);
             pdf.text(`${path.name} - ${path.match}% ${t('reportMatch', pdfLang)}`, MARGIN, y);
             y += 20;
 
-            pdf.setFont("Helvetica", "normal");
+            pdf.setFont(FONT, "normal");
             addBodyText(path.description);
 
-            pdf.setFont("Helvetica", "italic");
+            pdf.setFont(FONT, "italic");
             addBodyText(`${t('pdfExampleRoles', pdfLang)} ${path.example_roles.join(', ')}`);
             y+=15;
         });

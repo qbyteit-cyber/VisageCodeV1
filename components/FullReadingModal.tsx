@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { FullReadingJson, Language } from '../types';
 import { KeyStrengthsIcon, ConsiderIcon, PrivacyIcon, PracticalIcon, ShareIcon, DownloadIcon } from './icons';
 import { t } from '../lib/translations';
+import { registerPdfFont } from '../lib/pdfFont';
 
 declare const jspdf: any;
 
@@ -90,6 +91,9 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
                 unit: 'pt',
                 format: 'a4'
             });
+            // Liberation Sans (metric-compatible with Helvetica) so ro/de
+            // diacritics render correctly without shifting the layout.
+            const FONT = registerPdfFont(pdf);
     
             const pageWidth = pdf.internal.pageSize.getWidth();
             const MARGIN = 40;
@@ -105,7 +109,7 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
     
             const addTitle = (text: string) => {
                 checkPageBreak(40);
-                pdf.setFont("Helvetica", "bold");
+                pdf.setFont(FONT, "bold");
                 pdf.setFontSize(22);
                 pdf.text(text, pageWidth / 2, y, { align: 'center' });
                 y += 40;
@@ -114,7 +118,7 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
             const addHeading1 = (text: string) => {
                 y += 10;
                 checkPageBreak(30);
-                pdf.setFont("Helvetica", "bold");
+                pdf.setFont(FONT, "bold");
                 pdf.setFontSize(16);
                 pdf.text(text, MARGIN, y);
                 y += 25;
@@ -122,11 +126,11 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
     
             const addHeading2 = (text: string, rightText: string = '') => {
                 checkPageBreak(22);
-                pdf.setFont("Helvetica", "bold");
+                pdf.setFont(FONT, "bold");
                 pdf.setFontSize(12);
                 pdf.text(text, MARGIN, y);
                 if (rightText) {
-                     pdf.setFont("Helvetica", "normal");
+                     pdf.setFont(FONT, "normal");
                      pdf.setFontSize(9);
                      pdf.text(rightText, pageWidth - MARGIN, y, { align: 'right' });
                 }
@@ -135,14 +139,14 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
             
             const addHeading3 = (text: string) => {
                 checkPageBreak(18);
-                pdf.setFont("Helvetica", "bold");
+                pdf.setFont(FONT, "bold");
                 pdf.setFontSize(10);
                 pdf.text(text, MARGIN, y);
                 y += 16;
             };
     
             const addBodyText = (text: string) => {
-                pdf.setFont("Helvetica", "normal");
+                pdf.setFont(FONT, "normal");
                 pdf.setFontSize(10);
                 const lines = pdf.splitTextToSize(text, MAX_WIDTH);
                 checkPageBreak(lines.length * 12 + 8);
@@ -151,7 +155,7 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
             };
     
             const addBulletList = (items: string[]) => {
-                pdf.setFont("Helvetica", "normal");
+                pdf.setFont(FONT, "normal");
                 pdf.setFontSize(10);
                 items.forEach(item => {
                     const lines = pdf.splitTextToSize(`•  ${item}`, MAX_WIDTH - 15);
@@ -167,12 +171,12 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
             // Title Page
             addTitle(t('pdfFullReadingTitle', pdfLang));
             y += 20;
-            pdf.setFont("Helvetica", "normal");
+            pdf.setFont(FONT, "normal");
             pdf.setFontSize(12);
             pdf.text(`${t('pdfReportGenerated', pdfLang)} ${new Date().toLocaleDateString('en-GB')}`, pageWidth / 2, y, { align: 'center' });
             y += 200;
             const disclaimer = t('pdfFullDisclaimer', pdfLang);
-            pdf.setFont("Helvetica", "italic");
+            pdf.setFont(FONT, "italic");
             pdf.setFontSize(9);
             const disclaimerLines = pdf.splitTextToSize(disclaimer, MAX_WIDTH - 100);
             pdf.text(disclaimerLines, pageWidth / 2, y, { align: 'center'});
