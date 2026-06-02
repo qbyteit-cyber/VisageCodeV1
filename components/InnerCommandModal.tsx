@@ -27,7 +27,7 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
               console.error('Error sharing', error);
           }
       } else {
-          alert('Share feature is not supported in this browser.');
+          alert(t('shareError', language));
       }
   };
 

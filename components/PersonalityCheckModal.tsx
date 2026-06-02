@@ -194,7 +194,7 @@ const PersonalityCheckModal: React.FC<PersonalityCheckModalProps> = ({
         <div className="pc-content" onClick={(e) => e.stopPropagation()}>
           <div className="pc-header">
             <h2>{t('personalityCheckModalTitle', language)}</h2>
-            <button onClick={onClose} className="pc-close" aria-label="Close">
+            <button onClick={onClose} className="pc-close" aria-label={t('ariaClose', language)}>
               <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{ width: '1.25rem', height: '1.25rem' }}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>

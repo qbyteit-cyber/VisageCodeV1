@@ -91,7 +91,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onUploadPhot
                 <button
                   type="button"
                   onClick={onDismissInvite}
-                  aria-label="Dismiss"
+                  aria-label={t('ariaDismissInvite', language)}
                   style={{ background: 'transparent', border: 'none', color: 'var(--accent-primary)', cursor: 'pointer', padding: '0.25rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '999px', flexShrink: 0 }}
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" style={{ width: '1rem', height: '1rem' }}>
@@ -211,13 +211,13 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onUploadPhot
               <p style={{ fontSize: '0.875rem', margin: 0, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '0.25rem' }}>
                 <span>{t('privacyFirst', language)}</span>
                 <span style={{ opacity: 0.8 }}>•</span>
-                <a href="/privacy" onClick={(event) => onNavigate('/privacy', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>Privacy</a>
+                <a href="/privacy" onClick={(event) => onNavigate('/privacy', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>{t('footerPrivacy', language)}</a>
                 <span style={{ opacity: 0.8 }}>•</span>
-                <a href="/terms" onClick={(event) => onNavigate('/terms', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>Terms</a>
+                <a href="/terms" onClick={(event) => onNavigate('/terms', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>{t('footerTerms', language)}</a>
                 <span style={{ opacity: 0.8 }}>•</span>
-                <a href="/cookies" onClick={(event) => onNavigate('/cookies', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>Cookies</a>
+                <a href="/cookies" onClick={(event) => onNavigate('/cookies', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>{t('footerCookies', language)}</a>
                 <span style={{ opacity: 0.8 }}>•</span>
-                <a href="/trust-center" onClick={(event) => onNavigate('/trust-center', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>Trust Center</a>
+                <a href="/trust-center" onClick={(event) => onNavigate('/trust-center', event)} style={{ color: 'inherit', textDecoration: 'underline' }}>{t('footerTrustCenter', language)}</a>
               </p>
             </div>
           </div>

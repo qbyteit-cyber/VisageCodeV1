@@ -26,7 +26,7 @@ const FullCompatibilityReportModal: React.FC<FullCompatibilityReportModalProps> 
             console.error('Error sharing', error);
         }
     } else {
-        alert('Share feature is not supported in this browser.');
+        alert(t('shareError', language));
     }
   };
 

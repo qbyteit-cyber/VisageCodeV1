@@ -857,6 +857,7 @@ const App: React.FC = () => {
                 title={legalPage.title}
                 sections={legalPage.sections}
                 onNavigateHome={(event) => handleNavigate('/', event)}
+                language={language}
               />
             )
           ) : (

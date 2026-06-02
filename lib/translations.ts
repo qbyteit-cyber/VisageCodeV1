@@ -280,6 +280,18 @@ type TranslationKeys = {
   pdfFullDisclaimer: string;
   pdfCareerTitle: string;
   pdfExampleRoles: string;
+  // Share-sheet + footer + accessibility labels
+  shareSummaryIntro: string;
+  footerPrivacy: string;
+  footerTerms: string;
+  footerCookies: string;
+  footerTrustCenter: string;
+  ariaDismissInvite: string;
+  ariaUserPhoto: string;
+  ariaMoreInfo: string;
+  ariaMood: string;
+  ariaClose: string;
+  ariaTakePicture: string;
 };
 
 const translations: Record<Language, TranslationKeys> = {
@@ -553,6 +565,17 @@ const translations: Record<Language, TranslationKeys> = {
     pdfFullDisclaimer: "This Al-Ferasa reading is for personal insight and inspiration only. These insights are interpretive cues, not facts. This analysis is designed for self-reflection and personal growth. Please keep what resonates and discard the rest.",
     pdfCareerTitle: "Al-Ferasa AI: Career Path Reading",
     pdfExampleRoles: "Example Roles:",
+    shareSummaryIntro: "Here is a summary of my Al-Ferasa reading:",
+    footerPrivacy: "Privacy",
+    footerTerms: "Terms",
+    footerCookies: "Cookies",
+    footerTrustCenter: "Trust Center",
+    ariaDismissInvite: "Dismiss",
+    ariaUserPhoto: "Your photo",
+    ariaMoreInfo: "More info about {name}",
+    ariaMood: "Mood",
+    ariaClose: "Close",
+    ariaTakePicture: "Take picture",
   },
   ro: {
     errorCameraAccess: "Nu s-a putut accesa camera.",
@@ -824,6 +847,17 @@ const translations: Record<Language, TranslationKeys> = {
     pdfFullDisclaimer: "Această citire Al-Ferasa este doar pentru perspectivă personală și inspirație. Aceste indicii sunt sugestii interpretative, nu fapte. Această analiză este concepută pentru autoreflecție și dezvoltare personală. Te rugăm să păstrezi ce rezonează și să lași deoparte restul.",
     pdfCareerTitle: "Al-Ferasa AI: Citire carieră",
     pdfExampleRoles: "Roluri exemplu:",
+    shareSummaryIntro: "Iată un rezumat al citirii mele Al-Ferasa:",
+    footerPrivacy: "Confidențialitate",
+    footerTerms: "Termeni",
+    footerCookies: "Cookie-uri",
+    footerTrustCenter: "Centru de încredere",
+    ariaDismissInvite: "Închide",
+    ariaUserPhoto: "Fotografia ta",
+    ariaMoreInfo: "Mai multe despre {name}",
+    ariaMood: "Dispoziție",
+    ariaClose: "Închide",
+    ariaTakePicture: "Fă o poză",
   },
   de: { // Note: German translations for new tour keys are illustrative
     errorCameraAccess: "Kamerazugriff fehlgeschlagen.",
@@ -1095,6 +1129,17 @@ const translations: Record<Language, TranslationKeys> = {
     pdfFullDisclaimer: "Diese Al-Ferasa-Lesung dient nur der persönlichen Einsicht und Inspiration. Diese Einsichten sind interpretative Hinweise, keine Fakten. Diese Analyse ist für Selbstreflexion und persönliche Weiterentwicklung gedacht. Bitte behalte, was bei dir ankommt, und verwirf den Rest.",
     pdfCareerTitle: "Al-Ferasa KI: Karriereweg-Lesung",
     pdfExampleRoles: "Beispielrollen:",
+    shareSummaryIntro: "Hier ist eine Zusammenfassung meiner Al-Ferasa-Lesung:",
+    footerPrivacy: "Datenschutz",
+    footerTerms: "Bedingungen",
+    footerCookies: "Cookies",
+    footerTrustCenter: "Trust Center",
+    ariaDismissInvite: "Schließen",
+    ariaUserPhoto: "Dein Foto",
+    ariaMoreInfo: "Mehr über {name}",
+    ariaMood: "Stimmung",
+    ariaClose: "Schließen",
+    ariaTakePicture: "Foto aufnehmen",
   },
   hi: { // Note: Hindi translations for new tour keys are illustrative
     errorCameraAccess: "कैमरे तक नहीं पहुंच सका।",
@@ -1366,6 +1411,17 @@ const translations: Record<Language, TranslationKeys> = {
     pdfFullDisclaimer: "यह अल-फेरसा रीडिंग केवल व्यक्तिगत अंतर्दृष्टि और प्रेरणा के लिए है। ये अंतर्दृष्टि व्याख्यात्मक संकेत हैं, तथ्य नहीं। यह विश्लेषण आत्म-चिंतन और व्यक्तिगत विकास के लिए बनाया गया है। कृपया जो प्रतिध्वनित हो उसे रखें और बाकी को छोड़ दें।",
     pdfCareerTitle: "अल-फेरसा AI: करियर पथ रीडिंग",
     pdfExampleRoles: "उदाहरण भूमिकाएँ:",
+    shareSummaryIntro: "यहाँ मेरी अल-फेरसा रीडिंग का सारांश है:",
+    footerPrivacy: "गोपनीयता",
+    footerTerms: "शर्तें",
+    footerCookies: "कुकीज़",
+    footerTrustCenter: "ट्रस्ट सेंटर",
+    ariaDismissInvite: "बंद करें",
+    ariaUserPhoto: "आपकी फ़ोटो",
+    ariaMoreInfo: "{name} के बारे में अधिक जानकारी",
+    ariaMood: "मनोदशा",
+    ariaClose: "बंद करें",
+    ariaTakePicture: "फ़ोटो लें",
   },
 };
 

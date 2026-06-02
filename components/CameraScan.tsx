@@ -344,7 +344,7 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
           onClick={handleManualCapture}
           className="btn-capture"
           disabled={!isAligned || isCapturing}
-          aria-label="Take picture"
+          aria-label={t('ariaTakePicture', language)}
         >
           <div className="btn-capture-inner"></div>
         </button>

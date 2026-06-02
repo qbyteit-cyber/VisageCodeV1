@@ -50,14 +50,14 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
 
       try {
         await navigator.share({
-          title: 'Al-Ferasa AI: Career Path Reading',
+          title: `Al-Ferasa AI: ${t('reportCareerPaths', language)}`,
           text: shareText,
         });
       } catch (error) {
         console.error('Error sharing', error);
       }
     } else {
-      alert('Share feature is not supported in this browser.');
+      alert(t('shareError', language));
     }
   };
 

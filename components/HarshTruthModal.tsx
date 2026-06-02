@@ -143,7 +143,7 @@ ${reading.actionable_advice}
               console.error('Error sharing', error);
           }
       } else {
-          alert('Share feature is not supported in this browser.');
+          alert(t('shareError', language));
       }
   };
 
@@ -892,7 +892,7 @@ ${reading.actionable_advice}
                       <span>{t('monthGuideReflectionAnchorLow', language)}</span>
                       <span>{t('monthGuideReflectionAnchorHigh', language)}</span>
                     </div>
-                    <div className="mg-mood-row" role="radiogroup" aria-label="Mood">
+                    <div className="mg-mood-row" role="radiogroup" aria-label={t('ariaMood', language)}>
                       {[1, 2, 3, 4, 5].map((m) => (
                         <button
                           key={m}

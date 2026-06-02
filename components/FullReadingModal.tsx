@@ -65,14 +65,14 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
         if (navigator.share) {
             try {
                 await navigator.share({
-                    title: 'Al-Ferasa AI: Full Reading',
-                    text: `Here is a summary of my Al-Ferasa reading:\n\nStrengths:\n- ${report.synthesis.strengths.join('\n- ')}\n\nBlind Spots:\n- ${report.synthesis.blind_spots.join('\n- ')}`,
+                    title: `Al-Ferasa AI: ${t('frTitle', language)}`,
+                    text: `${t('shareSummaryIntro', language)}\n\n${t('frCoreStrengths', language)}:\n- ${report.synthesis.strengths.join('\n- ')}\n\n${t('frBlindSpots', language)}:\n- ${report.synthesis.blind_spots.join('\n- ')}`,
                 });
             } catch (error) {
                 console.error('Error sharing', error);
             }
         } else {
-            alert('Share feature is not supported in this browser.');
+            alert(t('shareError', language));
         }
     };
 

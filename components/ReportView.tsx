@@ -128,7 +128,7 @@ const ReportView: React.FC<ReportViewProps> = ({
               <div
                 className="profile-photo selfie-frame"
                 style={{ backgroundImage: `url(${report.image})` }}
-                aria-label="User analysis"
+                aria-label={t('ariaUserPhoto', language)}
               />
               <p className="profile-date">
                 {t('reportAnalyzedOn', language)} {new Date(report.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
@@ -259,7 +259,7 @@ const ReportView: React.FC<ReportViewProps> = ({
                                           e.stopPropagation();
                                           setActiveTooltip(name === activeTooltip ? null : name);
                                       }}
-                                      aria-label={`More info about ${name}`}
+                                      aria-label={t('ariaMoreInfo', language).replace('{name}', name)}
                                   >
                                       <InfoIcon />
                                   </button>
