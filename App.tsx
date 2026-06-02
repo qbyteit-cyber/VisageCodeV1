@@ -695,7 +695,13 @@ const App: React.FC = () => {
     }
   }, [personOneImage, personTwoImage, inviteFriendTraits, language]);
 
-  const handleCloseCompatibilityReport = useCallback(() => setCompatibilityReport(null), []);
+  const handleCloseCompatibilityReport = useCallback(() => {
+    setCompatibilityReport(null);
+    // An invite is one-shot: once the user has seen the compatibility result,
+    // clear the friend's traits so the next compat scan starts from a fresh
+    // person-two slot (and dismisses the welcome-screen invite banner).
+    setInviteFriendTraits(null);
+  }, []);
   const handleCloseFullCompatibilityReport = useCallback(() => setFullCompatibilityReport(null), []);
   const handleBackToResults = useCallback(() => setAppState(AppState.Results), []);
 
