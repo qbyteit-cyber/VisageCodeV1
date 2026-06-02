@@ -73,7 +73,12 @@ No server-side storage and no auth.
 
 ### Security headers / CSP
 
-`vercel.json` ships HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera kept `self` for MediaPipe), and a strict **`Content-Security-Policy-Report-Only`** allowlisting the actual CDNs in use (`cdn.jsdelivr.net`, `cdnjs.cloudflare.com`, `aistudiocdn.com`, fonts.googleapis.com/gstatic.com, `storage.googleapis.com` for MediaPipe model). Flip from Report-Only to enforcing after verifying no violations in a deployed preview; the inline `<script type="importmap">` in `index.html` will need its `sha256-…` hash added to `script-src` when you enforce.
+`vercel.json` ships HSTS, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera kept `self` for MediaPipe), and a strict **enforced `Content-Security-Policy`**:
+- `script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net 'sha256-…'` — `'self'` for the Vite bundle, `'wasm-unsafe-eval'` for MediaPipe WASM, `cdn.jsdelivr.net` for the jsPDF script + MediaPipe WASM glue, and the **`sha256-` hash of the inline `<script type="importmap">`** in `index.html`. **If you edit that importmap, recompute the hash** (sha256 of the exact element text content, base64) and update it here, or the page is blocked.
+- `connect-src 'self' https://cdn.jsdelivr.net https://storage.googleapis.com` — `'self'` for `/api/generate`, jsDelivr for the MediaPipe WASM, Google storage for the MediaPipe `.tflite` model.
+- `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com` — `'unsafe-inline'` is **required** (React inline `style={{}}` props + injected `<style>` blocks can't be hashed). `font-src` Google Fonts + `data:`. `img-src 'self' data: blob:` for selfies. `worker-src 'self' blob:` for MediaPipe.
+
+**jsPDF is loaded from `cdn.jsdelivr.net/npm/jspdf@2.5.1/...` with a pinned SRI `integrity` hash** (jsDelivr serves the npm file byte-for-byte, so the hash is computed from `node_modules/jspdf/dist/jspdf.umd.min.js`). MediaPipe's API is **bundled** via the `@mediapipe/tasks-vision` import — there is no MediaPipe `<script>` tag. `cdnjs.cloudflare.com` and `aistudiocdn.com` were dropped from the allowlist because nothing in the built bundle loads from them (the importmap is inert in the bundled build; it's kept only for the no-build/AI-Studio runtime). After any change to which hosts/scripts load, verify on a Vercel **preview** (browser console must show zero CSP violations) before relying on production.
 
 ### Repo hygiene
 
