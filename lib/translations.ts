@@ -198,6 +198,8 @@ type TranslationKeys = {
   ld3: string;
   pcRetakeNudge: string;
   pcLastTakenDays: string;
+  tooltipWhyThisScore: string;
+  tooltipRefinedByCheck: string;
 };
 
 const translations: Record<Language, TranslationKeys> = {
@@ -397,6 +399,8 @@ const translations: Record<Language, TranslationKeys> = {
     ld3: "People often look to me for direction.",
     pcRetakeNudge: "Re-take to see how you've changed",
     pcLastTakenDays: "Last taken {n} days ago",
+    tooltipWhyThisScore: "Why this score:",
+    tooltipRefinedByCheck: "✓ Refined by your personality check",
   },
   ro: {
     errorCameraAccess: "Nu s-a putut accesa camera.",
@@ -594,6 +598,8 @@ const translations: Record<Language, TranslationKeys> = {
     ld3: "Oamenii vin adesea la mine pentru îndrumare.",
     pcRetakeNudge: "Refă testul ca să vezi cum te-ai schimbat",
     pcLastTakenDays: "Ultima dată făcut acum {n} zile",
+    tooltipWhyThisScore: "De ce acest scor:",
+    tooltipRefinedByCheck: "✓ Rafinat de testul tău de personalitate",
   },
   de: { // Note: German translations for new tour keys are illustrative
     errorCameraAccess: "Kamerazugriff fehlgeschlagen.",
@@ -791,6 +797,8 @@ const translations: Record<Language, TranslationKeys> = {
     ld3: "Leute kommen oft zu mir für eine Richtung.",
     pcRetakeNudge: "Wiederholen, um zu sehen, wie du dich verändert hast",
     pcLastTakenDays: "Zuletzt vor {n} Tagen gemacht",
+    tooltipWhyThisScore: "Warum dieser Wert:",
+    tooltipRefinedByCheck: "✓ Durch deinen Persönlichkeitstest verfeinert",
   },
   hi: { // Note: Hindi translations for new tour keys are illustrative
     errorCameraAccess: "कैमरे तक नहीं पहुंच सका।",
@@ -988,6 +996,8 @@ const translations: Record<Language, TranslationKeys> = {
     ld3: "लोग अक्सर मार्गदर्शन के लिए मुझसे संपर्क करते हैं।",
     pcRetakeNudge: "यह देखने के लिए फिर से परीक्षण करें कि आप कैसे बदले हैं",
     pcLastTakenDays: "{n} दिन पहले लिया गया",
+    tooltipWhyThisScore: "यह स्कोर क्यों:",
+    tooltipRefinedByCheck: "✓ आपके व्यक्तित्व परीक्षण से परिष्कृत",
   },
 };
 
