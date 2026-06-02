@@ -721,16 +721,7 @@ const App: React.FC = () => {
   const renderContent = () => {
     switch (appState) {
       case AppState.Welcome:
-        return (
-          <>
-            {inviteFriendTraits && (
-              <div style={{ position: 'fixed', top: 0, left: 0, right: 0, padding: '0.85rem 1rem', background: 'rgba(217, 178, 95, 0.14)', borderBottom: '1px solid rgba(217, 178, 95, 0.35)', color: 'var(--accent-primary)', textAlign: 'center', fontSize: '0.92rem', fontWeight: 600, zIndex: 40, backdropFilter: 'blur(10px)' }}>
-                {t('inviteReceivedBanner', language)}
-              </div>
-            )}
-            <WelcomeScreen onStartScan={handleBeginReadingClick} onUploadPhoto={handleCapture} onViewHistory={handleViewHistory} language={language} onLanguageChange={setLanguage} onNavigate={handleNavigate} />
-          </>
-        );
+        return <WelcomeScreen onStartScan={handleBeginReadingClick} onUploadPhoto={handleCapture} onViewHistory={handleViewHistory} language={language} onLanguageChange={setLanguage} onNavigate={handleNavigate} inviteActive={!!inviteFriendTraits} onDismissInvite={() => setInviteFriendTraits(null)} />;
       case AppState.Scanning:
         return renderWithFallback(
           <CameraScan
@@ -842,7 +833,7 @@ const App: React.FC = () => {
           </div>
         );
       default:
-        return <WelcomeScreen onStartScan={handleBeginReadingClick} onUploadPhoto={handleCapture} onViewHistory={handleViewHistory} language={language} onLanguageChange={setLanguage} onNavigate={handleNavigate} />;
+        return <WelcomeScreen onStartScan={handleBeginReadingClick} onUploadPhoto={handleCapture} onViewHistory={handleViewHistory} language={language} onLanguageChange={setLanguage} onNavigate={handleNavigate} inviteActive={!!inviteFriendTraits} onDismissInvite={() => setInviteFriendTraits(null)} />;
     }
   };
 

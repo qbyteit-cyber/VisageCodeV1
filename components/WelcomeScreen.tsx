@@ -12,6 +12,10 @@ interface WelcomeScreenProps {
   language: Language;
   onLanguageChange: (lang: Language) => void;
   onNavigate: (path: LegalRoute, event?: React.MouseEvent) => void;
+  /** Show the "🎁 A friend invited you to a compatibility check" banner. */
+  inviteActive?: boolean;
+  /** Called when the user taps the ✕ on the invite banner. */
+  onDismissInvite?: () => void;
 }
 
 // Largest dimension (px) we keep when normalizing an uploaded gallery photo —
@@ -19,7 +23,7 @@ interface WelcomeScreenProps {
 // for localStorage history and the Gemini request.
 const MAX_UPLOAD_DIMENSION = 1024;
 
-const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onUploadPhoto, onViewHistory, language, onLanguageChange, onNavigate }) => {
+const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onUploadPhoto, onViewHistory, language, onLanguageChange, onNavigate, inviteActive, onDismissInvite }) => {
   const [isAboutVisible, setIsAboutVisible] = useState(false);
   const [hasSavedReadings, setHasSavedReadings] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -80,6 +84,23 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onUploadPhot
     <>
       <div className="screen-center" style={{ position: 'relative', padding: '1rem', justifyContent: 'flex-start', paddingTop: '5vh', overflow: 'hidden' }}>
         <div style={{ position: 'relative', width: '100%', zIndex: 1 }}>
+          {inviteActive && (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.6rem', margin: '0 auto 1.5rem', padding: '0.7rem 1rem', maxWidth: '40rem', background: 'rgba(217, 178, 95, 0.14)', border: '1px solid rgba(217, 178, 95, 0.35)', borderRadius: '0.85rem', color: 'var(--accent-primary)', fontSize: '0.92rem', fontWeight: 600, textAlign: 'center' }}>
+              <span style={{ flex: 1 }}>{t('inviteReceivedBanner', language)}</span>
+              {onDismissInvite && (
+                <button
+                  type="button"
+                  onClick={onDismissInvite}
+                  aria-label="Dismiss"
+                  style={{ background: 'transparent', border: 'none', color: 'var(--accent-primary)', cursor: 'pointer', padding: '0.25rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', borderRadius: '999px', flexShrink: 0 }}
+                >
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" style={{ width: '1rem', height: '1rem' }}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              )}
+            </div>
+          )}
           <div data-tour-id="language-selector" style={{ display: 'flex', justifyContent: 'center', gap: '0.5rem', marginBottom: '2rem', width: '100%', flexWrap: 'wrap' }}>
             {languages.map(lang => (
               <button
