@@ -738,6 +738,19 @@ ${reading.actionable_advice}
             70% { box-shadow: 0 0 0 8px rgba(217, 178, 95, 0); }
             100% { box-shadow: 0 0 0 0 rgba(217, 178, 95, 0); }
         }
+        .mg-node-mood {
+            position: absolute;
+            bottom: -3px;
+            right: -3px;
+            width: 0.55rem;
+            height: 0.55rem;
+            border-radius: 50%;
+            border: 1.5px solid rgba(5, 7, 16, 0.95);
+            pointer-events: none;
+        }
+        .mg-node-mood-high { background: #7fd18c; }
+        .mg-node-mood-mid  { background: var(--gold); }
+        .mg-node-mood-low  { background: #f87171; }
         .mg-constellation-focus {
             display: block;
             margin-top: 0.45rem;
@@ -945,11 +958,20 @@ ${reading.actionable_advice}
                       <div className="mg-constellation-row">
                         {wk.tasks.map((task) => {
                           const st = getDayState(task.day);
-                          const label = (st === 'completed' || st === 'active')
+                          let label = (st === 'completed' || st === 'active')
                             ? `${t('monthGuideDayLabel', language)} ${task.day}: ${task.title}`
                             : `${t('monthGuideDayLabel', language)} ${task.day}`;
+                          const refl = monthGuideProgress?.reflections?.[task.day];
+                          if (refl) {
+                            label += ` · ${refl.mood}/5`;
+                            if (refl.note) label += ` — "${refl.note}"`;
+                          }
+                          const moodTier = refl ? (refl.mood >= 4 ? 'high' : refl.mood === 3 ? 'mid' : 'low') : null;
                           return (
-                            <span key={task.day} className={`mg-node mg-node-${st}`} title={label}>{task.day}</span>
+                            <span key={task.day} className={`mg-node mg-node-${st}`} title={label}>
+                              {task.day}
+                              {moodTier && <span className={`mg-node-mood mg-node-mood-${moodTier}`} aria-hidden="true" />}
+                            </span>
                           );
                         })}
                       </div>
