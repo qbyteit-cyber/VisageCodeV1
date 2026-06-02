@@ -908,6 +908,7 @@ ${reading.actionable_advice}
                     </div>
                     <textarea
                       className="mg-reflect-note"
+                      name="reflection-note"
                       placeholder={t('monthGuideReflectionNotePlaceholder', language)}
                       value={reflectionNote}
                       onChange={(e) => setReflectionNote(e.target.value)}

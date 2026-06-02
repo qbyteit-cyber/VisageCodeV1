@@ -80,6 +80,8 @@ No server-side storage and no auth.
 
 **jsPDF is loaded from `cdn.jsdelivr.net/npm/jspdf@2.5.1/...` with a pinned SRI `integrity` hash** (jsDelivr serves the npm file byte-for-byte, so the hash is computed from `node_modules/jspdf/dist/jspdf.umd.min.js`). MediaPipe's API is **bundled** via the `@mediapipe/tasks-vision` import — there is no MediaPipe `<script>` tag. `cdnjs.cloudflare.com` and `aistudiocdn.com` were dropped from the allowlist because nothing in the built bundle loads from them (the importmap is inert in the bundled build; it's kept only for the no-build/AI-Studio runtime). After any change to which hosts/scripts load, verify on a Vercel **preview** (browser console must show zero CSP violations) before relying on production.
 
+**Things deliberately NOT in `index.html`:** the Vite-template `<link rel="icon" href="/vite.svg">` and `<link rel="stylesheet" href="/index.css">` were removed — neither file exists, both used to 404 (and `nosniff` turned the CSS 404 into a "Refused to apply style" error). The real stylesheet is the bundled `/assets/index-*.css` auto-injected by Vite. `vercel.live` is intentionally **not** in `script-src`: it's only the preview-feedback toolbar, never loads on production, and was kept blocked deliberately.
+
 ### Repo hygiene
 
 - `node_modules/` is **not** tracked. `.gitignore` covers it.

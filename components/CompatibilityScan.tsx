@@ -83,6 +83,7 @@ const ProfileBox: React.FC<{
                 </button>
                 <input
                     type="file"
+                    name="compat-photo-upload"
                     ref={fileInputRef}
                     style={{ display: 'none' }}
                     accept="image/png, image/jpeg"

@@ -176,6 +176,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onUploadPhot
                   <input
                     ref={fileInputRef}
                     type="file"
+                    name="photo-upload"
                     accept="image/*"
                     onChange={handleFileSelected}
                     style={{ display: 'none' }}
