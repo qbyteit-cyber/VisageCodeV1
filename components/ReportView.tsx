@@ -305,23 +305,23 @@ const ReportView: React.FC<ReportViewProps> = ({
                       />
                     </div>
                     <div className={`reading-section ${isSynthesisExpanded ? 'expanded' : 'collapsed'}`}>
-                      <h4>Personality Synthesis</h4>
+                      <h4>{t('rvPersonalitySynthesis', language)}</h4>
                       <p>{report.personalityProfile.reading.personality_synthesis}</p>
                       <button
                         className="btn btn--ghost section-toggle"
                         onClick={() => setIsSynthesisExpanded(!isSynthesisExpanded)}
                       >
-                        {isSynthesisExpanded ? 'Hide insight' : 'Show full insight'}
+                        {isSynthesisExpanded ? t('rvHideInsight', language) : t('rvShowInsight', language)}
                       </button>
                     </div>
                     <div className={`reading-section ${isGuidanceExpanded ? 'expanded' : 'collapsed'}`}>
-                      <h4>Life Guidance</h4>
+                      <h4>{t('rvLifeGuidance', language)}</h4>
                       <p>{report.personalityProfile.reading.life_guidance}</p>
                       <button
                         className="btn btn--ghost section-toggle"
                         onClick={() => setIsGuidanceExpanded(!isGuidanceExpanded)}
                       >
-                        {isGuidanceExpanded ? 'Hide insight' : 'Show full insight'}
+                        {isGuidanceExpanded ? t('rvHideInsight', language) : t('rvShowInsight', language)}
                       </button>
                     </div>
                     <blockquote className="affirmation">
@@ -359,17 +359,17 @@ const ReportView: React.FC<ReportViewProps> = ({
                           
                           <div className="career-path-details">
                               <div className="detail-group">
-                                  <h5>Key Skills</h5>
+                                  <h5>{t('rvKeySkills', language)}</h5>
                                   <div className="tags-container">
                                       {path.keySkills.map(skill => <span key={skill} className="chip chip-skill">{skill}</span>)}
                                   </div>
                               </div>
                               <div className="detail-group">
-                                  <h5>Work-Life Balance</h5>
+                                  <h5>{t('rvWorkLifeBalance', language)}</h5>
                                   <p>{path.workLifeBalance}</p>
                               </div>
                               <div className="detail-group" style={{ gridColumn: '1 / -1' }}>
-                                  <h5>Earning Potential</h5>
+                                  <h5>{t('rvEarningPotential', language)}</h5>
                                   <p>{path.earningPotential}</p>
                               </div>
                           </div>

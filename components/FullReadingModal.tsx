@@ -11,32 +11,45 @@ interface FullReadingModalProps {
   language: Language;
 }
 
-const FeatureDetailCard: React.FC<{ title: string; data: FullReadingJson['features']['forehead_temporal'] }> = ({ title, data }) => (
+// Maps the FullReadingJson feature keys to their localized display names.
+const FEATURE_NAME_KEYS: Record<string, Parameters<typeof t>[0]> = {
+    forehead_temporal: 'featForeheadTemporal',
+    brows_glabella: 'featBrowsGlabella',
+    eyes_lids: 'featEyesLids',
+    nose_midface: 'featNoseMidface',
+    cheeks_zygomatic: 'featCheeksZygomatic',
+    mouth_lips: 'featMouthLips',
+    jaw_chin: 'featJawChin',
+    symmetry_balance: 'featSymmetryBalance',
+    habit_lines: 'featHabitLines',
+};
+
+const FeatureDetailCard: React.FC<{ title: string; data: FullReadingJson['features']['forehead_temporal']; language: Language }> = ({ title, data, language }) => (
     <div className="feature-card">
         <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem'}}>
             <h4 style={{margin: 0}}>{title}</h4>
-            <span className="confidence-badge">{data.confidence}% confidence</span>
+            <span className="confidence-badge">{data.confidence}% {t('frConfidence', language)}</span>
         </div>
         <div className="feature-details-grid">
             <div className="detail-item">
-                <h5>Observation</h5>
+                <h5>{t('frObservation', language)}</h5>
                 <p>{data.obs}</p>
             </div>
             <div className="detail-item detail-item-alferasa">
-                <h5>Al-Ferasa Interpretation</h5>
+                <h5>{t('frInterpretation', language)}</h5>
                 <p>{data.al_ferasa}</p>
             </div>
              <div className="detail-item detail-item-modern">
-                <h5>Modern Rationale</h5>
+                <h5>{t('frModernRationale', language)}</h5>
                 <p>{data.modern_rationale}</p>
             </div>
             <div className="detail-item">
-                <h5>Behavioral Tendencies</h5>
-                <ul>{data.tendencies.map(t => <li key={t}>{t}</li>)}</ul>
+                <h5>{t('frTendencies', language)}</h5>
+                <ul>{data.tendencies.map(item => <li key={item}>{item}</li>)}</ul>
             </div>
              <div className="detail-item">
-                <h5>Counter-Signals</h5>
-                <ul>{data.counter_signals.map(t => <li key={t}>{t}</li>)}</ul>
+                <h5>{t('frCounterSignals', language)}</h5>
+                <ul>{data.counter_signals.map(item => <li key={item}>{item}</li>)}</ul>
             </div>
         </div>
     </div>
@@ -226,9 +239,12 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
     };
 
     const featureEntries = Object.entries(features).map(([key, value]) => {
-        const title = key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        const titleKey = FEATURE_NAME_KEYS[key];
+        const title = titleKey
+            ? t(titleKey, language)
+            : key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
         if (typeof value === 'object' && value !== null && 'obs' in value && 'al_ferasa' in value) { // It's a FeatureDetail
-             return <FeatureDetailCard key={key} title={title} data={value as FullReadingJson['features']['forehead_temporal']} />;
+             return <FeatureDetailCard key={key} title={title} data={value as FullReadingJson['features']['forehead_temporal']} language={language} />;
         }
         return null;
     }).filter(Boolean);
@@ -312,14 +328,14 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
       <div className="modal-overlay" onClick={onClose}>
         <div className="modal-content" onClick={(e) => e.stopPropagation()}>
           <div className="modal-header">
-            <h2 style={{margin: 0}}>Full Al-Ferasa Reading</h2>
+            <h2 style={{margin: 0}}>{t('frTitle', language)}</h2>
             <div style={{ display: 'flex', alignItems: 'center' }}>
               <button onClick={handleShare} className="btn btn-secondary" style={{ marginRight: '1rem' }}>
                   <ShareIcon style={{width: '1.25rem', height: '1.25rem'}} />
               </button>
               <button onClick={handleExport} disabled={isExporting} className="btn btn-secondary">
                   <DownloadIcon style={{width: '1.25rem', height: '1.25rem'}} />
-                  {isExporting ? "Exporting..." : t('exportFullReading', language)}
+                  {isExporting ? t('frExporting', language) : t('exportFullReading', language)}
               </button>
               <button onClick={onClose} className="btn-secondary" style={{marginLeft: '1rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}}>
                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}>
@@ -331,45 +347,45 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
 
           <div className="modal-body">
             <div className="modal-section">
-                <h3>Feature-by-Feature Reading</h3>
+                <h3>{t('frFeatureByFeature', language)}</h3>
                 <div style={{display: 'flex', flexDirection: 'column', gap: '1rem'}}>
                     {featureEntries}
                 </div>
             </div>
-            
+
             <div className="modal-section">
-                <h3>Synthesis</h3>
+                <h3>{t('frSynthesis', language)}</h3>
                 <div className="synthesis-grid">
                     <div className="synthesis-card">
                          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
                             <KeyStrengthsIcon className="icon" style={{color: '#86efac'}} />
-                            <h4 style={{margin: 0}}>Core Strengths</h4>
+                            <h4 style={{margin: 0}}>{t('frCoreStrengths', language)}</h4>
                         </div>
                          <ul>{synthesis.strengths.map(s => <li key={s}><span style={{color: '#86efac', marginRight: '0.5rem'}}>✓</span><span>{s}</span></li>)}</ul>
                     </div>
                      <div className="synthesis-card">
                          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
                             <ConsiderIcon className="icon" style={{color: '#f87171'}} />
-                            <h4 style={{margin: 0}}>Potential Blind Spots</h4>
+                            <h4 style={{margin: 0}}>{t('frBlindSpots', language)}</h4>
                         </div>
                          <ul>{synthesis.blind_spots.map(s => <li key={s}><span style={{color: '#f87171', marginRight: '0.5rem'}}>!</span><span>{s}</span></li>)}</ul>
                     </div>
                     <div className="synthesis-card" style={{gridColumn: '1 / -1'}}>
                          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
                             <PracticalIcon className="icon" />
-                            <h4 style={{margin: 0}}>Actionable Tips</h4>
+                            <h4 style={{margin: 0}}>{t('frActionableTips', language)}</h4>
                         </div>
                          <ul>{synthesis.tips.map(s => <li key={s}><span style={{color: 'var(--accent-primary)', marginRight: '0.5rem'}}>›</span><span>{s}</span></li>)}</ul>
                     </div>
                 </div>
             </div>
-            
+
             <div className="modal-section ethics-block">
                 <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
                     <PrivacyIcon className="icon" style={{color: 'var(--accent-primary)'}} />
-                    <h4 style={{margin: 0}}>Uncertainty & Ethics</h4>
+                    <h4 style={{margin: 0}}>{t('frEthicsTitle', language)}</h4>
                 </div>
-                <p>These insights are interpretive cues, not facts. Cultural expression styles, lighting, and momentary mood can alter appearance. This analysis is designed for self-reflection and personal growth. Please keep what resonates and discard the rest.</p>
+                <p>{t('frEthicsBody', language)}</p>
             </div>
           </div>
         </div>

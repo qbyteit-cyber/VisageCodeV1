@@ -117,7 +117,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onUploadPhot
             <div style={{ textAlign: 'left', padding: '0 0.5rem' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.4rem 0.8rem', borderRadius: '999px', border: '1px solid rgba(217, 178, 95, 0.35)', background: 'rgba(217, 178, 95, 0.08)', color: 'var(--accent-primary)', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '1.25rem' }}>
                 <PrivacyIcon style={{ width: '1rem', height: '1rem', color: 'var(--accent-primary)' }} />
-                <span className="shine-text">Decode your essence</span>
+                <span className="shine-text">{t('welcomeBadge', language)}</span>
               </div>
               <h1 style={{
                 color: 'var(--color-text)',
@@ -132,7 +132,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onUploadPhot
                 {t('welcomeSubtitle', language)}
               </p>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.65rem' }}>
-                {['Instant face-mapping', 'On-device privacy', 'Celestial-grade storytelling'].map(label => (
+                {[t('welcomeChipInstant', language), t('welcomeChipPrivacy', language), t('welcomeChipStory', language)].map(label => (
                   <span key={label} style={{ padding: '0.6rem 0.9rem', borderRadius: '999px', border: '1px solid rgba(217, 178, 95, 0.35)', background: 'rgba(8, 12, 24, 0.7)', color: 'var(--color-text-dim)', fontSize: '0.9rem', letterSpacing: '0.02em' }}>
                     {label}
                   </span>
@@ -153,7 +153,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onUploadPhot
                   }} />
                 </div>
                 <p style={{ color: 'var(--color-text-dim)', margin: '0 0 0.5rem', textAlign: 'center', lineHeight: 1.5 }}>
-                  Capture a selfie, let the constellations of your traits light up your personal map.
+                  {t('welcomeCardTagline', language)}
                 </p>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', width: '100%' }}>
                   <button
@@ -224,7 +224,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onStartScan, onUploadPhot
         </div>
       </div>
 
-      {isAboutVisible && <AboutModal onClose={() => setIsAboutVisible(false)} />}
+      {isAboutVisible && <AboutModal onClose={() => setIsAboutVisible(false)} language={language} />}
     </>
   );
 };

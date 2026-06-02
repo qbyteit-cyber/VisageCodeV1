@@ -200,6 +200,70 @@ type TranslationKeys = {
   pcLastTakenDays: string;
   tooltipWhyThisScore: string;
   tooltipRefinedByCheck: string;
+
+  // Homepage hero
+  welcomeBadge: string;
+  welcomeCardTagline: string;
+  welcomeChipInstant: string;
+  welcomeChipPrivacy: string;
+  welcomeChipStory: string;
+  // About modal
+  aboutTitle: string;
+  aboutWhatTitle: string;
+  aboutWhatP1: string;
+  aboutWhatP2: string;
+  aboutHowTitle: string;
+  aboutHowP1: string;
+  aboutHowLandmarkLabel: string;
+  aboutHowLandmarkBody: string;
+  aboutHowProportionalLabel: string;
+  aboutHowProportionalBody: string;
+  aboutHowInterpretationLabel: string;
+  aboutHowInterpretationBody: string;
+  aboutDisclaimerTitle: string;
+  aboutDisclaimerBody: string;
+  // Full reading modal
+  frTitle: string;
+  frFeatureByFeature: string;
+  frConfidence: string;
+  frObservation: string;
+  frInterpretation: string;
+  frModernRationale: string;
+  frTendencies: string;
+  frCounterSignals: string;
+  frSynthesis: string;
+  frCoreStrengths: string;
+  frBlindSpots: string;
+  frActionableTips: string;
+  frEthicsTitle: string;
+  frEthicsBody: string;
+  frExporting: string;
+  // Full reading feature names
+  featForeheadTemporal: string;
+  featBrowsGlabella: string;
+  featEyesLids: string;
+  featNoseMidface: string;
+  featCheeksZygomatic: string;
+  featMouthLips: string;
+  featJawChin: string;
+  featSymmetryBalance: string;
+  featHabitLines: string;
+  // Career resonance
+  careerShowMatches: string;
+  careerMappingResonance: string;
+  careerResonanceTitle: string;
+  careerResonanceSubtitle: string;
+  careerResonanceReason: string;
+  careerResonanceGrowthTip: string;
+  careerResonanceDisclaimer: string;
+  // Report view static labels
+  rvPersonalitySynthesis: string;
+  rvLifeGuidance: string;
+  rvHideInsight: string;
+  rvShowInsight: string;
+  rvKeySkills: string;
+  rvWorkLifeBalance: string;
+  rvEarningPotential: string;
 };
 
 const translations: Record<Language, TranslationKeys> = {
@@ -401,6 +465,64 @@ const translations: Record<Language, TranslationKeys> = {
     pcLastTakenDays: "Last taken {n} days ago",
     tooltipWhyThisScore: "Why this score:",
     tooltipRefinedByCheck: "✓ Refined by your personality check",
+
+    welcomeBadge: "Decode your essence",
+    welcomeCardTagline: "Capture a selfie, let the constellations of your traits light up your personal map.",
+    welcomeChipInstant: "Instant face-mapping",
+    welcomeChipPrivacy: "On-device privacy",
+    welcomeChipStory: "Celestial-grade storytelling",
+    aboutTitle: "About Al-Ferasa",
+    aboutWhatTitle: "What is Al-Ferasa?",
+    aboutWhatP1: "Al-Ferasa is the ancient Arabic art of physiognomy, or \"face reading.\" It's based on the belief that a person's outer appearance, particularly their facial features, can offer insights into their inner character, personality, and potential.",
+    aboutWhatP2: "Originating in the Arabian Peninsula centuries ago, it was used not to judge, but to understand others better—to foster empathy, improve communication, and navigate social dynamics.",
+    aboutHowTitle: "How Our AI Works",
+    aboutHowP1: "Our AI doesn't practice magic; it uses advanced technology to analyze facial landmarks with precision, blending ancient principles with modern observations.",
+    aboutHowLandmarkLabel: "Landmark Detection:",
+    aboutHowLandmarkBody: "The app identifies key points on your face—the corners of your eyes, the shape of your jaw, the arch of your brows.",
+    aboutHowProportionalLabel: "Proportional Analysis:",
+    aboutHowProportionalBody: "It measures the relationships and ratios between these landmarks.",
+    aboutHowInterpretationLabel: "AI Interpretation:",
+    aboutHowInterpretationBody: "It cross-references these patterns with a vast database of Al-Ferasa principles and modern behavioral science cues to generate a personalized, non-deterministic report.",
+    aboutDisclaimerTitle: "Important Disclaimer",
+    aboutDisclaimerBody: "The readings provided by this app are for entertainment, self-reflection, and personal growth only. They are not scientific facts, medical diagnoses, or definitive statements about your personality. Treat these insights as a mirror for reflection, not a crystal ball for prediction. Keep what resonates, and discard what doesn't.",
+    frTitle: "Full Al-Ferasa Reading",
+    frFeatureByFeature: "Feature-by-Feature Reading",
+    frConfidence: "confidence",
+    frObservation: "Observation",
+    frInterpretation: "Al-Ferasa Interpretation",
+    frModernRationale: "Modern Rationale",
+    frTendencies: "Behavioral Tendencies",
+    frCounterSignals: "Counter-Signals",
+    frSynthesis: "Synthesis",
+    frCoreStrengths: "Core Strengths",
+    frBlindSpots: "Potential Blind Spots",
+    frActionableTips: "Actionable Tips",
+    frEthicsTitle: "Uncertainty & Ethics",
+    frEthicsBody: "These insights are interpretive cues, not facts. Cultural expression styles, lighting, and momentary mood can alter appearance. This analysis is designed for self-reflection and personal growth. Please keep what resonates and discard the rest.",
+    frExporting: "Exporting...",
+    featForeheadTemporal: "Forehead & Temporal",
+    featBrowsGlabella: "Brows & Glabella",
+    featEyesLids: "Eyes & Lids",
+    featNoseMidface: "Nose & Midface",
+    featCheeksZygomatic: "Cheeks & Zygomatic",
+    featMouthLips: "Mouth & Lips",
+    featJawChin: "Jaw & Chin",
+    featSymmetryBalance: "Symmetry & Balance",
+    featHabitLines: "Habit Lines",
+    careerShowMatches: "Show My Matches",
+    careerMappingResonance: "Mapping your resonance...",
+    careerResonanceTitle: "Career Resonance Matches",
+    careerResonanceSubtitle: "Roles that align with your strengths and tendencies.",
+    careerResonanceReason: "Reason",
+    careerResonanceGrowthTip: "Growth Tip",
+    careerResonanceDisclaimer: "These roles are reflective suggestions based on your personality profile. They are not predictions or hiring recommendations. Use them to explore directions that may feel naturally engaging to you.",
+    rvPersonalitySynthesis: "Personality Synthesis",
+    rvLifeGuidance: "Life Guidance",
+    rvHideInsight: "Hide insight",
+    rvShowInsight: "Show full insight",
+    rvKeySkills: "Key Skills",
+    rvWorkLifeBalance: "Work-Life Balance",
+    rvEarningPotential: "Earning Potential",
   },
   ro: {
     errorCameraAccess: "Nu s-a putut accesa camera.",
@@ -600,6 +722,64 @@ const translations: Record<Language, TranslationKeys> = {
     pcLastTakenDays: "Ultima dată făcut acum {n} zile",
     tooltipWhyThisScore: "De ce acest scor:",
     tooltipRefinedByCheck: "✓ Rafinat de testul tău de personalitate",
+
+    welcomeBadge: "Descifrează-ți esența",
+    welcomeCardTagline: "Fă un selfie și lasă constelațiile trăsăturilor tale să-ți lumineze harta personală.",
+    welcomeChipInstant: "Cartografiere facială instantanee",
+    welcomeChipPrivacy: "Confidențialitate pe dispozitiv",
+    welcomeChipStory: "Povestire de calitate celestă",
+    aboutTitle: "Despre Al-Ferasa",
+    aboutWhatTitle: "Ce este Al-Ferasa?",
+    aboutWhatP1: "Al-Ferasa este arta arabă antică a fizionomiei, sau „citirea feței”. Se bazează pe credința că aspectul exterior al unei persoane, în special trăsăturile faciale, poate oferi indicii despre caracterul interior, personalitatea și potențialul său.",
+    aboutWhatP2: "Originară din Peninsula Arabică acum secole, era folosită nu pentru a judeca, ci pentru a-i înțelege mai bine pe ceilalți — pentru a cultiva empatia, a îmbunătăți comunicarea și a naviga dinamica socială.",
+    aboutHowTitle: "Cum funcționează IA noastră",
+    aboutHowP1: "IA noastră nu face magie; folosește tehnologie avansată pentru a analiza cu precizie reperele faciale, îmbinând principiile antice cu observațiile moderne.",
+    aboutHowLandmarkLabel: "Detectarea reperelor:",
+    aboutHowLandmarkBody: "Aplicația identifică puncte cheie de pe fața ta — colțurile ochilor, forma maxilarului, arcul sprâncenelor.",
+    aboutHowProportionalLabel: "Analiză proporțională:",
+    aboutHowProportionalBody: "Măsoară relațiile și raporturile dintre aceste repere.",
+    aboutHowInterpretationLabel: "Interpretare IA:",
+    aboutHowInterpretationBody: "Compară aceste tipare cu o vastă bază de date de principii Al-Ferasa și indicii din știința comportamentală modernă pentru a genera un raport personalizat, non-determinist.",
+    aboutDisclaimerTitle: "Mențiune importantă",
+    aboutDisclaimerBody: "Citirile oferite de această aplicație sunt doar pentru divertisment, autoreflecție și dezvoltare personală. Nu sunt fapte științifice, diagnostice medicale sau afirmații definitive despre personalitatea ta. Tratează aceste indicii ca pe o oglindă pentru reflecție, nu ca pe un glob de cristal pentru predicție. Păstrează ce rezonează și lasă deoparte ce nu.",
+    frTitle: "Citire Al-Ferasa completă",
+    frFeatureByFeature: "Citire trăsătură cu trăsătură",
+    frConfidence: "încredere",
+    frObservation: "Observație",
+    frInterpretation: "Interpretare Al-Ferasa",
+    frModernRationale: "Raționament modern",
+    frTendencies: "Tendințe comportamentale",
+    frCounterSignals: "Contra-semnale",
+    frSynthesis: "Sinteză",
+    frCoreStrengths: "Puncte forte principale",
+    frBlindSpots: "Posibile puncte oarbe",
+    frActionableTips: "Sfaturi practice",
+    frEthicsTitle: "Incertitudine și etică",
+    frEthicsBody: "Aceste indicii sunt sugestii interpretative, nu fapte. Stilurile de exprimare culturală, iluminarea și starea de moment pot modifica aspectul. Această analiză este concepută pentru autoreflecție și dezvoltare personală. Te rugăm să păstrezi ce rezonează și să lași deoparte restul.",
+    frExporting: "Se exportă...",
+    featForeheadTemporal: "Frunte și tâmple",
+    featBrowsGlabella: "Sprâncene și glabelă",
+    featEyesLids: "Ochi și pleoape",
+    featNoseMidface: "Nas și mijlocul feței",
+    featCheeksZygomatic: "Obraji și pomeți",
+    featMouthLips: "Gură și buze",
+    featJawChin: "Maxilar și bărbie",
+    featSymmetryBalance: "Simetrie și echilibru",
+    featHabitLines: "Liniile obiceiurilor",
+    careerShowMatches: "Arată-mi potrivirile",
+    careerMappingResonance: "Îți cartografiem rezonanța...",
+    careerResonanceTitle: "Potriviri de rezonanță profesională",
+    careerResonanceSubtitle: "Roluri care se aliniază cu punctele tale forte și tendințele tale.",
+    careerResonanceReason: "Motiv",
+    careerResonanceGrowthTip: "Sfat de dezvoltare",
+    careerResonanceDisclaimer: "Aceste roluri sunt sugestii reflexive bazate pe profilul tău de personalitate. Nu sunt predicții sau recomandări de angajare. Folosește-le pentru a explora direcții care ți s-ar putea părea atrăgătoare în mod natural.",
+    rvPersonalitySynthesis: "Sinteza personalității",
+    rvLifeGuidance: "Îndrumare pentru viață",
+    rvHideInsight: "Ascunde detaliile",
+    rvShowInsight: "Arată toate detaliile",
+    rvKeySkills: "Competențe cheie",
+    rvWorkLifeBalance: "Echilibru muncă-viață",
+    rvEarningPotential: "Potențial de câștig",
   },
   de: { // Note: German translations for new tour keys are illustrative
     errorCameraAccess: "Kamerazugriff fehlgeschlagen.",
@@ -799,6 +979,64 @@ const translations: Record<Language, TranslationKeys> = {
     pcLastTakenDays: "Zuletzt vor {n} Tagen gemacht",
     tooltipWhyThisScore: "Warum dieser Wert:",
     tooltipRefinedByCheck: "✓ Durch deinen Persönlichkeitstest verfeinert",
+
+    welcomeBadge: "Entschlüssle dein Wesen",
+    welcomeCardTagline: "Mach ein Selfie und lass die Konstellationen deiner Eigenschaften deine persönliche Karte erleuchten.",
+    welcomeChipInstant: "Sofortige Gesichtskartierung",
+    welcomeChipPrivacy: "Datenschutz auf dem Gerät",
+    welcomeChipStory: "Erzählkunst von himmlischer Qualität",
+    aboutTitle: "Über Al-Ferasa",
+    aboutWhatTitle: "Was ist Al-Ferasa?",
+    aboutWhatP1: "Al-Ferasa ist die alte arabische Kunst der Physiognomie oder „Gesichtslesung“. Sie beruht auf dem Glauben, dass das äußere Erscheinungsbild eines Menschen, insbesondere seine Gesichtszüge, Einblicke in seinen inneren Charakter, seine Persönlichkeit und sein Potenzial geben kann.",
+    aboutWhatP2: "Vor Jahrhunderten auf der Arabischen Halbinsel entstanden, wurde sie nicht zum Urteilen verwendet, sondern um andere besser zu verstehen – um Empathie zu fördern, die Kommunikation zu verbessern und soziale Dynamiken zu meistern.",
+    aboutHowTitle: "Wie unsere KI funktioniert",
+    aboutHowP1: "Unsere KI betreibt keine Magie; sie nutzt fortschrittliche Technologie, um Gesichtsmerkmale präzise zu analysieren und verbindet alte Prinzipien mit modernen Beobachtungen.",
+    aboutHowLandmarkLabel: "Merkmalserkennung:",
+    aboutHowLandmarkBody: "Die App erkennt wichtige Punkte in deinem Gesicht – die Augenwinkel, die Form des Kiefers, den Bogen der Augenbrauen.",
+    aboutHowProportionalLabel: "Proportionsanalyse:",
+    aboutHowProportionalBody: "Sie misst die Beziehungen und Verhältnisse zwischen diesen Merkmalen.",
+    aboutHowInterpretationLabel: "KI-Interpretation:",
+    aboutHowInterpretationBody: "Sie gleicht diese Muster mit einer umfangreichen Datenbank von Al-Ferasa-Prinzipien und modernen verhaltenswissenschaftlichen Hinweisen ab, um einen personalisierten, nicht deterministischen Bericht zu erstellen.",
+    aboutDisclaimerTitle: "Wichtiger Hinweis",
+    aboutDisclaimerBody: "Die von dieser App bereitgestellten Lesungen dienen nur der Unterhaltung, der Selbstreflexion und der persönlichen Weiterentwicklung. Sie sind keine wissenschaftlichen Fakten, medizinischen Diagnosen oder endgültigen Aussagen über deine Persönlichkeit. Betrachte diese Einsichten als Spiegel zur Reflexion, nicht als Kristallkugel zur Vorhersage. Behalte, was bei dir ankommt, und verwirf den Rest.",
+    frTitle: "Vollständige Al-Ferasa-Lesung",
+    frFeatureByFeature: "Lesung Merkmal für Merkmal",
+    frConfidence: "Zuversicht",
+    frObservation: "Beobachtung",
+    frInterpretation: "Al-Ferasa-Interpretation",
+    frModernRationale: "Moderne Begründung",
+    frTendencies: "Verhaltenstendenzen",
+    frCounterSignals: "Gegensignale",
+    frSynthesis: "Synthese",
+    frCoreStrengths: "Kernstärken",
+    frBlindSpots: "Mögliche blinde Flecken",
+    frActionableTips: "Umsetzbare Tipps",
+    frEthicsTitle: "Unsicherheit & Ethik",
+    frEthicsBody: "Diese Einsichten sind interpretative Hinweise, keine Fakten. Kulturelle Ausdrucksstile, Beleuchtung und momentane Stimmung können das Erscheinungsbild verändern. Diese Analyse ist für Selbstreflexion und persönliche Weiterentwicklung gedacht. Bitte behalte, was bei dir ankommt, und verwirf den Rest.",
+    frExporting: "Exportiere...",
+    featForeheadTemporal: "Stirn & Schläfen",
+    featBrowsGlabella: "Brauen & Glabella",
+    featEyesLids: "Augen & Lider",
+    featNoseMidface: "Nase & Mittelgesicht",
+    featCheeksZygomatic: "Wangen & Jochbein",
+    featMouthLips: "Mund & Lippen",
+    featJawChin: "Kiefer & Kinn",
+    featSymmetryBalance: "Symmetrie & Gleichgewicht",
+    featHabitLines: "Gewohnheitslinien",
+    careerShowMatches: "Meine Übereinstimmungen anzeigen",
+    careerMappingResonance: "Deine Resonanz wird kartiert...",
+    careerResonanceTitle: "Berufliche Resonanz-Übereinstimmungen",
+    careerResonanceSubtitle: "Rollen, die zu deinen Stärken und Neigungen passen.",
+    careerResonanceReason: "Grund",
+    careerResonanceGrowthTip: "Entwicklungstipp",
+    careerResonanceDisclaimer: "Diese Rollen sind reflektierende Vorschläge auf Grundlage deines Persönlichkeitsprofils. Sie sind keine Vorhersagen oder Einstellungsempfehlungen. Nutze sie, um Richtungen zu erkunden, die sich für dich natürlich ansprechend anfühlen könnten.",
+    rvPersonalitySynthesis: "Persönlichkeitssynthese",
+    rvLifeGuidance: "Lebensführung",
+    rvHideInsight: "Einsicht ausblenden",
+    rvShowInsight: "Vollständige Einsicht anzeigen",
+    rvKeySkills: "Schlüsselkompetenzen",
+    rvWorkLifeBalance: "Work-Life-Balance",
+    rvEarningPotential: "Verdienstpotenzial",
   },
   hi: { // Note: Hindi translations for new tour keys are illustrative
     errorCameraAccess: "कैमरे तक नहीं पहुंच सका।",
@@ -998,6 +1236,64 @@ const translations: Record<Language, TranslationKeys> = {
     pcLastTakenDays: "{n} दिन पहले लिया गया",
     tooltipWhyThisScore: "यह स्कोर क्यों:",
     tooltipRefinedByCheck: "✓ आपके व्यक्तित्व परीक्षण से परिष्कृत",
+
+    welcomeBadge: "अपने सार को समझें",
+    welcomeCardTagline: "एक सेल्फी लें, अपने गुणों के नक्षत्रों को अपने व्यक्तिगत नक्शे को रोशन करने दें।",
+    welcomeChipInstant: "तत्काल चेहरा-मानचित्रण",
+    welcomeChipPrivacy: "डिवाइस पर गोपनीयता",
+    welcomeChipStory: "दिव्य-स्तरीय कहानी कहना",
+    aboutTitle: "अल-फेरसा के बारे में",
+    aboutWhatTitle: "अल-फेरसा क्या है?",
+    aboutWhatP1: "अल-फेरसा शरीरविज्ञान, या \"चेहरा पढ़ने\" की प्राचीन अरबी कला है। यह इस विश्वास पर आधारित है कि किसी व्यक्ति का बाहरी रूप, विशेष रूप से उसके चेहरे की विशेषताएं, उसके आंतरिक चरित्र, व्यक्तित्व और क्षमता के बारे में अंतर्दृष्टि प्रदान कर सकती हैं।",
+    aboutWhatP2: "सदियों पहले अरब प्रायद्वीप में उत्पन्न, इसका उपयोग न्याय करने के लिए नहीं, बल्कि दूसरों को बेहतर ढंग से समझने के लिए किया जाता था—सहानुभूति को बढ़ावा देने, संचार में सुधार करने और सामाजिक गतिशीलता को समझने के लिए।",
+    aboutHowTitle: "हमारी AI कैसे काम करती है",
+    aboutHowP1: "हमारी AI जादू नहीं करती; यह चेहरे के बिंदुओं का सटीकता से विश्लेषण करने के लिए उन्नत तकनीक का उपयोग करती है, प्राचीन सिद्धांतों को आधुनिक अवलोकनों के साथ जोड़ती है।",
+    aboutHowLandmarkLabel: "बिंदु पहचान:",
+    aboutHowLandmarkBody: "ऐप आपके चेहरे पर प्रमुख बिंदुओं की पहचान करता है—आपकी आंखों के कोने, आपके जबड़े का आकार, आपकी भौंहों का मेहराब।",
+    aboutHowProportionalLabel: "आनुपातिक विश्लेषण:",
+    aboutHowProportionalBody: "यह इन बिंदुओं के बीच के संबंधों और अनुपातों को मापता है।",
+    aboutHowInterpretationLabel: "AI व्याख्या:",
+    aboutHowInterpretationBody: "यह इन पैटर्नों को अल-फेरसा सिद्धांतों और आधुनिक व्यवहार विज्ञान संकेतों के विशाल डेटाबेस के साथ मिलाकर एक व्यक्तिगत, गैर-निर्धारक रिपोर्ट तैयार करता है।",
+    aboutDisclaimerTitle: "महत्वपूर्ण अस्वीकरण",
+    aboutDisclaimerBody: "इस ऐप द्वारा प्रदान की गई रीडिंग केवल मनोरंजन, आत्म-चिंतन और व्यक्तिगत विकास के लिए हैं। ये वैज्ञानिक तथ्य, चिकित्सा निदान या आपके व्यक्तित्व के बारे में निश्चित कथन नहीं हैं। इन अंतर्दृष्टियों को चिंतन के लिए एक दर्पण के रूप में मानें, भविष्यवाणी के लिए क्रिस्टल बॉल के रूप में नहीं। जो प्रतिध्वनित हो उसे रखें, और जो न हो उसे छोड़ दें।",
+    frTitle: "पूर्ण अल-फेरसा रीडिंग",
+    frFeatureByFeature: "विशेषता-दर-विशेषता रीडिंग",
+    frConfidence: "विश्वास",
+    frObservation: "अवलोकन",
+    frInterpretation: "अल-फेरसा व्याख्या",
+    frModernRationale: "आधुनिक तर्क",
+    frTendencies: "व्यवहारिक प्रवृत्तियाँ",
+    frCounterSignals: "विपरीत संकेत",
+    frSynthesis: "संश्लेषण",
+    frCoreStrengths: "मुख्य शक्तियाँ",
+    frBlindSpots: "संभावित अंध बिंदु",
+    frActionableTips: "व्यावहारिक सुझाव",
+    frEthicsTitle: "अनिश्चितता और नैतिकता",
+    frEthicsBody: "ये अंतर्दृष्टि व्याख्यात्मक संकेत हैं, तथ्य नहीं। सांस्कृतिक अभिव्यक्ति शैलियाँ, प्रकाश और क्षणिक मनोदशा रूप को बदल सकती हैं। यह विश्लेषण आत्म-चिंतन और व्यक्तिगत विकास के लिए बनाया गया है। कृपया जो प्रतिध्वनित हो उसे रखें और बाकी को छोड़ दें।",
+    frExporting: "निर्यात हो रहा है...",
+    featForeheadTemporal: "माथा और कनपटी",
+    featBrowsGlabella: "भौंहें और ग्लैबेला",
+    featEyesLids: "आंखें और पलकें",
+    featNoseMidface: "नाक और मध्य-चेहरा",
+    featCheeksZygomatic: "गाल और गाल की हड्डी",
+    featMouthLips: "मुंह और होंठ",
+    featJawChin: "जबड़ा और ठुड्डी",
+    featSymmetryBalance: "समरूपता और संतुलन",
+    featHabitLines: "आदत रेखाएँ",
+    careerShowMatches: "मेरे मिलान दिखाएं",
+    careerMappingResonance: "आपकी प्रतिध्वनि मैप की जा रही है...",
+    careerResonanceTitle: "करियर प्रतिध्वनि मिलान",
+    careerResonanceSubtitle: "ऐसी भूमिकाएँ जो आपकी शक्तियों और प्रवृत्तियों के अनुरूप हैं।",
+    careerResonanceReason: "कारण",
+    careerResonanceGrowthTip: "विकास सुझाव",
+    careerResonanceDisclaimer: "ये भूमिकाएँ आपके व्यक्तित्व प्रोफ़ाइल पर आधारित चिंतनशील सुझाव हैं। ये भविष्यवाणियाँ या भर्ती सिफारिशें नहीं हैं। इनका उपयोग ऐसी दिशाओं का पता लगाने के लिए करें जो आपको स्वाभाविक रूप से आकर्षक लग सकती हैं।",
+    rvPersonalitySynthesis: "व्यक्तित्व संश्लेषण",
+    rvLifeGuidance: "जीवन मार्गदर्शन",
+    rvHideInsight: "अंतर्दृष्टि छिपाएं",
+    rvShowInsight: "पूरी अंतर्दृष्टि दिखाएं",
+    rvKeySkills: "मुख्य कौशल",
+    rvWorkLifeBalance: "कार्य-जीवन संतुलन",
+    rvEarningPotential: "कमाई की संभावना",
   },
 };
 

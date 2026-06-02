@@ -315,14 +315,14 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
                 {!resonance && !isResonanceLoading && (
                   <div style={{textAlign: 'center'}}>
                     <button onClick={handleGenerateResonance} className="btn btn-primary">
-                      Show My Matches
+                      {t('careerShowMatches', language)}
                     </button>
                   </div>
                 )}
-                
+
                 {isResonanceLoading && (
                     <div className="loading-shimmer">
-                        Mapping your resonance...
+                        {t('careerMappingResonance', language)}
                     </div>
                 )}
 
@@ -331,12 +331,12 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
                 {resonance && (
                   <>
                     <div className="resonance-header">
-                        <h3>Career Resonance Matches</h3>
-                        <p>Roles that align with your strengths and tendencies.</p>
+                        <h3>{t('careerResonanceTitle', language)}</h3>
+                        <p>{t('careerResonanceSubtitle', language)}</p>
                     </div>
                     <div className="resonance-list">
                       {resonance.map((match, index) => (
-                        <div 
+                        <div
                           key={match.title}
                           className={`resonance-item ${selectedMatch === match.title ? 'open' : ''}`}
                           style={{ animationDelay: `${index * 100}ms`}}
@@ -350,9 +350,9 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
                             </div>
                           </div>
                           <div className="resonance-details">
-                            <h5>Reason</h5>
+                            <h5>{t('careerResonanceReason', language)}</h5>
                             <p>{match.reason}</p>
-                            <h5>Growth Tip</h5>
+                            <h5>{t('careerResonanceGrowthTip', language)}</h5>
                             <p>{match.growth_tip}</p>
                           </div>
                         </div>
@@ -361,7 +361,7 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
 
                     <div className="resonance-disclaimer">
                       <ConsiderIcon className="icon" />
-                      <span>These roles are reflective suggestions based on your personality profile. They are not predictions or hiring recommendations. Use them to explore directions that may feel naturally engaging to you.</span>
+                      <span>{t('careerResonanceDisclaimer', language)}</span>
                     </div>
                   </>
                 )}
