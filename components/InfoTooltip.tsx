@@ -74,7 +74,7 @@ const InfoTooltip: React.FC<InfoTooltipProps> = ({ title, description, evidence,
       >
         <h4>{title}</h4>
         <p>{description}</p>
-        {evidence && (
+        {evidence?.trim() && (
           <p className="tooltip-evidence">
             <span className="tooltip-evidence-label">Why this score:</span> {evidence}
           </p>
