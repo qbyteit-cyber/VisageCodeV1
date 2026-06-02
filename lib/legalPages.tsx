@@ -57,7 +57,7 @@ export const legalPages: LegalPagesContent = {
               <ul>
                 <li>The current frame is drawn to a canvas, flipped, and encoded as a base64 JPEG (data:image/jpeg;base64).</li>
                 <li>This encoded image is sent in encrypted form (HTTPS) to our serverless endpoint /api/generate with the action extractTraits.</li>
-                <li>The endpoint uses Google Gemini 2.5 Pro to extract structured facial traits (FaceTraits JSON) from the image and returns this JSON to your browser.</li>
+                <li>The endpoint uses Google Gemini to extract structured facial traits (FaceTraits JSON) from the image and returns this JSON to your browser.</li>
                 <li>Your browser optionally stores these traits in localStorage along with a hash of the image to avoid re-sending the same face in future.</li>
               </ul>
               <p>For other readings (Life Map, full reading, career, harsh truth, inner command, compatibility), only the traits JSON and text prompts are sent to Gemini; the full image is not resent.</p>
@@ -69,7 +69,7 @@ export const legalPages: LegalPagesContent = {
                 <li>attempt to infer or label sensitive attributes such as race or ethnicity, religion, health status, disability, sexual orientation, political opinions or alleged criminal history from your face.</li>
               </ul>
               <p>Our readings are focused on self-reflection and personality-style interpretations and are not medical, psychological, legal or financial advice.</p>
-              <p><strong>Use of Google Gemini</strong><br />To provide the Service, we rely on Google Gemini models (Gemini 2.5 Pro and Gemini Flash) via the official @google/genai SDK. When you request a reading:</p>
+              <p><strong>Use of Google Gemini</strong><br />To provide the Service, we rely on Google Gemini models via the official @google/genai SDK. When you request a reading:</p>
               <ul>
                 <li>For extractTraits, your selfie (base64 JPEG) plus textual instructions are sent from our serverless API to Googleâ€™s servers.</li>
                 <li>For other actions, only the traits JSON and prompt text are sent.</li>
@@ -140,7 +140,7 @@ export const legalPages: LegalPagesContent = {
           heading: '3. Nature of Readings and No Professional Advice',
           body: (
             <>
-              <p>Al-Ferasa uses artificial intelligence models (including Google Gemini 2.5 Pro and Gemini Flash) to generate interpretative readings from your selfie and textual prompts. These readings may include, for example, Life Map reports, full readings, career path readings, â€œharsh truthâ€ readings, â€œinner commandâ€ / blunt master readings and compatibility scans.</p>
+              <p>Al-Ferasa uses artificial intelligence models (Google Gemini) to generate interpretative readings from your selfie and textual prompts. These readings may include, for example, Life Map reports, full readings, career path readings, â€œharsh truthâ€ readings, â€œinner commandâ€ / blunt master readings and compatibility scans.</p>
               <p>The readings are probabilistic and subjective. They may be incomplete, biased or inaccurate. They are provided solely for self-reflection and entertainment. The Service does not provide:</p>
               <ul>
                 <li>medical, psychological or psychiatric advice;</li>
@@ -279,7 +279,7 @@ export const legalPages: LegalPagesContent = {
           heading: 'AI Transparency',
           body: (
             <>
-              <p><strong>How AI is used</strong><br />Al-Ferasa uses machine-learning models â€“ specifically Google Gemini 2.5 Pro and Gemini Flash â€“ to:</p>
+              <p><strong>How AI is used</strong><br />Al-Ferasa uses machine-learning models â€“ specifically Google Gemini â€“ to:</p>
               <ul>
                 <li>extract structured facial traits from your selfie; and</li>
                 <li>generate text-based readings such as Life Map reports, full personality readings, career path suggestions, harsh truths, inner command (blunt master) readings and compatibility scans.</li>
@@ -287,7 +287,7 @@ export const legalPages: LegalPagesContent = {
               <p>The technical flow is:</p>
               <ul>
                 <li>Your browser captures a selfie and encodes it as a base64 JPEG.</li>
-                <li>The image is sent via our /api/generate endpoint to Gemini 2.5 Pro to produce FaceTraits JSON.</li>
+                <li>The image is sent via our /api/generate endpoint to Google Gemini to produce FaceTraits JSON.</li>
                 <li>For additional readings, only the traits JSON and text prompts are sent to Gemini (no new image).</li>
                 <li>The AI returns structured JSON, which your browser stores and renders in the UI.</li>
               </ul>
