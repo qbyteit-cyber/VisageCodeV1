@@ -2,10 +2,12 @@
 import React, { useState, useCallback, useEffect, useMemo, Suspense, lazy } from 'react';
 import WelcomeScreen from './components/WelcomeScreen';
 import LoadingSpinner from './components/LoadingSpinner';
+import ConsentModal from './components/ConsentModal';
 import { getOrCreateFaceSnapshot, generateLifeMap, generateFullReading, generateCareerReading, generateHarshTruthReading, generateMonthGuide, generateCompatibilityReading, generateFullCompatibilityReading, generateInnerCommandReading } from './services/geminiService';
 import type { HistoricalReport, Language, CompatibilityReport, FullCompatibilityReport, LegalRoute, MonthGuideProgress, PersonalityCheck, FaceTraits } from './types';
 import { scoreSelfCheck } from './lib/personalityCheck';
 import { readInviteFromUrl, clearInviteHash } from './lib/inviteLink';
+import { hasBiometricConsent, recordBiometricConsent } from './lib/consent';
 import { FaceIcon } from './components/icons';
 import { t } from './lib/translations';
 import OnboardingTour from './components/OnboardingTour';
@@ -109,6 +111,9 @@ const App: React.FC = () => {
 
   // Compatibility invite from a shared link (sender's traits in URL hash)
   const [inviteFriendTraits, setInviteFriendTraits] = useState<FaceTraits | null>(null);
+
+  // Pending biometric capture/processing action, held until explicit consent is granted.
+  const [pendingConsentAction, setPendingConsentAction] = useState<(() => void) | null>(null);
 
   // State for Compatibility Scan
   const [compatibilityScanTarget, setCompatibilityScanTarget] = useState<'one' | 'two' | null>(null);
@@ -239,7 +244,16 @@ const App: React.FC = () => {
   }, []);
 
   // --- APP ACTIONS ---
-  const handleStartScan = useCallback(async () => {
+
+  // Gate any biometric capture/processing behind explicit, granular opt-in consent.
+  // If consent is already on record, run immediately; otherwise stash the action and
+  // surface the consent modal — the stored fn runs once (and only if) the user opts in.
+  const requireBiometricConsent = useCallback((action: () => void) => {
+    if (hasBiometricConsent()) action();
+    else setPendingConsentAction(() => action);
+  }, []);
+
+  const openCamera = useCallback(async () => {
     try {
       const stream = await getCameraStream();
       stream.getTracks().forEach(track => track.stop());
@@ -267,6 +281,11 @@ const App: React.FC = () => {
       setAppState(AppState.Error);
     }
   }, [language]);
+
+  // Opening the camera is itself biometric capture → gate it before the lens activates.
+  const handleStartScan = useCallback(() => {
+    requireBiometricConsent(() => { void openCamera(); });
+  }, [requireBiometricConsent, openCamera]);
 
   // Effect to handle app state changes required by the tour, preventing recursion
   useEffect(() => {
@@ -298,11 +317,9 @@ const App: React.FC = () => {
     setAppState(AppState.CompatibilityScanning);
   }, [compatibilityScanTarget]);
 
-  const handleCapture = useCallback(async (imageData: string) => {
-    if (compatibilityScanTarget) {
-      handleCompatibilityCapture(imageData);
-      return;
-    }
+  // The image only leaves the device inside processCapture (→ Gemini), so this is the
+  // definitive GDPR Art. 9 processing point; handleCapture gates it behind consent.
+  const processCapture = useCallback(async (imageData: string) => {
     setAppState(AppState.Analyzing);
     try {
       // OPTIMIZATION: Get or create a cached snapshot of facial traits.
@@ -334,7 +351,16 @@ const App: React.FC = () => {
       setError(t('errorApi', language));
       setAppState(AppState.Error);
     }
-  }, [language, compatibilityScanTarget, handleCompatibilityCapture, isTourActive, handleNextStep]);
+  }, [language, isTourActive, handleNextStep]);
+
+  const handleCapture = useCallback((imageData: string) => {
+    // Compatibility sub-flow captures a third party and is handled separately (not gated here).
+    if (compatibilityScanTarget) {
+      handleCompatibilityCapture(imageData);
+      return;
+    }
+    requireBiometricConsent(() => { void processCapture(imageData); });
+  }, [compatibilityScanTarget, handleCompatibilityCapture, requireBiometricConsent, processCapture]);
 
   const handleNewReading = useCallback(() => {
     if (isTourActive) {
@@ -885,6 +911,19 @@ const App: React.FC = () => {
           onClose={handleCloseTour}
           language={language}
         />
+        {pendingConsentAction && (
+          <ConsentModal
+            language={language}
+            onConsent={() => {
+              recordBiometricConsent();
+              const action = pendingConsentAction;
+              setPendingConsentAction(null);
+              action?.();
+            }}
+            onCancel={() => { setPendingConsentAction(null); setAppState(AppState.Welcome); }}
+            onNavigate={handleNavigate}
+          />
+        )}
       </div>
 
     </>

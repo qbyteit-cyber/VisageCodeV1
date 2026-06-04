@@ -19,6 +19,13 @@ type TranslationKeys = {
   uploadPhoto: string;
   learnAbout: string;
   privacyFirst: string;
+  consentTitle: string;
+  consentIntro: string;
+  consentBiometricLabel: string;
+  consentAgeLabel: string;
+  consentContinue: string;
+  consentCancel: string;
+  consentFooterNote: string;
   cameraInitializing: string;
   cameraFrameFace: string;
   cameraAlign: string;
@@ -313,6 +320,13 @@ const translations: Record<Language, TranslationKeys> = {
     uploadPhoto: "Upload Photo",
     learnAbout: "Learn About Al-Ferasa",
     privacyFirst: "Privacy-first: your photo is analyzed once over a secure connection — never stored on our servers and never sold.",
+    consentTitle: "Before we begin",
+    consentIntro: "Al-Ferasa is an AI biometric face-analysis system. Your selfie is processed once by Google Gemini to derive a sketch of your facial features, which is then used to generate your reading. This is for personal insight and entertainment only — not a scientific, medical, or identity assessment. Please confirm both points below to continue.",
+    consentBiometricLabel: "I explicitly consent to my facial image being processed as biometric data by Google Gemini to generate my reading.",
+    consentAgeLabel: "I confirm that I am 18 years of age or older.",
+    consentContinue: "I consent — continue",
+    consentCancel: "Cancel",
+    consentFooterNote: "You can withdraw consent at any time by clearing your data. Learn more:",
     cameraInitializing: "Initializing camera...",
     cameraFrameFace: "Frame your face in the outline.",
     cameraAlign: "Align your face in the outline.",
@@ -595,6 +609,13 @@ const translations: Record<Language, TranslationKeys> = {
     uploadPhoto: "Încarcă Fotografie",
     learnAbout: "Află despre Al-Ferasa",
     privacyFirst: "Confidențialitate întâi: poza ta este analizată o singură dată printr-o conexiune securizată — nu este stocată pe serverele noastre și nu este vândută.",
+    consentTitle: "Înainte de a începe",
+    consentIntro: "Al-Ferasa este un sistem AI de analiză biometrică a feței. Selfie-ul tău este procesat o singură dată de Google Gemini pentru a deriva o schiță a trăsăturilor tale faciale, care este apoi folosită pentru a-ți genera interpretarea. Acest lucru este doar pentru introspecție personală și divertisment — nu este o evaluare științifică, medicală sau de identitate. Te rugăm să confirmi ambele puncte de mai jos pentru a continua.",
+    consentBiometricLabel: "Îmi exprim consimțământul explicit ca imaginea feței mele să fie procesată ca date biometrice de către Google Gemini pentru a-mi genera interpretarea.",
+    consentAgeLabel: "Confirm că am 18 ani sau mai mult.",
+    consentContinue: "Sunt de acord — continuă",
+    consentCancel: "Anulează",
+    consentFooterNote: "Îți poți retrage consimțământul oricând prin ștergerea datelor tale. Află mai multe:",
     cameraInitializing: "Se inițializează camera...",
     cameraFrameFace: "Încadrează-ți fața în contur.",
     cameraAlign: "Aliniază-ți fața în contur.",
@@ -877,6 +898,13 @@ const translations: Record<Language, TranslationKeys> = {
     uploadPhoto: "Foto hochladen",
     learnAbout: "Über Al-Ferasa lernen",
     privacyFirst: "Datenschutz zuerst: Dein Foto wird einmalig über eine sichere Verbindung analysiert — niemals auf unseren Servern gespeichert und niemals verkauft.",
+    consentTitle: "Bevor wir beginnen",
+    consentIntro: "Al-Ferasa ist ein KI-System zur biometrischen Gesichtsanalyse. Dein Selfie wird einmalig von Google Gemini verarbeitet, um eine Skizze deiner Gesichtsmerkmale abzuleiten, die dann zur Erstellung deiner Deutung verwendet wird. Dies dient nur der persönlichen Erkenntnis und Unterhaltung — es ist keine wissenschaftliche, medizinische oder Identitätsbewertung. Bitte bestätige beide Punkte unten, um fortzufahren.",
+    consentBiometricLabel: "Ich willige ausdrücklich ein, dass mein Gesichtsbild von Google Gemini als biometrische Daten verarbeitet wird, um meine Deutung zu erstellen.",
+    consentAgeLabel: "Ich bestätige, dass ich 18 Jahre oder älter bin.",
+    consentContinue: "Ich willige ein — weiter",
+    consentCancel: "Abbrechen",
+    consentFooterNote: "Du kannst deine Einwilligung jederzeit widerrufen, indem du deine Daten löschst. Mehr erfahren:",
     cameraInitializing: "Kamera wird initialisiert...",
     cameraFrameFace: "Rahme dein Gesicht in der Kontur ein.",
     cameraAlign: "Richte dein Gesicht in der Kontur aus.",
@@ -1159,6 +1187,13 @@ const translations: Record<Language, TranslationKeys> = {
     uploadPhoto: "फ़ोटो अपलोड करें",
     learnAbout: "अल-फेरसा के बारे में जानें",
     privacyFirst: "गोपनीयता सर्वप्रथम: आपकी फ़ोटो एक सुरक्षित कनेक्शन के ज़रिए केवल एक बार विश्लेषित की जाती है — हमारे सर्वर पर कभी संग्रहीत नहीं की जाती और न ही बेची जाती है।",
+    consentTitle: "शुरू करने से पहले",
+    consentIntro: "अल-फेरसा एक AI बायोमेट्रिक चेहरा-विश्लेषण प्रणाली है। आपकी सेल्फ़ी को Google Gemini द्वारा केवल एक बार संसाधित किया जाता है ताकि आपके चेहरे की विशेषताओं का एक रेखाचित्र प्राप्त किया जा सके, जिसका उपयोग फिर आपकी रीडिंग बनाने के लिए किया जाता है। यह केवल व्यक्तिगत अंतर्दृष्टि और मनोरंजन के लिए है — यह कोई वैज्ञानिक, चिकित्सीय या पहचान संबंधी मूल्यांकन नहीं है। जारी रखने के लिए कृपया नीचे दिए गए दोनों बिंदुओं की पुष्टि करें।",
+    consentBiometricLabel: "मैं स्पष्ट रूप से सहमति देता/देती हूँ कि मेरी रीडिंग बनाने के लिए मेरे चेहरे की छवि को Google Gemini द्वारा बायोमेट्रिक डेटा के रूप में संसाधित किया जाए।",
+    consentAgeLabel: "मैं पुष्टि करता/करती हूँ कि मेरी आयु 18 वर्ष या उससे अधिक है।",
+    consentContinue: "मैं सहमत हूँ — जारी रखें",
+    consentCancel: "रद्द करें",
+    consentFooterNote: "आप अपना डेटा साफ़ करके किसी भी समय सहमति वापस ले सकते हैं। और जानें:",
     cameraInitializing: "कैमरा शुरू हो रहा है...",
     cameraFrameFace: "अपने चेहरे को आउटलाइन में फ्रेम करें।",
     cameraAlign: "अपने चेहरे को आउटलाइन में संरेखित करें।",
