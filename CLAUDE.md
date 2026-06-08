@@ -18,7 +18,7 @@ There are **no test, lint, or format scripts** defined. Don't invent commands �
 
 ## Environment
 
-- `API_KEY` — Gemini API key. Read **server-side only** via `process.env.API_KEY` in `api/generate.ts` (the env var name is `API_KEY`, not `GEMINI_API_KEY`). The client never sees it — `geminiService.ts` calls the serverless function, which holds the key. Keep it that way: never expose the key to the Vite client bundle.
+- `API_KEY` — **NVIDIA NIM API key** (an `nvapi-…` token). Read **server-side only** via `process.env.API_KEY` in `api/generate.ts` (the env var name is `API_KEY` — kept from the old Gemini setup to avoid Vercel reconfig). The client never sees it — `geminiService.ts` calls the serverless function, which holds the key. Keep it that way: never expose the key to the Vite client bundle.
 - `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` — Upstash Redis credentials for the rate limiter. Without them the limiter falls back to an in-memory per-instance counter (weaker; resets on cold start), so the function keeps working but protection is partial.
 
 ## Architecture
@@ -27,20 +27,27 @@ Flat single-package layout (no `src/`). The `@` import alias resolves to the **p
 
 ### Request flow
 
-1. `index.tsx` mounts `App.tsx`, the single stateful root holding `appState`, `currentReport`, `history`, language, modal flags, and the optional `inviteFriendTraits` from a Compatibility invite URL. No router or external state library — screen transitions are driven by the `AppState` enum in `types.ts`.
+1. `index.tsx` mounts `App.tsx`, the single stateful root holding `appState`, `currentReport`, `history`, language, modal flags, and the optional `inviteFriendTraits` from a Compatibility invite URL. No router or external state library — screen transitions are driven by the `AppState` enum **defined in `App.tsx`** (line ~32), *not* `types.ts`. The one exception is legal pages: `App.tsx` matches `window.location.pathname` against the `LegalRoute` union (`'/privacy' | '/terms' | '/cookies' | '/trust-center'`, declared in `types.ts`) and renders the lazy-loaded `components/LegalPage.tsx` outside the `AppState` flow.
 2. `components/CameraScan.tsx` uses `@mediapipe/tasks-vision` for on-device face detection/alignment, then hands a base64 JPEG to `services/geminiService.ts`. The capture refuses to emit a frame unless `video.videoWidth > 0 && video.readyState >= 2` — preserves the black-frame fix.
-3. `services/geminiService.ts` is the **only** client-side entry point to the AI. It hashes the image (SHA-256), looks up cached `FaceTraits` in `localStorage` under `alferasaFaceSnapshots_v1`, and either reuses them or calls the serverless function to extract new ones. **All subsequent reading types are then derived from those cached traits — the image is sent to the model only once, on `extractTraits`.**
+3. `services/geminiService.ts` is the **only** client-side entry point to the AI (name is historical — it just POSTs to `/api/generate`). It hashes the image (SHA-256), looks up cached `FaceTraits` in `localStorage` under `alferasaFaceSnapshots_v1`, and either reuses them or calls the serverless function to extract new ones. **All subsequent reading types are then derived from those cached traits — the image is sent to the model only once, on `extractTraits`.**
 4. `api/generate.ts` (Vercel Node serverless, ESM) is a single dispatcher. It rate-limits the request via `api/_ratelimit.ts`, validates the body (action allowlist, image size cap), and switches on an `action` field. **Current actions:** `extractTraits`, `lifeMap`, `fullReading`, `careerReading`, `careerResonance`, `harshTruth`, `monthGuide`, `compatibility`, `fullCompatibility`, `innerCommand`. Returns structured JSON.
 
-### Gemini model
+### Model (NVIDIA NIM)
 
-Every `ai.models.generateContent` call uses a single model: **`gemini-3-flash-preview`**. Note: use the `-preview` REST/`generateContent` model ID, not a `-live` variant (those are for the realtime WebSocket Live API and will fail here).
+All AI runs through **NVIDIA NIM** (OpenAI-compatible REST at `https://integrate.api.nvidia.com/v1/chat/completions`), called **server-side** from `api/generate.ts`. Every call goes through the single shared `callQwen()` helper using a single multimodal model: **`qwen/qwen3.5-397b-a17b`** (handles both the one image call and the text readings). No SDK — a plain `fetch` is used so the NIM-specific body fields can be sent.
+
+**Two NIM gotchas `callQwen()` handles on every call (don't remove):**
+- **Reasoning is ON by default and leaks into `message.content`, breaking JSON parsing.** Disabled via `chat_template_kwargs: { enable_thinking: false }` + `include_reasoning: false`.
+- **Structured output uses `nvext: { guided_json: <schema> }`** (NVIDIA's recommended schema-constrained mode, more reliable than `response_format`). The schemas are plain JSON Schema (`type: 'object'|'string'|…`), not Gemini's `Type` enum. `extractAndParseJson()` is still the parse safety net.
+- `max_tokens` is set generously (8192 for readings) so long outputs (monthGuide, fullReading, fullCompatibility) don't truncate.
 
 **Temperatures are pinned per call** (intentional — don't drop them):
 - `extractFacialTraits` 0.2 — consistent traits for the same image.
 - `lifeMap` 0.8, `fullReading` 0.7, `careerReading` 0.7, `careerResonance` 0.7, `compatibility` 0.7, `fullCompatibility` 0.7, `monthGuide` 0.7 — distinctive wording.
 - `harshTruth` 0.8 — sharper Unflinching Mirror voice.
 - `innerCommand` 0.3 — near-deterministic Blunt Master voice.
+
+The image call (`extractFacialTraits`) sends the **full** base64 data URI in an OpenAI `image_url` content part (keep the `data:image/jpeg;base64,` prefix — unlike the old Gemini path which stripped it).
 
 The `FaceTraits` schema has 15 objective descriptors (9 original + 6 richer fields). The extraction prompt forbids demographic inference (ethnicity/age/gender/origin).
 
@@ -51,11 +58,21 @@ The `FaceTraits` schema has 15 objective descriptors (9 original + 6 richer fiel
 - Files prefixed with `_` in `api/` are not treated as routes by Vercel, so `api/_ratelimit.ts` is a shared helper, not an endpoint.
 - The handler returns generic `Internal error` (status 500) for unexpected failures and logs the real cause server-side as `[api/generate] Unexpected error: <Name>: <message>` — check the Vercel function logs to diagnose.
 
+### Biometric consent gate
+
+Capture is gated behind explicit consent (GDPR Art. 9 / AI Act Art. 50(3)). **Don't bypass it.**
+
+- `lib/consent.ts` owns the record: `hasBiometricConsent()`, `recordBiometricConsent()`, `revokeBiometricConsent()`, and `getBiometricConsent()`. Stored in `localStorage` under `alferasaBiometricConsent_v1` as a versioned `BiometricConsentRecord { version, grantedAt, biometricProcessing, ageConfirmed }`.
+- `App.tsx`'s `requireBiometricConsent(action)` wraps **every** path that opens the camera (single selfie *and* compatibility scan): if consent is present it runs the action, otherwise it stashes it in `pendingConsentAction` and shows `components/ConsentModal.tsx`. The modal runs the pending action only after both granular toggles (biometric processing + 18+ age) are accepted.
+- Bump `CONSENT_VERSION` in `lib/consent.ts` whenever the consent wording or the processing it covers materially changes — old records then read as invalid and re-prompt.
+- `COMPLIANCE_AUDIT.md` (+ `docs/al-ferasa-technical-and-legal-overview.md`) is the rationale for this gate and the legal pages — read it before touching consent, the trait schema, or data-retention behaviour, and keep it in sync when you change them.
+
 ### Persistence (all `localStorage`)
 
 - `alferasaFaceSnapshots_v1` — hash → `FaceSnapshot { traits, timestamp }`. Backs the trait cache.
 - `alferasaHistory` — `HistoricalReport[]` with base64 image + snapshot + every cached reading: `fullReading`, `careerReading`, `harshTruth`, `monthGuide`, `monthGuideProgress` (completed days, streak, reflections), `innerCommand`, `personalityCheck`, `personalityCheckHistory[]`.
 - `alferasaTourCompleted` — onboarding flag.
+- `alferasaBiometricConsent_v1` — the versioned biometric-consent record (see above).
 
 No server-side storage and no auth.
 
@@ -69,6 +86,8 @@ No server-side storage and no auth.
 - `lib/personalityCheck.ts` — pure-function scoring for the 22-item TIPI + BRS + NFC + REI + leadership self-check; `blendScore(faceScore, selfScore)` does the 0.25/0.75 face/self mix on the chart.
 - `lib/speech.ts` — Web Speech API wrapper (voice selection per `Language`, async voice-load wait, `usedFallback` return for the Hindi → English notice).
 - `lib/inviteLink.ts` — base64-encode `FaceTraits` into the URL **hash** (`#invite=…`); the hash is never sent to a server, so trait sketches stay client-side.
+- `lib/legalPages.tsx` — the static content (`legalPages: LegalPagesContent`) for the four `LegalRoute` pages, keyed by route. `App.tsx` lazy-imports it; `components/LegalPage.tsx` renders the matched route's title + sections.
+- `lib/consent.ts` — biometric-consent record helpers (see **Biometric consent gate**).
 - `lib/pdfFont.ts` — embedded base64 subset of **Liberation Sans** (Regular/Bold/Italic/BoldItalic), metric-compatible with jsPDF's built-in Helvetica. `registerPdfFont(pdf)` registers all four faces on a jsPDF instance and returns the family name. The Full Reading / Career PDF exporters use it so Romanian (ș/ț/ă/â/î) and German (ä/ö/ü/ß) export correctly; **Hindi PDFs fall back to English** (`pdfLang = language === 'hi' ? 'en' : language`) because the subset is Latin-only. Regenerate by re-subsetting `LiberationSans-*.ttf` to the same unicode ranges with fontTools' pyftsubset.
 
 ### Security headers / CSP
