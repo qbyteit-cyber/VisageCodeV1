@@ -27,7 +27,7 @@ Flat single-package layout (no `src/`). The `@` import alias resolves to the **p
 
 ### Request flow
 
-1. `index.tsx` mounts `App.tsx`, the single stateful root holding `appState`, `currentReport`, `history`, language, modal flags, and the optional `inviteFriendTraits` from a Compatibility invite URL. No router or external state library — screen transitions are driven by the `AppState` enum in `types.ts`.
+1. `index.tsx` mounts `App.tsx`, the single stateful root holding `appState`, `currentReport`, `history`, language, modal flags, and the optional `inviteFriendTraits` from a Compatibility invite URL. No router or external state library — screen transitions are driven by the `AppState` enum **defined in `App.tsx`** (line ~32), *not* `types.ts`. The one exception is legal pages: `App.tsx` matches `window.location.pathname` against the `LegalRoute` union (`'/privacy' | '/terms' | '/cookies' | '/trust-center'`, declared in `types.ts`) and renders the lazy-loaded `components/LegalPage.tsx` outside the `AppState` flow.
 2. `components/CameraScan.tsx` uses `@mediapipe/tasks-vision` for on-device face detection/alignment, then hands a base64 JPEG to `services/geminiService.ts`. The capture refuses to emit a frame unless `video.videoWidth > 0 && video.readyState >= 2` — preserves the black-frame fix.
 3. `services/geminiService.ts` is the **only** client-side entry point to the AI. It hashes the image (SHA-256), looks up cached `FaceTraits` in `localStorage` under `alferasaFaceSnapshots_v1`, and either reuses them or calls the serverless function to extract new ones. **All subsequent reading types are then derived from those cached traits — the image is sent to the model only once, on `extractTraits`.**
 4. `api/generate.ts` (Vercel Node serverless, ESM) is a single dispatcher. It rate-limits the request via `api/_ratelimit.ts`, validates the body (action allowlist, image size cap), and switches on an `action` field. **Current actions:** `extractTraits`, `lifeMap`, `fullReading`, `careerReading`, `careerResonance`, `harshTruth`, `monthGuide`, `compatibility`, `fullCompatibility`, `innerCommand`. Returns structured JSON.
@@ -51,11 +51,21 @@ The `FaceTraits` schema has 15 objective descriptors (9 original + 6 richer fiel
 - Files prefixed with `_` in `api/` are not treated as routes by Vercel, so `api/_ratelimit.ts` is a shared helper, not an endpoint.
 - The handler returns generic `Internal error` (status 500) for unexpected failures and logs the real cause server-side as `[api/generate] Unexpected error: <Name>: <message>` — check the Vercel function logs to diagnose.
 
+### Biometric consent gate
+
+Capture is gated behind explicit consent (GDPR Art. 9 / AI Act Art. 50(3)). **Don't bypass it.**
+
+- `lib/consent.ts` owns the record: `hasBiometricConsent()`, `recordBiometricConsent()`, `revokeBiometricConsent()`, and `getBiometricConsent()`. Stored in `localStorage` under `alferasaBiometricConsent_v1` as a versioned `BiometricConsentRecord { version, grantedAt, biometricProcessing, ageConfirmed }`.
+- `App.tsx`'s `requireBiometricConsent(action)` wraps **every** path that opens the camera (single selfie *and* compatibility scan): if consent is present it runs the action, otherwise it stashes it in `pendingConsentAction` and shows `components/ConsentModal.tsx`. The modal runs the pending action only after both granular toggles (biometric processing + 18+ age) are accepted.
+- Bump `CONSENT_VERSION` in `lib/consent.ts` whenever the consent wording or the processing it covers materially changes — old records then read as invalid and re-prompt.
+- `COMPLIANCE_AUDIT.md` (+ `docs/al-ferasa-technical-and-legal-overview.md`) is the rationale for this gate and the legal pages — read it before touching consent, the trait schema, or data-retention behaviour, and keep it in sync when you change them.
+
 ### Persistence (all `localStorage`)
 
 - `alferasaFaceSnapshots_v1` — hash → `FaceSnapshot { traits, timestamp }`. Backs the trait cache.
 - `alferasaHistory` — `HistoricalReport[]` with base64 image + snapshot + every cached reading: `fullReading`, `careerReading`, `harshTruth`, `monthGuide`, `monthGuideProgress` (completed days, streak, reflections), `innerCommand`, `personalityCheck`, `personalityCheckHistory[]`.
 - `alferasaTourCompleted` — onboarding flag.
+- `alferasaBiometricConsent_v1` — the versioned biometric-consent record (see above).
 
 No server-side storage and no auth.
 
@@ -69,6 +79,8 @@ No server-side storage and no auth.
 - `lib/personalityCheck.ts` — pure-function scoring for the 22-item TIPI + BRS + NFC + REI + leadership self-check; `blendScore(faceScore, selfScore)` does the 0.25/0.75 face/self mix on the chart.
 - `lib/speech.ts` — Web Speech API wrapper (voice selection per `Language`, async voice-load wait, `usedFallback` return for the Hindi → English notice).
 - `lib/inviteLink.ts` — base64-encode `FaceTraits` into the URL **hash** (`#invite=…`); the hash is never sent to a server, so trait sketches stay client-side.
+- `lib/legalPages.tsx` — the static content (`legalPages: LegalPagesContent`) for the four `LegalRoute` pages, keyed by route. `App.tsx` lazy-imports it; `components/LegalPage.tsx` renders the matched route's title + sections.
+- `lib/consent.ts` — biometric-consent record helpers (see **Biometric consent gate**).
 - `lib/pdfFont.ts` — embedded base64 subset of **Liberation Sans** (Regular/Bold/Italic/BoldItalic), metric-compatible with jsPDF's built-in Helvetica. `registerPdfFont(pdf)` registers all four faces on a jsPDF instance and returns the family name. The Full Reading / Career PDF exporters use it so Romanian (ș/ț/ă/â/î) and German (ä/ö/ü/ß) export correctly; **Hindi PDFs fall back to English** (`pdfLang = language === 'hi' ? 'en' : language`) because the subset is Latin-only. Regenerate by re-subsetting `LiberationSans-*.ttf` to the same unicode ranges with fontTools' pyftsubset.
 
 ### Security headers / CSP
