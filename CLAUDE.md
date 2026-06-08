@@ -18,7 +18,7 @@ There are **no test, lint, or format scripts** defined. Don't invent commands �
 
 ## Environment
 
-- `API_KEY` — Gemini API key. Read **server-side only** via `process.env.API_KEY` in `api/generate.ts` (the env var name is `API_KEY`, not `GEMINI_API_KEY`). The client never sees it — `geminiService.ts` calls the serverless function, which holds the key. Keep it that way: never expose the key to the Vite client bundle.
+- `API_KEY` — **NVIDIA NIM API key** (an `nvapi-…` token). Read **server-side only** via `process.env.API_KEY` in `api/generate.ts` (the env var name is `API_KEY` — kept from the old Gemini setup to avoid Vercel reconfig). The client never sees it — `geminiService.ts` calls the serverless function, which holds the key. Keep it that way: never expose the key to the Vite client bundle.
 - `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` — Upstash Redis credentials for the rate limiter. Without them the limiter falls back to an in-memory per-instance counter (weaker; resets on cold start), so the function keeps working but protection is partial.
 
 ## Architecture
@@ -29,18 +29,25 @@ Flat single-package layout (no `src/`). The `@` import alias resolves to the **p
 
 1. `index.tsx` mounts `App.tsx`, the single stateful root holding `appState`, `currentReport`, `history`, language, modal flags, and the optional `inviteFriendTraits` from a Compatibility invite URL. No router or external state library — screen transitions are driven by the `AppState` enum **defined in `App.tsx`** (line ~32), *not* `types.ts`. The one exception is legal pages: `App.tsx` matches `window.location.pathname` against the `LegalRoute` union (`'/privacy' | '/terms' | '/cookies' | '/trust-center'`, declared in `types.ts`) and renders the lazy-loaded `components/LegalPage.tsx` outside the `AppState` flow.
 2. `components/CameraScan.tsx` uses `@mediapipe/tasks-vision` for on-device face detection/alignment, then hands a base64 JPEG to `services/geminiService.ts`. The capture refuses to emit a frame unless `video.videoWidth > 0 && video.readyState >= 2` — preserves the black-frame fix.
-3. `services/geminiService.ts` is the **only** client-side entry point to the AI. It hashes the image (SHA-256), looks up cached `FaceTraits` in `localStorage` under `alferasaFaceSnapshots_v1`, and either reuses them or calls the serverless function to extract new ones. **All subsequent reading types are then derived from those cached traits — the image is sent to the model only once, on `extractTraits`.**
+3. `services/geminiService.ts` is the **only** client-side entry point to the AI (name is historical — it just POSTs to `/api/generate`). It hashes the image (SHA-256), looks up cached `FaceTraits` in `localStorage` under `alferasaFaceSnapshots_v1`, and either reuses them or calls the serverless function to extract new ones. **All subsequent reading types are then derived from those cached traits — the image is sent to the model only once, on `extractTraits`.**
 4. `api/generate.ts` (Vercel Node serverless, ESM) is a single dispatcher. It rate-limits the request via `api/_ratelimit.ts`, validates the body (action allowlist, image size cap), and switches on an `action` field. **Current actions:** `extractTraits`, `lifeMap`, `fullReading`, `careerReading`, `careerResonance`, `harshTruth`, `monthGuide`, `compatibility`, `fullCompatibility`, `innerCommand`. Returns structured JSON.
 
-### Gemini model
+### Model (NVIDIA NIM)
 
-Every `ai.models.generateContent` call uses a single model: **`gemini-3-flash-preview`**. Note: use the `-preview` REST/`generateContent` model ID, not a `-live` variant (those are for the realtime WebSocket Live API and will fail here).
+All AI runs through **NVIDIA NIM** (OpenAI-compatible REST at `https://integrate.api.nvidia.com/v1/chat/completions`), called **server-side** from `api/generate.ts`. Every call goes through the single shared `callQwen()` helper using a single multimodal model: **`qwen/qwen3.5-397b-a17b`** (handles both the one image call and the text readings). No SDK — a plain `fetch` is used so the NIM-specific body fields can be sent.
+
+**Two NIM gotchas `callQwen()` handles on every call (don't remove):**
+- **Reasoning is ON by default and leaks into `message.content`, breaking JSON parsing.** Disabled via `chat_template_kwargs: { enable_thinking: false }` + `include_reasoning: false`.
+- **Structured output uses `nvext: { guided_json: <schema> }`** (NVIDIA's recommended schema-constrained mode, more reliable than `response_format`). The schemas are plain JSON Schema (`type: 'object'|'string'|…`), not Gemini's `Type` enum. `extractAndParseJson()` is still the parse safety net.
+- `max_tokens` is set generously (8192 for readings) so long outputs (monthGuide, fullReading, fullCompatibility) don't truncate.
 
 **Temperatures are pinned per call** (intentional — don't drop them):
 - `extractFacialTraits` 0.2 — consistent traits for the same image.
 - `lifeMap` 0.8, `fullReading` 0.7, `careerReading` 0.7, `careerResonance` 0.7, `compatibility` 0.7, `fullCompatibility` 0.7, `monthGuide` 0.7 — distinctive wording.
 - `harshTruth` 0.8 — sharper Unflinching Mirror voice.
 - `innerCommand` 0.3 — near-deterministic Blunt Master voice.
+
+The image call (`extractFacialTraits`) sends the **full** base64 data URI in an OpenAI `image_url` content part (keep the `data:image/jpeg;base64,` prefix — unlike the old Gemini path which stripped it).
 
 The `FaceTraits` schema has 15 objective descriptors (9 original + 6 richer fields). The extraction prompt forbids demographic inference (ethnicity/age/gender/origin).
 

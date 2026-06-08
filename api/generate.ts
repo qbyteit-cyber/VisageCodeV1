@@ -1,5 +1,4 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
-import { GoogleGenAI, Type } from '@google/genai';
 import { checkRateLimit } from './_ratelimit.js';
 import type {
   CareerReadingReport,
@@ -35,12 +34,58 @@ function getTargetLanguage(language: Language) {
   return languageMap[language] || 'English';
 }
 
-function getGeminiClient() {
+// NVIDIA NIM is OpenAI-compatible. The serverless function calls it server-side,
+// so the API key (an nvapi-… token) never reaches the client and no CSP change is
+// needed. The env var name stays API_KEY (now the NVIDIA key) to avoid Vercel reconfig.
+const NIM_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
+const MODEL = 'qwen/qwen3.5-397b-a17b';
+
+type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: unknown };
+
+// Single shared entry point to the model. Returns the assistant message text;
+// callers pass it through extractAndParseJson(). Two NIM-specific concerns are
+// handled here for every call:
+//   1. Reasoning is ON by default and leaks into message.content, breaking JSON
+//      parsing — disable it (enable_thinking:false + include_reasoning:false).
+//   2. guided_json (nvext) is NVIDIA's recommended schema-constrained output, more
+//      reliable than response_format:{type:'json_object'} and keeps our JSON schemas.
+async function callQwen(opts: {
+  messages: ChatMessage[];
+  schema: object;
+  temperature: number;
+  maxTokens?: number;
+}): Promise<string> {
   const apiKey = process.env.API_KEY;
   if (!apiKey) {
     throw new ApiError('API_KEY environment variable not set', 500);
   }
-  return new GoogleGenAI({ apiKey });
+
+  const res = await fetch(NIM_URL, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+    },
+    body: JSON.stringify({
+      model: MODEL,
+      messages: opts.messages,
+      temperature: opts.temperature,
+      max_tokens: opts.maxTokens ?? 4096,
+      chat_template_kwargs: { enable_thinking: false },
+      include_reasoning: false,
+      nvext: { guided_json: opts.schema },
+    }),
+  });
+
+  if (!res.ok) {
+    const detail = await res.text().catch(() => '');
+    console.error(`[api/generate] NIM HTTP ${res.status}: ${detail.slice(0, 500)}`);
+    throw new ApiError('Upstream model error', 502);
+  }
+
+  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  return data.choices?.[0]?.message?.content ?? '';
 }
 
 function extractAndParseJson<T>(rawText: string): T {
@@ -66,23 +111,23 @@ function extractAndParseJson<T>(rawText: string): T {
 }
 
 const faceTraitsSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    forehead_shape: { type: Type.STRING, description: "e.g., 'Broad and high', 'Sloped', 'Rounded'" },
-    eyebrow_arch: { type: Type.STRING, description: "e.g., 'Gently arched', 'Straight and thick', 'High and curved'" },
-    eye_shape_and_spacing: { type: Type.STRING, description: "e.g., 'Almond-shaped, wide-set', 'Round, deep-set'" },
-    nose_bridge_and_tip: { type: Type.STRING, description: "e.g., 'Straight bridge with a defined tip', 'Broad with a rounded tip'" },
-    cheekbone_prominence: { type: Type.STRING, description: "e.g., 'High and prominent', 'Soft and less defined'" },
-    lip_fullness_and_shape: { type: Type.STRING, description: "e.g., 'Full lips with a defined cupid's bow', 'Thinner upper lip'" },
-    jawline_and_chin_shape: { type: Type.STRING, description: "e.g., 'Strong, square jawline', 'Pointed chin with a softer jaw'" },
-    facial_symmetry_and_balance: { type: Type.STRING, description: "e.g., 'Notably symmetrical', 'Slight asymmetry in the lower face'" },
-    prominent_lines_or_creases: { type: Type.STRING, description: "e.g., 'Noticeable smile lines', 'Vertical lines between the brows', 'None prominent'" },
-    face_shape_overall: { type: Type.STRING, description: "Overall face shape, e.g., 'Oval', 'Square', 'Heart-shaped', 'Round', 'Oblong'" },
-    eye_set_depth_and_color: { type: Type.STRING, description: "How deep-set the eyes are and their apparent color, e.g., 'Deep-set, dark brown', 'Almond, light hazel'" },
-    mouth_corners_resting: { type: Type.STRING, description: "Resting position of the mouth corners, e.g., 'Slightly upturned', 'Neutral', 'Downturned'" },
-    chin_definition: { type: Type.STRING, description: "Chin shape and feature, e.g., 'Pronounced cleft', 'Soft and rounded', 'Defined and pointed'" },
-    complexion_texture: { type: Type.STRING, description: "Skin surface texture (descriptive only), e.g., 'Smooth and clear', 'Lightly weathered', 'Freckled across nose'" },
-    hairline_and_temple: { type: Type.STRING, description: "Hairline shape where visible, e.g., 'High and even', 'Receding at temples', 'Widow's peak'" },
+    forehead_shape: { type: 'string', description: "e.g., 'Broad and high', 'Sloped', 'Rounded'" },
+    eyebrow_arch: { type: 'string', description: "e.g., 'Gently arched', 'Straight and thick', 'High and curved'" },
+    eye_shape_and_spacing: { type: 'string', description: "e.g., 'Almond-shaped, wide-set', 'Round, deep-set'" },
+    nose_bridge_and_tip: { type: 'string', description: "e.g., 'Straight bridge with a defined tip', 'Broad with a rounded tip'" },
+    cheekbone_prominence: { type: 'string', description: "e.g., 'High and prominent', 'Soft and less defined'" },
+    lip_fullness_and_shape: { type: 'string', description: "e.g., 'Full lips with a defined cupid's bow', 'Thinner upper lip'" },
+    jawline_and_chin_shape: { type: 'string', description: "e.g., 'Strong, square jawline', 'Pointed chin with a softer jaw'" },
+    facial_symmetry_and_balance: { type: 'string', description: "e.g., 'Notably symmetrical', 'Slight asymmetry in the lower face'" },
+    prominent_lines_or_creases: { type: 'string', description: "e.g., 'Noticeable smile lines', 'Vertical lines between the brows', 'None prominent'" },
+    face_shape_overall: { type: 'string', description: "Overall face shape, e.g., 'Oval', 'Square', 'Heart-shaped', 'Round', 'Oblong'" },
+    eye_set_depth_and_color: { type: 'string', description: "How deep-set the eyes are and their apparent color, e.g., 'Deep-set, dark brown', 'Almond, light hazel'" },
+    mouth_corners_resting: { type: 'string', description: "Resting position of the mouth corners, e.g., 'Slightly upturned', 'Neutral', 'Downturned'" },
+    chin_definition: { type: 'string', description: "Chin shape and feature, e.g., 'Pronounced cleft', 'Soft and rounded', 'Defined and pointed'" },
+    complexion_texture: { type: 'string', description: "Skin surface texture (descriptive only), e.g., 'Smooth and clear', 'Lightly weathered', 'Freckled across nose'" },
+    hairline_and_temple: { type: 'string', description: "Hairline shape where visible, e.g., 'High and even', 'Receding at temples', 'Widow's peak'" },
   },
   required: [
     'forehead_shape',
@@ -104,26 +149,31 @@ const faceTraitsSchema = {
 };
 
 async function extractFacialTraits(imageDataUrl: string): Promise<FaceTraits> {
-  const ai = getGeminiClient();
-  const imagePart = { inlineData: { mimeType: 'image/jpeg', data: imageDataUrl.split(',')[1] } };
-  const textPart = {
-    text: `
+  const promptText = `
         Analyze the face in the image and extract key facial features according to Al-Ferasa principles.
         Provide only objective, descriptive observations. Do not interpret meaning.
         For example, instead of "intelligent forehead," say "Broad and high forehead."
         Cover every field in the provided schema. Describe only what is visually present in the image; do not infer ethnicity, age, gender, or origin.
         The response must be a single JSON object matching the provided schema.
-    `,
-  };
+    `;
 
   let responseText = '';
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: { parts: [imagePart, textPart] },
-      config: { responseMimeType: 'application/json', responseSchema: faceTraitsSchema, temperature: 0.2 },
+    // OpenAI/NIM image_url wants the FULL data URI (prefix included), unlike the
+    // Gemini path which stripped it via imageDataUrl.split(',')[1].
+    responseText = await callQwen({
+      messages: [
+        {
+          role: 'user',
+          content: [
+            { type: 'text', text: promptText },
+            { type: 'image_url', image_url: { url: imageDataUrl } },
+          ],
+        },
+      ],
+      schema: faceTraitsSchema,
+      temperature: 0.2,
     });
-    responseText = response.text;
     return extractAndParseJson<FaceTraits>(responseText);
   } catch (error) {
     console.error('Error in extractFacialTraits. Raw response was:', responseText);
@@ -132,10 +182,10 @@ async function extractFacialTraits(imageDataUrl: string): Promise<FaceTraits> {
 }
 
 const personalityTraitSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
     name: {
-      type: Type.STRING,
+      type: 'string',
       enum: [
         'Leadership',
         'Openness',
@@ -148,27 +198,27 @@ const personalityTraitSchema = {
         'Emotional Stability',
       ],
     },
-    score: { type: Type.NUMBER, description: 'An integer score from 0 to 100, where 50 is average. Scores are adjusted based on visual cues.' },
-    evidence: { type: Type.STRING, description: 'One short clause (max ~12 words) citing the 1-2 specific face traits from the input that drove this score, e.g. "Strong square jawline + prominent chin".' },
+    score: { type: 'number', description: 'An integer score from 0 to 100, where 50 is average. Scores are adjusted based on visual cues.' },
+    evidence: { type: 'string', description: 'One short clause (max ~12 words) citing the 1-2 specific face traits from the input that drove this score, e.g. "Strong square jawline + prominent chin".' },
   },
   required: ['name', 'score', 'evidence'],
 };
 
 const personalityProfileSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
     traits: {
-      type: Type.ARRAY,
+      type: 'array',
       description: 'A list of 9 psychological traits with scores.',
       items: personalityTraitSchema,
     },
     reading: {
-      type: Type.OBJECT,
+      type: 'object',
       description: 'A narrative reading based on the personality traits.',
       properties: {
-        personality_synthesis: { type: Type.STRING },
-        life_guidance: { type: Type.STRING },
-        closing_affirmation: { type: Type.STRING },
+        personality_synthesis: { type: 'string' },
+        life_guidance: { type: 'string' },
+        closing_affirmation: { type: 'string' },
       },
       required: ['personality_synthesis', 'life_guidance', 'closing_affirmation'],
     },
@@ -177,49 +227,49 @@ const personalityProfileSchema = {
 };
 
 const careerPathSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    area: { type: Type.STRING, description: "e.g., Leadership & Management" },
-    match: { type: Type.NUMBER, description: 'A match percentage from 0 to 100.' },
-    description: { type: Type.STRING, description: 'A short but strong description of why this path is a good fit.' },
-    jobs: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'A list of 4-6 example job titles.' },
-    keySkills: { type: Type.ARRAY, items: { type: Type.STRING }, description: 'A list of 3-5 key skills required for this path.' },
-    workLifeBalance: { type: Type.STRING, description: "A brief description of the typical work-life balance (e.g., 'Flexible', 'Demanding', 'Project-based')." },
-    earningPotential: { type: Type.STRING, description: "A brief description of the earning potential (e.g., 'Moderate to High', 'High', 'Varies Widely')." },
+    area: { type: 'string', description: "e.g., Leadership & Management" },
+    match: { type: 'number', description: 'A match percentage from 0 to 100.' },
+    description: { type: 'string', description: 'A short but strong description of why this path is a good fit.' },
+    jobs: { type: 'array', items: { type: 'string' }, description: 'A list of 4-6 example job titles.' },
+    keySkills: { type: 'array', items: { type: 'string' }, description: 'A list of 3-5 key skills required for this path.' },
+    workLifeBalance: { type: 'string', description: "A brief description of the typical work-life balance (e.g., 'Flexible', 'Demanding', 'Project-based')." },
+    earningPotential: { type: 'string', description: "A brief description of the earning potential (e.g., 'Moderate to High', 'High', 'Varies Widely')." },
   },
   required: ['area', 'match', 'description', 'jobs', 'keySkills', 'workLifeBalance', 'earningPotential'],
 };
 
 const thingToConsiderSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    title: { type: Type.STRING },
-    description: { type: Type.STRING },
+    title: { type: 'string' },
+    description: { type: 'string' },
   },
   required: ['title', 'description'],
 };
 
 const lifeMapSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
     strengths: {
-      type: Type.ARRAY,
+      type: 'array',
       description: 'A list of 6 key strengths. Each strength should be a concise phrase.',
-      items: { type: Type.STRING },
+      items: { type: 'string' },
     },
     personalityProfile: personalityProfileSchema,
     motivations: {
-      type: Type.ARRAY,
+      type: 'array',
       description: 'A list of 6 key motivators for the user.',
-      items: { type: Type.STRING },
+      items: { type: 'string' },
     },
     careerPaths: {
-      type: Type.ARRAY,
+      type: 'array',
       description: 'A list of 3 recommended career paths with detailed breakdowns.',
       items: careerPathSchema,
     },
     thingsToConsider: {
-      type: Type.ARRAY,
+      type: 'array',
       description: 'A list of 3 actionable pieces of advice or things for the user to consider for growth, each with a title and a description.',
       items: thingToConsiderSchema,
     },
@@ -228,7 +278,6 @@ const lifeMapSchema = {
 };
 
 async function generateLifeMap(traits: FaceTraits, language: Language): Promise<LifeMapReport> {
-  const ai = getGeminiClient();
   const targetLanguage = getTargetLanguage(language);
   const prompt = `
     System: You are an Al Ferasa master who interprets facial traits ethically and non-diagnostically. You receive PRE-EXTRACTED facial traits, not raw images. Base your reading only on the provided traits and general personality knowledge, using hedged language ("may indicate", "tends to", etc.), avoiding any prohibited inferences.
@@ -286,12 +335,12 @@ async function generateLifeMap(traits: FaceTraits, language: Language): Promise<
 
   let responseText = '';
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: lifeMapSchema, temperature: 0.8 },
+    responseText = await callQwen({
+      messages: [{ role: 'user', content: prompt }],
+      schema: lifeMapSchema,
+      temperature: 0.8,
+      maxTokens: 8192,
     });
-    responseText = response.text;
     return extractAndParseJson<LifeMapReport>(responseText);
   } catch (error) {
     console.error('Error in generateLifeMap. Raw response was:', responseText);
@@ -300,51 +349,51 @@ async function generateLifeMap(traits: FaceTraits, language: Language): Promise<
 }
 
 const featureDetailSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    obs: { type: Type.STRING },
-    al_ferasa: { type: Type.STRING },
-    modern_rationale: { type: Type.STRING },
-    tendencies: { type: Type.ARRAY, items: { type: Type.STRING } },
-    counter_signals: { type: Type.ARRAY, items: { type: Type.STRING } },
-    confidence: { type: Type.NUMBER },
+    obs: { type: 'string' },
+    al_ferasa: { type: 'string' },
+    modern_rationale: { type: 'string' },
+    tendencies: { type: 'array', items: { type: 'string' } },
+    counter_signals: { type: 'array', items: { type: 'string' } },
+    confidence: { type: 'number' },
   },
   required: ['obs', 'al_ferasa', 'modern_rationale', 'tendencies', 'counter_signals', 'confidence'],
 };
 
 const habitLinesSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    obs: { type: Type.STRING },
-    interpretation: { type: Type.STRING },
-    confidence: { type: Type.NUMBER },
+    obs: { type: 'string' },
+    interpretation: { type: 'string' },
+    confidence: { type: 'number' },
   },
   required: ['obs', 'interpretation', 'confidence'],
 };
 
 const fullReadingSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
     meta: {
-      type: Type.OBJECT,
+      type: 'object',
       properties: {
-        language: { type: Type.STRING },
-        tone: { type: Type.STRING },
-        disclaimer: { type: Type.BOOLEAN },
+        language: { type: 'string' },
+        tone: { type: 'string' },
+        disclaimer: { type: 'boolean' },
       },
       required: ['language', 'tone', 'disclaimer'],
     },
     image_quality: {
-      type: Type.OBJECT,
+      type: 'object',
       properties: {
-        lighting: { type: Type.STRING, enum: ['good', 'fair', 'poor'] },
-        pose: { type: Type.STRING, enum: ['frontal', 'three-quarter', 'other'] },
-        occlusions: { type: Type.ARRAY, items: { type: Type.STRING, enum: ['none', 'glasses', 'hair', 'hand'] } },
+        lighting: { type: 'string', enum: ['good', 'fair', 'poor'] },
+        pose: { type: 'string', enum: ['frontal', 'three-quarter', 'other'] },
+        occlusions: { type: 'array', items: { type: 'string', enum: ['none', 'glasses', 'hair', 'hand'] } },
       },
       required: ['lighting', 'pose', 'occlusions'],
     },
     features: {
-      type: Type.OBJECT,
+      type: 'object',
       properties: {
         forehead_temporal: featureDetailSchema,
         brows_glabella: featureDetailSchema,
@@ -368,13 +417,13 @@ const fullReadingSchema = {
         'habit_lines',
       ],
     },
-    lifestyle_hypotheses: { type: Type.ARRAY, items: { type: Type.STRING } },
+    lifestyle_hypotheses: { type: 'array', items: { type: 'string' } },
     synthesis: {
-      type: Type.OBJECT,
+      type: 'object',
       properties: {
-        strengths: { type: Type.ARRAY, items: { type: Type.STRING } },
-        blind_spots: { type: Type.ARRAY, items: { type: Type.STRING } },
-        tips: { type: Type.ARRAY, items: { type: Type.STRING } },
+        strengths: { type: 'array', items: { type: 'string' } },
+        blind_spots: { type: 'array', items: { type: 'string' } },
+        tips: { type: 'array', items: { type: 'string' } },
       },
       required: ['strengths', 'blind_spots', 'tips'],
     },
@@ -383,7 +432,6 @@ const fullReadingSchema = {
 };
 
 async function generateFullReading(traits: FaceTraits, language: Language): Promise<FullReadingJson> {
-  const ai = getGeminiClient();
   const targetLanguage = getTargetLanguage(language);
   const prompt = `
         System: You are an Al Ferasa master. You will receive a JSON object of pre-extracted facial traits. Your task is to generate a comprehensive, technical-style report based *only* on these traits. Do not mention the user's photo or that you are analyzing from JSON. The 'obs' field in your output should be based on the corresponding input trait.
@@ -407,12 +455,12 @@ async function generateFullReading(traits: FaceTraits, language: Language): Prom
 
   let responseText = '';
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: fullReadingSchema, temperature: 0.7 },
+    responseText = await callQwen({
+      messages: [{ role: 'user', content: prompt }],
+      schema: fullReadingSchema,
+      temperature: 0.7,
+      maxTokens: 8192,
     });
-    responseText = response.text;
     return extractAndParseJson<FullReadingJson>(responseText);
   } catch (error) {
     console.error('Error in generateFullReading. Raw response was:', responseText);
@@ -421,36 +469,35 @@ async function generateFullReading(traits: FaceTraits, language: Language): Prom
 }
 
 const careerPathItemSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    name: { type: Type.STRING },
-    match: { type: Type.NUMBER },
-    description: { type: Type.STRING },
-    example_roles: { type: Type.ARRAY, items: { type: Type.STRING } },
+    name: { type: 'string' },
+    match: { type: 'number' },
+    description: { type: 'string' },
+    example_roles: { type: 'array', items: { type: 'string' } },
   },
   required: ['name', 'match', 'description', 'example_roles'],
 };
 
 const careerReadingSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    traits: { type: Type.ARRAY, items: personalityTraitSchema },
+    traits: { type: 'array', items: personalityTraitSchema },
     reading: {
-      type: Type.OBJECT,
+      type: 'object',
       properties: {
-        personality_synthesis: { type: Type.STRING },
-        life_guidance: { type: Type.STRING },
-        closing_affirmation: { type: Type.STRING },
+        personality_synthesis: { type: 'string' },
+        life_guidance: { type: 'string' },
+        closing_affirmation: { type: 'string' },
       },
       required: ['personality_synthesis', 'life_guidance', 'closing_affirmation'],
     },
-    career_paths: { type: Type.ARRAY, items: careerPathItemSchema },
+    career_paths: { type: 'array', items: careerPathItemSchema },
   },
   required: ['traits', 'reading', 'career_paths'],
 };
 
 async function generateCareerReading(traits: FaceTraits, language: Language): Promise<CareerReadingReport> {
-  const ai = getGeminiClient();
   const targetLanguage = getTargetLanguage(language);
   const prompt = `
         System: You are a career advisor using Al-Ferasa principles. You will receive a JSON object of pre-extracted facial traits.
@@ -466,12 +513,12 @@ async function generateCareerReading(traits: FaceTraits, language: Language): Pr
 
   let responseText = '';
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: careerReadingSchema, temperature: 0.7 },
+    responseText = await callQwen({
+      messages: [{ role: 'user', content: prompt }],
+      schema: careerReadingSchema,
+      temperature: 0.7,
+      maxTokens: 8192,
     });
-    responseText = response.text;
     return extractAndParseJson<CareerReadingReport>(responseText);
   } catch (error) {
     console.error('Error in generateCareerReading. Raw response was:', responseText);
@@ -480,26 +527,25 @@ async function generateCareerReading(traits: FaceTraits, language: Language): Pr
 }
 
 const careerResonanceMatchSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    title: { type: Type.STRING },
-    fit_score: { type: Type.NUMBER, description: 'Match score from 0-100' },
-    reason: { type: Type.STRING },
-    growth_tip: { type: Type.STRING },
+    title: { type: 'string' },
+    fit_score: { type: 'number', description: 'Match score from 0-100' },
+    reason: { type: 'string' },
+    growth_tip: { type: 'string' },
   },
   required: ['title', 'fit_score', 'reason', 'growth_tip'],
 };
 
 const careerResonanceSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    career_resonance: { type: Type.ARRAY, items: careerResonanceMatchSchema },
+    career_resonance: { type: 'array', items: careerResonanceMatchSchema },
   },
   required: ['career_resonance'],
 };
 
 async function generateCareerResonance(traits: FaceTraits, language: Language): Promise<CareerResonanceResponse> {
-  const ai = getGeminiClient();
   const targetLanguage = getTargetLanguage(language);
   const prompt = `
         System: You are a career resonance analyst blending Al-Ferasa insights with practical career guidance. You receive PRE-EXTRACTED facial traits, not images. Base all reasoning only on these traits and avoid medical or demographic claims.
@@ -518,12 +564,12 @@ async function generateCareerResonance(traits: FaceTraits, language: Language): 
 
   let responseText = '';
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: careerResonanceSchema, temperature: 0.7 },
+    responseText = await callQwen({
+      messages: [{ role: 'user', content: prompt }],
+      schema: careerResonanceSchema,
+      temperature: 0.7,
+      maxTokens: 8192,
     });
-    responseText = response.text;
     return extractAndParseJson<CareerResonanceResponse>(responseText);
   } catch (error) {
     console.error('Error in generateCareerResonance. Raw response was:', responseText);
@@ -532,18 +578,17 @@ async function generateCareerResonance(traits: FaceTraits, language: Language): 
 }
 
 const harshTruthSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    core_truth: { type: Type.STRING },
-    observation: { type: Type.STRING },
-    manifestation: { type: Type.STRING },
-    actionable_advice: { type: Type.STRING },
+    core_truth: { type: 'string' },
+    observation: { type: 'string' },
+    manifestation: { type: 'string' },
+    actionable_advice: { type: 'string' },
   },
   required: ['core_truth', 'observation', 'manifestation', 'actionable_advice'],
 };
 
 async function generateHarshTruthReading(traits: FaceTraits, language: Language): Promise<HarshTruthReport> {
-  const ai = getGeminiClient();
   const targetLanguage = getTargetLanguage(language);
   const prompt = `
         ROLE: You are The Unflinching Mirror. Your purpose is not to comfort, but to reveal a single, difficult truth that the user needs to confront for genuine growth. Your tone is direct, sharp, and devoid of platitudes.
@@ -562,12 +607,12 @@ async function generateHarshTruthReading(traits: FaceTraits, language: Language)
 
   let responseText = '';
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: harshTruthSchema, temperature: 0.8 },
+    responseText = await callQwen({
+      messages: [{ role: 'user', content: prompt }],
+      schema: harshTruthSchema,
+      temperature: 0.8,
+      maxTokens: 8192,
     });
-    responseText = response.text;
     return extractAndParseJson<HarshTruthReport>(responseText);
   } catch (error) {
     console.error('Error in generateHarshTruthReading. Raw response was:', responseText);
@@ -576,41 +621,40 @@ async function generateHarshTruthReading(traits: FaceTraits, language: Language)
 }
 
 const monthGuideTaskSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    day: { type: Type.NUMBER, description: 'The overall day number this task belongs to, from 1 to 28.' },
-    title: { type: Type.STRING, description: 'Short, friendly name for the action.' },
-    action: { type: Type.STRING, description: 'One concrete, small, safe action to take that day.' },
-    reward: { type: Type.STRING, description: 'A healthy, immediate way to celebrate or feel good right after doing it (positive reinforcement).' },
-    why: { type: Type.STRING, description: 'One plain-language sentence on the psychology behind it.' },
+    day: { type: 'number', description: 'The overall day number this task belongs to, from 1 to 28.' },
+    title: { type: 'string', description: 'Short, friendly name for the action.' },
+    action: { type: 'string', description: 'One concrete, small, safe action to take that day.' },
+    reward: { type: 'string', description: 'A healthy, immediate way to celebrate or feel good right after doing it (positive reinforcement).' },
+    why: { type: 'string', description: 'One plain-language sentence on the psychology behind it.' },
   },
   required: ['day', 'title', 'action', 'reward', 'why'],
 };
 
 const monthGuideWeekSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    week: { type: Type.NUMBER, description: 'Week number, 1 to 4.' },
-    focus: { type: Type.STRING, description: 'The theme or goal for this week.' },
-    tasks: { type: Type.ARRAY, items: monthGuideTaskSchema, description: 'Exactly 7 tasks, one for each day of the week.' },
+    week: { type: 'number', description: 'Week number, 1 to 4.' },
+    focus: { type: 'string', description: 'The theme or goal for this week.' },
+    tasks: { type: 'array', items: monthGuideTaskSchema, description: 'Exactly 7 tasks, one for each day of the week.' },
   },
   required: ['week', 'focus', 'tasks'],
 };
 
 const monthGuideSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    goal: { type: Type.STRING, description: 'The growth goal, reframing the weakness positively.' },
-    approach: { type: Type.STRING, description: 'A short, encouraging note on the evidence-based method used.' },
-    weeks: { type: Type.ARRAY, items: monthGuideWeekSchema, description: 'Exactly 4 weeks, progressive.' },
-    encouragement: { type: Type.STRING, description: 'A warm closing line of encouragement.' },
-    safety_note: { type: Type.STRING, description: 'A brief, caring safety note.' },
+    goal: { type: 'string', description: 'The growth goal, reframing the weakness positively.' },
+    approach: { type: 'string', description: 'A short, encouraging note on the evidence-based method used.' },
+    weeks: { type: 'array', items: monthGuideWeekSchema, description: 'Exactly 4 weeks, progressive.' },
+    encouragement: { type: 'string', description: 'A warm closing line of encouragement.' },
+    safety_note: { type: 'string', description: 'A brief, caring safety note.' },
   },
   required: ['goal', 'approach', 'weeks', 'encouragement', 'safety_note'],
 };
 
 async function generateMonthGuide(harshTruth: HarshTruthReport, language: Language): Promise<MonthGuideReport> {
-  const ai = getGeminiClient();
   const targetLanguage = getTargetLanguage(language);
   const prompt = `
         ROLE: You are a warm, supportive personal-growth coach grounded in evidence-based psychology. You design gentle, practical habit plans using well-established techniques such as Cognitive Behavioral Therapy (CBT) cognitive reframing, behavioral activation, "tiny habits" (small achievable steps), implementation intentions ("when X happens, I will do Y"), and self-compassion.
@@ -643,12 +687,12 @@ async function generateMonthGuide(harshTruth: HarshTruthReport, language: Langua
 
   let responseText = '';
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: monthGuideSchema, temperature: 0.7 },
+    responseText = await callQwen({
+      messages: [{ role: 'user', content: prompt }],
+      schema: monthGuideSchema,
+      temperature: 0.7,
+      maxTokens: 8192,
     });
-    responseText = response.text;
     return extractAndParseJson<MonthGuideReport>(responseText);
   } catch (error) {
     console.error('Error in generateMonthGuide. Raw response was:', responseText);
@@ -657,18 +701,17 @@ async function generateMonthGuide(harshTruth: HarshTruthReport, language: Langua
 }
 
 const compatibilitySchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    harmonyScore: { type: Type.NUMBER },
-    summary: { type: Type.STRING },
-    strengths: { type: Type.ARRAY, items: { type: Type.STRING } },
-    challenges: { type: Type.ARRAY, items: { type: Type.STRING } },
+    harmonyScore: { type: 'number' },
+    summary: { type: 'string' },
+    strengths: { type: 'array', items: { type: 'string' } },
+    challenges: { type: 'array', items: { type: 'string' } },
   },
   required: ['harmonyScore', 'summary', 'strengths', 'challenges'],
 };
 
 async function generateCompatibilityReading(traitsOne: FaceTraits, traitsTwo: FaceTraits, language: Language): Promise<CompatibilityReport> {
-  const ai = getGeminiClient();
   const targetLanguage = getTargetLanguage(language);
   const prompt = `
       System: You are an Al-Ferasa relationship compatibility analyst. You will receive two JSON objects representing the facial traits of two different people.
@@ -685,12 +728,12 @@ async function generateCompatibilityReading(traitsOne: FaceTraits, traitsTwo: Fa
 
   let responseText = '';
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: compatibilitySchema, temperature: 0.7 },
+    responseText = await callQwen({
+      messages: [{ role: 'user', content: prompt }],
+      schema: compatibilitySchema,
+      temperature: 0.7,
+      maxTokens: 8192,
     });
-    responseText = response.text;
     return extractAndParseJson<CompatibilityReport>(responseText);
   } catch (error) {
     console.error('Error generating compatibility report. Raw response was:', responseText);
@@ -699,31 +742,31 @@ async function generateCompatibilityReading(traitsOne: FaceTraits, traitsTwo: Fa
 }
 
 const fullCompatibilitySchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    harmonyScore: { type: Type.NUMBER },
-    synthesis: { type: Type.STRING },
+    harmonyScore: { type: 'number' },
+    synthesis: { type: 'string' },
     personOneAnalysis: {
-      type: Type.OBJECT,
-      properties: { name: { type: Type.STRING }, analysis: { type: Type.STRING } },
+      type: 'object',
+      properties: { name: { type: 'string' }, analysis: { type: 'string' } },
       required: ['name', 'analysis'],
     },
     personTwoAnalysis: {
-      type: Type.OBJECT,
-      properties: { name: { type: Type.STRING }, analysis: { type: Type.STRING } },
+      type: 'object',
+      properties: { name: { type: 'string' }, analysis: { type: 'string' } },
       required: ['name', 'analysis'],
     },
     relationalDynamics: {
-      type: Type.OBJECT,
+      type: 'object',
       properties: {
-        communicationStyle: { type: Type.STRING },
-        emotionalResonance: { type: Type.STRING },
-        conflictResolution: { type: Type.STRING },
+        communicationStyle: { type: 'string' },
+        emotionalResonance: { type: 'string' },
+        conflictResolution: { type: 'string' },
       },
       required: ['communicationStyle', 'emotionalResonance', 'conflictResolution'],
     },
-    longTermPotential: { type: Type.STRING },
-    closingThoughts: { type: Type.STRING },
+    longTermPotential: { type: 'string' },
+    closingThoughts: { type: 'string' },
   },
   required: ['harmonyScore', 'synthesis', 'personOneAnalysis', 'personTwoAnalysis', 'relationalDynamics', 'longTermPotential', 'closingThoughts'],
 };
@@ -733,7 +776,6 @@ async function generateFullCompatibilityReading(
   traitsTwo: FaceTraits,
   language: Language,
 ): Promise<FullCompatibilityReport> {
-  const ai = getGeminiClient();
   const targetLanguage = getTargetLanguage(language);
   const prompt = `
       System: You are an Al-Ferasa relationship compatibility analyst. You will receive two JSON objects representing the facial traits of two different people.
@@ -749,12 +791,12 @@ async function generateFullCompatibilityReading(
 
   let responseText = '';
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: fullCompatibilitySchema, temperature: 0.7 },
+    responseText = await callQwen({
+      messages: [{ role: 'user', content: prompt }],
+      schema: fullCompatibilitySchema,
+      temperature: 0.7,
+      maxTokens: 8192,
     });
-    responseText = response.text;
     return extractAndParseJson<FullCompatibilityReport>(responseText);
   } catch (error) {
     console.error('Error generating full compatibility report. Raw response was:', responseText);
@@ -763,15 +805,14 @@ async function generateFullCompatibilityReading(
 }
 
 const innerCommandSchema = {
-  type: Type.OBJECT,
+  type: 'object',
   properties: {
-    reading: { type: Type.STRING, description: 'The full text of the "Inner Command" reading, around 500-700 words.' },
+    reading: { type: 'string', description: 'The full text of the "Inner Command" reading, around 500-700 words.' },
   },
   required: ['reading'],
 };
 
 async function generateInnerCommandReading(traits: FaceTraits, language: Language): Promise<InnerCommandReport> {
-  const ai = getGeminiClient();
   const targetLanguage = getTargetLanguage(language);
   const prompt = `
         ROLE:
@@ -799,12 +840,12 @@ async function generateInnerCommandReading(traits: FaceTraits, language: Languag
 
   let responseText = '';
   try {
-    const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
-      contents: prompt,
-      config: { responseMimeType: 'application/json', responseSchema: innerCommandSchema, temperature: 0.3 },
+    responseText = await callQwen({
+      messages: [{ role: 'user', content: prompt }],
+      schema: innerCommandSchema,
+      temperature: 0.3,
+      maxTokens: 8192,
     });
-    responseText = response.text;
     return extractAndParseJson<InnerCommandReport>(responseText);
   } catch (error) {
     console.error('Error in generateInnerCommandReading. Raw response was:', responseText);
@@ -918,7 +959,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
     // Unexpected errors: log a clear diagnostic server-side, return a generic
     // message to the client (no internals). Check Vercel function logs to see
-    // the actual cause (e.g. Gemini auth failure, network issue).
+    // the actual cause (e.g. NIM auth failure, network issue).
     const name = error instanceof Error ? error.name : 'UnknownError';
     const message = error instanceof Error ? error.message : String(error);
     console.error(`[api/generate] Unexpected error: ${name}: ${message}`, error);
