@@ -49,16 +49,32 @@ type ChatMessage = { role: 'system' | 'user' | 'assistant'; content: unknown };
 //      parsing — disable it (enable_thinking:false + include_reasoning:false).
 //   2. guided_json (nvext) is NVIDIA's recommended schema-constrained output, more
 //      reliable than response_format:{type:'json_object'} and keeps our JSON schemas.
+// The NVIDIA key normally lives in API_KEY, but accept the other names people
+// reach for (NVIDIA_API_KEY, NIM_API_KEY) and prefer whichever value actually
+// looks like an NIM token (nvapi-…) so a leftover Gemini key (AIza…) in
+// API_KEY can't shadow it.
+function resolveNimApiKey(): string {
+  const candidates = [process.env.API_KEY, process.env.NVIDIA_API_KEY, process.env.NIM_API_KEY].filter(
+    (key): key is string => Boolean(key),
+  );
+  const apiKey = candidates.find((key) => key.startsWith('nvapi-')) ?? candidates[0];
+  if (!apiKey) {
+    console.error('[api/generate] NVIDIA API key missing: set API_KEY to your nvapi-… token in the Vercel project env, then redeploy.');
+    throw new ApiError('Server configuration error: NVIDIA API key is not set', 500);
+  }
+  if (!apiKey.startsWith('nvapi-')) {
+    console.error('[api/generate] The configured key does not look like an NVIDIA NIM token (expected nvapi-…). A Google Gemini key (AIza…) will be rejected by integrate.api.nvidia.com.');
+  }
+  return apiKey;
+}
+
 async function callQwen(opts: {
   messages: ChatMessage[];
   schema: object;
   temperature: number;
   maxTokens?: number;
 }): Promise<string> {
-  const apiKey = process.env.API_KEY;
-  if (!apiKey) {
-    throw new ApiError('API_KEY environment variable not set', 500);
-  }
+  const apiKey = resolveNimApiKey();
 
   const res = await fetch(NIM_URL, {
     method: 'POST',
@@ -81,11 +97,22 @@ async function callQwen(opts: {
   if (!res.ok) {
     const detail = await res.text().catch(() => '');
     console.error(`[api/generate] NIM HTTP ${res.status}: ${detail.slice(0, 500)}`);
+    if (res.status === 401 || res.status === 403) {
+      throw new ApiError('Server configuration error: the NVIDIA API key was rejected. Check API_KEY in the Vercel project and redeploy.', 500);
+    }
+    if (res.status === 429) {
+      throw new ApiError('The AI service is receiving too many requests right now. Please try again in a moment.', 429);
+    }
     throw new ApiError('Upstream model error', 502);
   }
 
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  return data.choices?.[0]?.message?.content ?? '';
+  const content = data.choices?.[0]?.message?.content ?? '';
+  if (!content.trim()) {
+    console.error('[api/generate] NIM returned an empty completion:', JSON.stringify(data).slice(0, 500));
+    throw new ApiError('The AI model returned an empty response. Please try again.', 502);
+  }
+  return content;
 }
 
 function extractAndParseJson<T>(rawText: string): T {
