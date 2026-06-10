@@ -7,6 +7,8 @@
 
 > This is a technical audit, **not legal advice**. Items marked *legal/non-code* require qualified privacy/AI counsel. Where evidence was absent, the status is MISSING/UNVERIFIABLE.
 
+> **Update (2026-06):** The AI backend has since migrated from Google Gemini to NVIDIA NIM (Qwen `qwen/qwen3.5-397b-a17b`, called server-side from `api/generate.ts`). References to "Google"/"Gemini" as the AI processor below should now be read as NVIDIA; the data flow (one-time image call, traits-only follow-ups, no server-side storage) is unchanged. The user-facing legal pages (`lib/legalPages.tsx`) have been updated to name NVIDIA. Findings that reference Google DPAs/transfer mechanisms (e.g. items on Art. 28/44) now apply to NVIDIA's equivalent terms and remain open.
+
 ---
 
 ## 1. Executive summary

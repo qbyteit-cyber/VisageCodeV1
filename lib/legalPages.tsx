@@ -30,8 +30,8 @@ export const legalPages: LegalPagesContent = {
               <p>For the processing of your face photo and the generation of readings, we rely on your explicit consent, which you give when you decide to take a photo and request a reading after being informed about how the app works. For limited technical logging and security by our infrastructure providers, we rely on our legitimate interests in operating a secure and reliable service, in a way that does not override your rights and freedoms.</p>
               <p><strong>Who we share data with</strong><br />We do not sell your personal data. We share it only with:</p>
               <ul>
-                <li>AI service provider (Google Gemini) – to transform your selfie into facial traits and to generate readings, as described in the “Biometric & Face Data Policy” below.</li>
-                <li>Hosting provider (e.g. Vercel) – to run the /api/generate serverless function that proxies requests to Gemini.</li>
+                <li>AI service provider (NVIDIA, which hosts the Qwen AI model we use) – to transform your selfie into facial traits and to generate readings, as described in the “Biometric & Face Data Policy” below.</li>
+                <li>Hosting provider (e.g. Vercel) – to run the /api/generate serverless function that proxies requests to the AI model.</li>
                 <li>Content delivery networks – for loading MediaPipe’s on-device face alignment models.</li>
               </ul>
               <p>These providers may be located outside the European Economic Area. Where personal data is transferred internationally, we rely on appropriate safeguards required by law (such as standard contractual clauses) as set out in their terms.</p>
@@ -57,10 +57,10 @@ export const legalPages: LegalPagesContent = {
               <ul>
                 <li>The current frame is drawn to a canvas, flipped, and encoded as a base64 JPEG (data:image/jpeg;base64).</li>
                 <li>This encoded image is sent in encrypted form (HTTPS) to our serverless endpoint /api/generate with the action extractTraits.</li>
-                <li>The endpoint uses Google Gemini to extract structured facial traits (FaceTraits JSON) from the image and returns this JSON to your browser.</li>
+                <li>The endpoint uses the Qwen AI model, hosted on NVIDIA’s API platform, to extract structured facial traits (FaceTraits JSON) from the image and returns this JSON to your browser.</li>
                 <li>Your browser optionally stores these traits in localStorage along with a hash of the image to avoid re-sending the same face in future.</li>
               </ul>
-              <p>For other readings (Life Map, full reading, career, harsh truth, inner command, compatibility), only the traits JSON and text prompts are sent to Gemini; the full image is not resent.</p>
+              <p>For other readings (Life Map, full reading, career, harsh truth, inner command, compatibility), only the traits JSON and text prompts are sent to the AI model; the full image is not resent.</p>
               <p><strong>Special-category and biometric data</strong><br />Your selfie and the derived facial traits can be considered biometric or special-category data under data protection law. We process this type of data only with your explicit consent, which you give when you choose to provide a selfie for analysis. You are free not to use the camera and can still access some informational parts of the Service without providing a photo.</p>
               <p>We do not:</p>
               <ul>
@@ -69,15 +69,15 @@ export const legalPages: LegalPagesContent = {
                 <li>attempt to infer or label sensitive attributes such as race or ethnicity, religion, health status, disability, sexual orientation, political opinions or alleged criminal history from your face.</li>
               </ul>
               <p>Our readings are focused on self-reflection and personality-style interpretations and are not medical, psychological, legal or financial advice.</p>
-              <p><strong>Use of Google Gemini</strong><br />To provide the Service, we rely on Google Gemini models via the official @google/genai SDK. When you request a reading:</p>
+              <p><strong>Use of NVIDIA-hosted AI models</strong><br />To provide the Service, we rely on the Qwen multimodal AI model hosted on NVIDIA’s API platform (integrate.api.nvidia.com). When you request a reading:</p>
               <ul>
-                <li>For extractTraits, your selfie (base64 JPEG) plus textual instructions are sent from our serverless API to Google’s servers.</li>
+                <li>For extractTraits, your selfie (base64 JPEG) plus textual instructions are sent from our serverless API to NVIDIA’s servers.</li>
                 <li>For other actions, only the traits JSON and prompt text are sent.</li>
               </ul>
-              <p>Google processes this content in order to return JSON responses to us. Depending on the configuration and Google’s own policies, your content may be temporarily stored in logs for security, abuse prevention and reliability. We do not allow Google to use this content to contact you directly or to create advertising profiles about you.</p>
+              <p>NVIDIA processes this content in order to return JSON responses to us. Depending on the configuration and NVIDIA’s own policies, your content may be temporarily stored in logs for security, abuse prevention and reliability. We do not allow NVIDIA to use this content to contact you directly or to create advertising profiles about you.</p>
               <p><strong>Where your selfie is stored</strong></p>
               <ul>
-                <li><strong>On our servers:</strong> the selfie is processed in memory by the /api/generate function and forwarded to Gemini for the trait extraction step. We do not store your image in any database or file store on our servers.</li>
+                <li><strong>On our servers:</strong> the selfie is processed in memory by the /api/generate function and forwarded to the AI provider for the trait extraction step. We do not store your image in any database or file store on our servers.</li>
                 <li><strong>In your browser:</strong> your selfie is stored as part of the alferasaHistory entry in your localStorage so that you can see it in your Saved Readings gallery. This means the image remains on your device until you clear it (see “Data Retention & Deletion Policy” below). We do not have direct access to your browser’s localStorage.</li>
               </ul>
             </>
@@ -93,11 +93,11 @@ export const legalPages: LegalPagesContent = {
               <p>Your captured image (base64 JPEG) and the corresponding readings (Life Map, full reading, career path, harsh truth, inner command, compatibility) are stored in localStorage as part of alferasaHistory.</p>
               <p>This data stays on your device until you clear it via the “Clear History” option in the app or by clearing your browser storage. We do not automatically expire these entries yet.</p>
               <p><em>Traits cache (alferasaFaceSnapshots_v1)</em></p>
-              <p>We store a hash of your image and the extracted traits JSON so that we don’t have to re-send the same face image to Gemini every time.</p>
+              <p>We store a hash of your image and the extracted traits JSON so that we don’t have to re-send the same face image to the AI model every time.</p>
               <p>This cache currently has no automatic expiry and remains in your localStorage until you manually clear it (for example, via browser settings or developer tools). Future versions of the app may add an in-app “Clear cache” feature.</p>
-              <p><em>On the server / Gemini side</em></p>
+              <p><em>On the server / AI provider side</em></p>
               <p>Our serverless function processes requests in memory and does not persist your data to any database.</p>
-              <p>Google Gemini may temporarily store request and response data for security, abuse prevention and reliability, according to Google’s own terms and retention policies. We do not control those logs directly.</p>
+              <p>NVIDIA may temporarily store request and response data for security, abuse prevention and reliability, according to NVIDIA’s own terms and retention policies. We do not control those logs directly.</p>
               <p><em>Technical logs and console output</em></p>
               <p>We do not use custom analytics or logging services. The code uses console.error / console.warn for debugging, which may appear in your browser developer tools. Our hosting provider may keep minimal technical logs (IP, timestamps, response codes) for short periods as part of normal operations.</p>
               <p><strong>How you can delete your data</strong></p>
@@ -140,7 +140,7 @@ export const legalPages: LegalPagesContent = {
           heading: '3. Nature of Readings and No Professional Advice',
           body: (
             <>
-              <p>Al-Ferasa uses artificial intelligence models (Google Gemini) to generate interpretative readings from your selfie and textual prompts. These readings may include, for example, Life Map reports, full readings, career path readings, “harsh truth” readings, “inner command” / blunt master readings and compatibility scans.</p>
+              <p>Al-Ferasa uses artificial intelligence models (Qwen, hosted by NVIDIA) to generate interpretative readings from your selfie and textual prompts. These readings may include, for example, Life Map reports, full readings, career path readings, “harsh truth” readings, “inner command” / blunt master readings and compatibility scans.</p>
               <p>The readings are probabilistic and subjective. They may be incomplete, biased or inaccurate. They are provided solely for self-reflection and entertainment. The Service does not provide:</p>
               <ul>
                 <li>medical, psychological or psychiatric advice;</li>
@@ -265,10 +265,10 @@ export const legalPages: LegalPagesContent = {
             <>
               <p>We take reasonable steps to keep the Al-Ferasa Service secure:</p>
               <ul>
-                <li>Transport security – communication between your browser, our serverless API and Google Gemini occurs over HTTPS/TLS.</li>
+                <li>Transport security – communication between your browser, our serverless API and NVIDIA’s API occurs over HTTPS/TLS.</li>
                 <li>Minimal backend storage – our /api/generate endpoint processes your data in memory and does not store selfies or readings in a database.</li>
                 <li>Local storage model – your saved readings and images are stored in your own browser’s local storage, reducing the impact of a central server breach.</li>
-                <li>Secrets handling – the Gemini API key is stored in server-side environment variables and is not exposed in the public client bundle.</li>
+                <li>Secrets handling – the AI provider API key is stored in server-side environment variables and is not exposed in the public client bundle.</li>
                 <li>Dependable infrastructure – we use reputable cloud providers to host the Service and rely on their built-in security and resilience features.</li>
               </ul>
               <p>No system is perfectly secure, but we aim to keep the attack surface small and to avoid collecting data we do not need.</p>
@@ -279,7 +279,7 @@ export const legalPages: LegalPagesContent = {
           heading: 'AI Transparency',
           body: (
             <>
-              <p><strong>How AI is used</strong><br />Al-Ferasa uses machine-learning models – specifically Google Gemini – to:</p>
+              <p><strong>How AI is used</strong><br />Al-Ferasa uses machine-learning models – specifically the Qwen model hosted on NVIDIA’s API platform – to:</p>
               <ul>
                 <li>extract structured facial traits from your selfie; and</li>
                 <li>generate text-based readings such as Life Map reports, full personality readings, career path suggestions, harsh truths, inner command (blunt master) readings and compatibility scans.</li>
@@ -287,8 +287,8 @@ export const legalPages: LegalPagesContent = {
               <p>The technical flow is:</p>
               <ul>
                 <li>Your browser captures a selfie and encodes it as a base64 JPEG.</li>
-                <li>The image is sent via our /api/generate endpoint to Google Gemini to produce FaceTraits JSON.</li>
-                <li>For additional readings, only the traits JSON and text prompts are sent to Gemini (no new image).</li>
+                <li>The image is sent via our /api/generate endpoint to the NVIDIA-hosted AI model to produce FaceTraits JSON.</li>
+                <li>For additional readings, only the traits JSON and text prompts are sent to the AI model (no new image).</li>
                 <li>The AI returns structured JSON, which your browser stores and renders in the UI.</li>
               </ul>
               <p><strong>What the AI does not do</strong></p>

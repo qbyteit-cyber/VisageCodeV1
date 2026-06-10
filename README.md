@@ -1,6 +1,6 @@
 # Al-Ferasa AI — Life Map
 
-A privacy-first React SPA that captures a selfie, runs **on-device** face landmark detection with MediaPipe, then uses Google Gemini to generate Al-Ferasa-style readings (life map, career, harsh truth, compatibility, inner command). Everything personal stays in the user's browser; only the extracted **trait JSON** (no image, no PII) ever reaches the AI proxy after the first scan. Deployed on Vercel; reading generation goes through a single rate-limited serverless function.
+A privacy-first React SPA that captures a selfie, runs **on-device** face landmark detection with MediaPipe, then uses the Qwen multimodal model on NVIDIA NIM to generate Al-Ferasa-style readings (life map, career, harsh truth, compatibility, inner command). Everything personal stays in the user's browser; only the extracted **trait JSON** (no image, no PII) ever reaches the AI proxy after the first scan. Deployed on Vercel; reading generation goes through a single rate-limited serverless function.
 
 > *For personal insight and inspiration only — not a scientific diagnosis.*
 
@@ -23,7 +23,7 @@ A privacy-first React SPA that captures a selfie, runs **on-device** face landma
 
 - **React 19 + TypeScript**, bundled with **Vite 6**.
 - **@mediapipe/tasks-vision** — on-device face detection (camera alignment).
-- **@google/genai** — Gemini SDK, model `gemini-3-flash-preview`.
+- **NVIDIA NIM** — OpenAI-compatible REST API called server-side with plain `fetch` (no SDK), model `qwen/qwen3.5-397b-a17b`.
 - **@vercel/node 5** — serverless function runtime (ESM).
 - **@upstash/ratelimit + @upstash/redis** — per-IP sliding-window rate limiting on the AI proxy.
 - **jsPDF** (CDN) — client-side PDF export.
@@ -47,7 +47,7 @@ Set these in Vercel (Project → Settings → Environment Variables). Locally, u
 
 | Var | Where | Required | What |
 |---|---|---|---|
-| `API_KEY` | server-only | **yes** | Gemini API key. Read via `process.env.API_KEY` in `api/generate.ts`. Never exposed to the client bundle. |
+| `API_KEY` | server-only | **yes** | NVIDIA NIM API key (an `nvapi-…` token; the env var name is kept from the old Gemini setup). Read via `process.env.API_KEY` in `api/generate.ts`. Never exposed to the client bundle. |
 | `UPSTASH_REDIS_REST_URL` | server-only | recommended | Upstash Redis REST URL. Without it, the function falls back to a per-instance in-memory limiter (weaker; resets on cold start). |
 | `UPSTASH_REDIS_REST_TOKEN` | server-only | recommended | Upstash Redis REST token. |
 
@@ -57,7 +57,7 @@ Flat single-package layout (no `src/`). The `@` import alias resolves to the **p
 
 ```
 api/
-  generate.ts          # single serverless dispatcher (action -> Gemini call)
+  generate.ts          # single serverless dispatcher (action -> NIM call)
   _ratelimit.ts        # Upstash sliding window + in-memory fallback (Vercel ignores _-prefixed files)
 components/
   CameraScan.tsx       # MediaPipe alignment + capture (refuses to emit black frames)
@@ -87,9 +87,9 @@ vercel.json            # security headers + Content-Security-Policy
 3. `services/geminiService.ts` hashes the image (SHA-256), looks up cached `FaceTraits` in `localStorage` under `alferasaFaceSnapshots_v1`, and either reuses them or calls the serverless function to extract new ones. **All other reading types are derived from the cached traits — the image is sent to the model only once, on `extractTraits`.**
 4. `api/generate.ts` is a single dispatcher switching on an `action` field: `extractTraits | lifeMap | fullReading | careerReading | careerResonance | harshTruth | monthGuide | compatibility | fullCompatibility | innerCommand`. Each call is rate-limited per IP via `_ratelimit.ts`, validated (action allowlist, image size cap), and returns structured JSON.
 
-### Gemini model
+### Model (NVIDIA NIM)
 
-Every `ai.models.generateContent` call uses **`gemini-3-flash-preview`**. Temperatures are pinned per call (extractTraits 0.2 for consistent traits; readings 0.7–0.8; Inner Command 0.3 for a near-deterministic stoic voice).
+Every call goes through the shared `callQwen()` helper against NVIDIA NIM (`https://integrate.api.nvidia.com/v1/chat/completions`) using the single multimodal model **`qwen/qwen3.5-397b-a17b`**. Temperatures are pinned per call (extractTraits 0.2 for consistent traits; readings 0.7–0.8; Inner Command 0.3 for a near-deterministic stoic voice).
 
 ### Persistence (all `localStorage`)
 
@@ -101,8 +101,8 @@ No server-side storage, no auth.
 
 ## Privacy & security
 
-- **API key is server-only.** `geminiService.ts` calls `/api/generate`; the function holds the Gemini key.
-- **Selfies stay on-device.** They live in localStorage only; nothing about an image leaves the browser after the first one-shot trait extraction (and that call's image data is sent to Gemini, not to any of our own infrastructure).
+- **API key is server-only.** `geminiService.ts` calls `/api/generate`; the function holds the NVIDIA key.
+- **Selfies stay on-device.** They live in localStorage only; nothing about an image leaves the browser after the first one-shot trait extraction (and that call's image data is sent to the AI provider, not to any of our own infrastructure).
 - **Compatibility invite links are hash-only.** Sender traits are encoded in the URL fragment, which browsers never include in HTTP requests — the trait sketch never reaches a server.
 - **Rate limiting** on `/api/generate` (Upstash 20 req / 60 s per IP; in-memory fallback if Upstash isn't configured) prevents cost abuse.
 - **Strict CSP + security headers** via `vercel.json`: HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` (camera kept `self` for MediaPipe), and a strict Content-Security-Policy currently shipped in `Report-Only` mode (flip to enforcing after a preview shows no violations).
@@ -133,11 +133,11 @@ Editorial voice rules for AI-generated text (see `Developer_Docs.md` for the lon
 
 Originally an AI Studio prototype. Major shifts since:
 
-1. **Trait caching + tiered models** — one expensive vision pass per image, cheap text-only calls for every reading thereafter (later collapsed to a single model: `gemini-3-flash-preview`).
+1. **Trait caching + tiered models** — one expensive vision pass per image, cheap text-only calls for every reading thereafter (later collapsed to a single model — now `qwen/qwen3.5-397b-a17b` on NVIDIA NIM).
 2. **Upload-from-gallery** alongside the live camera flow.
 3. **Mobile UI fixes** — corrected box-sizing so the report cards align; fixed a black-frame capture bug caused by the camera stream being torn down on each render.
 4. **Security pass** — rate limiting via Upstash, strict CSP + security headers via `vercel.json`, pinned CDN versions, dependency audit + cleanup, `node_modules` removed from git.
-5. **Richer trait extraction** — 9 → 15 objective descriptors; temperatures pinned across every Gemini call.
+5. **Richer trait extraction** — 9 → 15 objective descriptors; temperatures pinned across every model call.
 6. **1-Month Guide + dopamine mechanics** — daily progressive task release, calendar-day gate, streak counter, celebration animation, today's-task hero, constellation progress map, post-task reflection.
 7. **Personality accuracy lift** — TIPI Big Five self-check (10 items) → extended to 22 items covering all 9 traits with longitudinal re-take support and per-trait deltas.
 8. **Trust & retention** — per-trait "why this score" evidence in tooltips, "Listen" text-to-speech buttons, shareable Compatibility invites via URL hash.
