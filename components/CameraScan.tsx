@@ -94,7 +94,7 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
     ctx.translate(canvas.width, 0);
     ctx.scale(-1, 1);
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    onCapture(canvas.toDataURL('image/jpeg'));
+    onCapture(canvas.toDataURL('image/jpeg', 0.8));
   }, [onCapture]);
 
   const handleManualCapture = useCallback(() => {
