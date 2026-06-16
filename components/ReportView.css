@@ -403,6 +403,21 @@
   padding: 0 1.4rem;
 }
 
+/* Persistent footnotes under the actions: privacy reassurance for Share + the
+   ethical "for insight only" disclaimer (tertiary text, on the dark ground). */
+.report-footnotes {
+  max-width: 40rem;
+  margin: 1.25rem auto 0;
+  text-align: center;
+}
+.report-share-note,
+.report-disclaimer {
+  margin: 0.35rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--color-text-dimmer);
+}
+
 /* Left column refinements */
 .btn {
   height: 40px;
