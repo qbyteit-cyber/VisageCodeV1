@@ -5,6 +5,7 @@ import type { CareerReadingReport, Language, FaceSnapshot, CareerResonanceMatch 
 import { t } from '../lib/translations';
 import { registerPdfFont } from '../lib/pdfFont';
 import { CareerIcon, DownloadIcon, ShareIcon, ConsiderIcon, ChevronRightIcon } from './icons';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 declare const jspdf: any;
 
@@ -16,6 +17,7 @@ interface CareerReadingModalProps {
 }
 
 const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapshot, onClose, language }) => {
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
   const [isExporting, setIsExporting] = useState(false);
 
   // State for new Career Resonance feature
@@ -150,6 +152,10 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
           padding: 2rem; width: 100%; max-width: 48rem; max-height: 90vh; overflow-y: auto;
           box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); animation: slide-in-down-modal 0.5s cubic-bezier(0.16, 1, 0.3, 1);
         }
+        .modal-content-career :focus-visible {
+          outline: 2px solid var(--gold-soft, #ecd7a4); outline-offset: 2px;
+        }
+        .modal-content-career:focus { outline: none; }
         .modal-header {
             display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--color-border);
             padding-bottom: 1rem; margin-bottom: 1.5rem;
@@ -277,23 +283,33 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
           flex-shrink: 0;
           margin-top: 2px;
         }
+        @media (prefers-reduced-motion: reduce) {
+          .modal-overlay, .modal-content-career, .resonance-item { animation: none; }
+        }
       `}</style>
       <div className="modal-overlay" onClick={onClose}>
-        <div className="modal-content-career" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="modal-content-career"
+          onClick={(e) => e.stopPropagation()}
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="career-reading-title"
+        >
           <div className="modal-header">
-            <h2 style={{margin: 0, display: 'flex', alignItems: 'center', gap: '0.75rem'}}>
+            <h2 id="career-reading-title" style={{margin: 0, display: 'flex', alignItems: 'center', gap: '0.75rem'}}>
                 <CareerIcon style={{width: '1.75rem', height: '1.75rem'}}/>
                 {t('reportCareerPaths', language)}
             </h2>
             <div>
-              <button onClick={handleShare} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)' }}>
-                  <ShareIcon style={{width: '1.25rem', height: '1.25rem'}} />
+              <button type="button" onClick={handleShare} aria-label={t('ariaShare', language)} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)' }}>
+                  <ShareIcon style={{width: '1.25rem', height: '1.25rem'}} aria-hidden="true" />
               </button>
-              <button onClick={handleExport} disabled={isExporting} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)' }}>
-                  <DownloadIcon style={{width: '1.25rem', height: '1.25rem'}} />
+              <button type="button" onClick={handleExport} disabled={isExporting} aria-label={t('ariaDownloadPdf', language)} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)' }}>
+                  <DownloadIcon style={{width: '1.25rem', height: '1.25rem'}} aria-hidden="true" />
               </button>
-              <button onClick={onClose} className="btn-secondary" style={{padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}}>
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}>
+              <button type="button" onClick={onClose} aria-label={t('ariaClose', language)} className="btn-secondary" style={{padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}}>
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}} aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>

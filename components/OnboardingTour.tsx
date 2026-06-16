@@ -39,6 +39,9 @@ const OnboardingTour: React.FC<OnboardingTourProps> = ({
 }) => {
   const [targetRect, setTargetRect] = useState<ElementRect | null>(null);
   const tooltipRef = useRef<HTMLDivElement>(null);
+  // Track which step we've already moved focus to, so a resize/reposition of the
+  // SAME step doesn't steal focus back to the tooltip mid-interaction.
+  const focusedStepRef = useRef<number | null>(null);
 
   const currentStep = steps[currentStepIndex];
 
@@ -58,7 +61,8 @@ const OnboardingTour: React.FC<OnboardingTourProps> = ({
           width: rect.width,
           height: rect.height,
         });
-        element.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        element.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth', block: 'center', inline: 'center' });
       } else {
         // If element is not found, maybe it's on another screen. Wait and retry.
         // This is a simple retry mechanism.
@@ -76,6 +80,64 @@ const OnboardingTour: React.FC<OnboardingTourProps> = ({
         window.removeEventListener('resize', updatePosition);
     };
   }, [isOpen, currentStep, currentStepIndex]);
+
+  // Keyboard: trap Tab inside the tooltip and close on Escape. Bound to document
+  // (not the tooltip node) so a stray Tab still recovers focus even if it lands
+  // outside the tooltip, and Escape works from anywhere. We yield to any higher
+  // dialog layered on top (the consent gate the tour opens at the camera step) so
+  // we never steal its focus.
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const tooltip = tooltipRef.current;
+      if (!tooltip) return;
+      const active = document.activeElement as HTMLElement | null;
+      const activeDialog = active?.closest('[role="dialog"]');
+      if (activeDialog && activeDialog !== tooltip) return; // another modal owns focus
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab') return;
+      const items = (Array.from(
+        tooltip.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')
+      ) as HTMLElement[]).filter((el) => el.getClientRects().length > 0);
+      if (items.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey) {
+        if (active === first || active === tooltip || !tooltip.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !tooltip.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  // Move focus into the tooltip when it first appears and on every step change, so
+  // keyboard focus follows the tour and screen readers announce each step (the
+  // tooltip is a labelled role="dialog"). Guarded so a resize won't re-steal focus.
+  useEffect(() => {
+    if (!isOpen) {
+      focusedStepRef.current = null;
+      return;
+    }
+    if (!targetRect || focusedStepRef.current === currentStepIndex) return;
+    focusedStepRef.current = currentStepIndex;
+    tooltipRef.current?.focus({ preventScroll: true });
+  }, [isOpen, targetRect, currentStepIndex]);
 
   if (!isOpen || !targetRect) {
     return null;
@@ -108,21 +170,33 @@ const OnboardingTour: React.FC<OnboardingTourProps> = ({
         ref={tooltipRef}
         className={`tour-tooltip ${tooltipOnTop ? 'on-top' : 'on-bottom'}`}
         style={tooltipStyle}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tour-title"
+        aria-describedby="tour-content"
+        tabIndex={-1}
       >
-        <h4>{currentStep.title}</h4>
-        <p>{currentStep.content}</p>
+        <h4 id="tour-title">{currentStep.title}</h4>
+        {/* aria-live so each step's instructions are announced on Next/Prev, even
+            when focus is already inside the (already-open) dialog. */}
+        <p id="tour-content" aria-live="polite">{currentStep.content}</p>
         <div className="tour-navigation">
-          <button onClick={onClose} className="tour-skip-btn">{t('tourSkip', language)}</button>
+          <button type="button" onClick={onClose} className="tour-skip-btn">{t('tourSkip', language)}</button>
           <div className="tour-step-buttons">
             {currentStepIndex > 0 && (
-              <button onClick={onPrev} className="btn btn-secondary">{t('tourPrev', language)}</button>
+              <button type="button" onClick={onPrev} className="btn btn-secondary">{t('tourPrev', language)}</button>
             )}
-            <button onClick={onNext} className="btn btn-primary">
+            <button type="button" onClick={onNext} className="btn btn-primary">
               {currentStepIndex === steps.length - 1 ? t('tourFinish', language) : t('tourNext', language)}
             </button>
           </div>
         </div>
-        <div className="tour-step-counter">
+        <div
+          className="tour-step-counter"
+          aria-label={t('tourStepProgress', language)
+            .replace('{current}', String(currentStepIndex + 1))
+            .replace('{total}', String(steps.length))}
+        >
           {currentStepIndex + 1} / {steps.length}
         </div>
       </div>

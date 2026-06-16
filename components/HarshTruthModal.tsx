@@ -5,6 +5,7 @@ import type { Language, HarshTruthReport, MonthGuideReport, MonthGuideProgress }
 import { t } from '../lib/translations';
 import { ConsiderIcon, ShareIcon, DownloadIcon } from './icons';
 import SpeechPlayButton from './SpeechPlayButton';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 declare const jspdf: any;
 
@@ -47,6 +48,7 @@ const formatCountdown = (ms: number): string => {
 };
 
 const HarshTruthModal: React.FC<HarshTruthModalProps> = ({ reading, monthGuide, onRevealMonthGuide, isMonthGuideLoading, monthGuideError, monthGuideProgress, onCompleteMonthGuideDay, onSaveMonthGuideReflection, onClose, language }) => {
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
   const [isExporting, setIsExporting] = useState(false);
   const [celebration, setCelebration] = useState<string | null>(null);
   const [countdown, setCountdown] = useState('');
@@ -231,7 +233,9 @@ ${reading.actionable_advice}
         }
         @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slide-in-down-modal { from { opacity: 0; transform: translateY(-20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        
+        .modal-content-harsh :focus-visible { outline: 2px solid var(--gold-soft, #ecd7a4); outline-offset: 2px; }
+        .modal-content-harsh:focus { outline: none; } /* the container is only a programmatic focus target */
+
         .modal-header-harsh {
             display: flex;
             justify-content: space-between;
@@ -803,24 +807,32 @@ ${reading.actionable_advice}
             100% { opacity: 0; transform: translateY(85vh) rotate(540deg); }
         }
         @media (prefers-reduced-motion: reduce) {
+            .modal-overlay, .modal-content-harsh { animation: none; }
             .mg-node-active { animation: none; }
             .mg-confetti-piece { display: none; }
             .mg-celebrate-msg { animation-duration: 2.2s; }
         }
       `}</style>
       <div className="modal-overlay" onClick={onClose}>
-        <div className="modal-content-harsh" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="modal-content-harsh"
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="harsh-truth-title"
+          onClick={(e) => e.stopPropagation()}
+        >
           <div className="modal-header-harsh">
-            <h2>{t('harshTruthModalTitle', language)}</h2>
+            <h2 id="harsh-truth-title">{t('harshTruthModalTitle', language)}</h2>
              <div>
-                <button onClick={handleShare} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)' }}>
-                    <ShareIcon style={{width: '1.25rem', height: '1.25rem'}} />
+                <button type="button" onClick={handleShare} aria-label={t('ariaShare', language)} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)' }}>
+                    <ShareIcon aria-hidden="true" style={{width: '1.25rem', height: '1.25rem'}} />
                 </button>
-                <button onClick={handleExport} disabled={isExporting} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)' }}>
-                    <DownloadIcon style={{width: '1.25rem', height: '1.25rem'}} />
+                <button type="button" onClick={handleExport} disabled={isExporting} aria-label={t('ariaDownloadPdf', language)} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)' }}>
+                    <DownloadIcon aria-hidden="true" style={{width: '1.25rem', height: '1.25rem'}} />
                 </button>
-                <button onClick={onClose} className="btn-secondary" style={{padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}}>
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}>
+                <button type="button" onClick={onClose} aria-label={t('ariaClose', language)} className="btn-secondary" style={{padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}}>
+                  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>

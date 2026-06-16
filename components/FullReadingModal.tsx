@@ -3,6 +3,7 @@ import type { FullReadingJson, Language } from '../types';
 import { KeyStrengthsIcon, ConsiderIcon, PrivacyIcon, PracticalIcon, ShareIcon, DownloadIcon } from './icons';
 import { t } from '../lib/translations';
 import { registerPdfFont } from '../lib/pdfFont';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 declare const jspdf: any;
 
@@ -59,6 +60,7 @@ const FeatureDetailCard: React.FC<{ title: string; data: FullReadingJson['featur
 
 const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, language }) => {
     const [isExporting, setIsExporting] = useState(false);
+    const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
     const { features, synthesis } = report;
 
     const handleShare = async () => {
@@ -290,7 +292,11 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
         }
         @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slide-in-down-modal { from { opacity: 0; transform: translateY(-20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        
+
+        .modal-content :focus-visible { outline: 2px solid var(--gold-soft, #ecd7a4); outline-offset: 2px; }
+        .modal-content:focus { outline: none; } /* the container is only a programmatic focus target */
+        @media (prefers-reduced-motion: reduce) { .modal-overlay, .modal-content { animation: none; } }
+
         .modal-header {
             display: flex;
             justify-content: space-between;
@@ -337,19 +343,19 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
         .ethics-block { font-size: 0.875rem; color: var(--color-text-dimmer); line-height: 1.6; border-top: 1px solid var(--color-border); paddingTop: 1.5rem; }
       `}</style>
       <div className="modal-overlay" onClick={onClose}>
-        <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+        <div className="modal-content" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="full-reading-title" onClick={(e) => e.stopPropagation()}>
           <div className="modal-header">
-            <h2 style={{margin: 0}}>{t('frTitle', language)}</h2>
+            <h2 id="full-reading-title" style={{margin: 0}}>{t('frTitle', language)}</h2>
             <div style={{ display: 'flex', alignItems: 'center' }}>
-              <button onClick={handleShare} className="btn btn-secondary" style={{ marginRight: '1rem' }}>
-                  <ShareIcon style={{width: '1.25rem', height: '1.25rem'}} />
+              <button type="button" onClick={handleShare} aria-label={t('ariaShare', language)} className="btn btn-secondary" style={{ marginRight: '1rem' }}>
+                  <ShareIcon aria-hidden="true" style={{width: '1.25rem', height: '1.25rem'}} />
               </button>
               <button onClick={handleExport} disabled={isExporting} className="btn btn-secondary">
                   <DownloadIcon style={{width: '1.25rem', height: '1.25rem'}} />
                   {isExporting ? t('frExporting', language) : t('exportFullReading', language)}
               </button>
-              <button onClick={onClose} className="btn-secondary" style={{marginLeft: '1rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}}>
-                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}>
+              <button type="button" onClick={onClose} aria-label={t('ariaClose', language)} className="btn-secondary" style={{marginLeft: '1rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}}>
+                <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>

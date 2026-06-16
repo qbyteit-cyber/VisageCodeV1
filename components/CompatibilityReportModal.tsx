@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { Language, CompatibilityReport } from '../types';
 import { t } from '../lib/translations';
 import { IntuitiveIcon, KeyStrengthsIcon, ConsiderIcon, ShareIcon, DownloadIcon } from './icons';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 declare const jspdf: any;
 
@@ -23,6 +24,7 @@ const CompatibilityReportModal: React.FC<CompatibilityReportModalProps> = ({
   fullReportError
 }) => {
   const [isExporting, setIsExporting] = useState(false);
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
 
   const handleShare = async () => {
     if (navigator.share) {
@@ -119,7 +121,15 @@ const CompatibilityReportModal: React.FC<CompatibilityReportModalProps> = ({
           box-shadow: 0 18px 50px 0 rgba(0, 0, 0, 0.55), 0 12px 28px rgba(217, 178, 95, 0.12);
           animation: slide-in-down-modal 0.5s cubic-bezier(0.16, 1, 0.3, 1);
         }
-        
+        .modal-content-compat :focus-visible {
+          outline: 2px solid var(--gold-soft, #ecd7a4);
+          outline-offset: 2px;
+        }
+        .modal-content-compat:focus { outline: none; }
+        @media (prefers-reduced-motion: reduce) {
+          .modal-overlay, .modal-content-compat { animation: none; }
+        }
+
         .modal-header-compat {
             display: flex;
             justify-content: space-between;
@@ -188,18 +198,25 @@ const CompatibilityReportModal: React.FC<CompatibilityReportModalProps> = ({
         }
       `}</style>
       <div className="modal-overlay" onClick={onClose}>
-        <div className="modal-content-compat" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="modal-content-compat"
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="compatibility-report-title"
+          onClick={(e) => e.stopPropagation()}
+        >
           <div className="modal-header-compat">
-            <h2>{t('compatibilityReportTitle', language)}</h2>
+            <h2 id="compatibility-report-title">{t('compatibilityReportTitle', language)}</h2>
             <div>
-              <button onClick={handleShare} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none' }}>
-                  <ShareIcon style={{width: '1.25rem', height: '1.25rem'}} />
+              <button onClick={handleShare} type="button" aria-label={t('ariaShare', language)} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none' }}>
+                  <ShareIcon aria-hidden="true" style={{width: '1.25rem', height: '1.25rem'}} />
               </button>
-              <button onClick={handleExport} disabled={isExporting} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none' }}>
-                  <DownloadIcon style={{width: '1.25rem', height: '1.25rem'}} />
+              <button onClick={handleExport} disabled={isExporting} type="button" aria-label={t('ariaDownloadPdf', language)} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none' }}>
+                  <DownloadIcon aria-hidden="true" style={{width: '1.25rem', height: '1.25rem'}} />
               </button>
-              <button onClick={onClose} className="btn-secondary" style={{padding: '0.5rem', borderRadius: '99px', border: 'none'}}>
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+              <button onClick={onClose} type="button" aria-label={t('ariaClose', language)} className="btn-secondary" style={{padding: '0.5rem', borderRadius: '99px', border: 'none'}}>
+                  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
             </div>
           </div>
