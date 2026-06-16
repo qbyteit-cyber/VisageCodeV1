@@ -25,6 +25,7 @@ type TranslationKeys = {
   consentAgeLabel: string;
   consentContinue: string;
   consentCancel: string;
+  consentRequirementHint: string;
   consentFooterNote: string;
   cameraInitializing: string;
   cameraFrameFace: string;
@@ -159,6 +160,7 @@ type TranslationKeys = {
   tourPrev: string;
   tourFinish: string;
   tourSkip: string;
+  tourStepProgress: string;
   innerCommandModalTitle: string;
   reportRevealInnerCommandButton: string;
   reportGeneratingInnerCommand: string;
@@ -298,6 +300,8 @@ type TranslationKeys = {
   ariaMoreInfo: string;
   ariaMood: string;
   ariaClose: string;
+  ariaShare: string;
+  ariaDownloadPdf: string;
   ariaTakePicture: string;
 };
 
@@ -326,6 +330,7 @@ const translations: Record<Language, TranslationKeys> = {
     consentAgeLabel: "I confirm that I am 18 years of age or older.",
     consentContinue: "I consent — continue",
     consentCancel: "Cancel",
+    consentRequirementHint: "Confirm both boxes above to continue.",
     consentFooterNote: "You can withdraw consent at any time by clearing your data. Learn more:",
     cameraInitializing: "Initializing camera...",
     cameraFrameFace: "Frame your face in the outline.",
@@ -460,6 +465,7 @@ const translations: Record<Language, TranslationKeys> = {
     tourPrev: "Prev",
     tourFinish: "Finish",
     tourSkip: "Skip Tour",
+    tourStepProgress: "Step {current} of {total}",
     innerCommandModalTitle: "The Inner Command",
     reportRevealInnerCommandButton: "Reveal Blunt Masters Reading",
     reportGeneratingInnerCommand: "Revealing Command...",
@@ -589,6 +595,8 @@ const translations: Record<Language, TranslationKeys> = {
     ariaMoreInfo: "More info about {name}",
     ariaMood: "Mood",
     ariaClose: "Close",
+    ariaShare: "Share",
+    ariaDownloadPdf: "Download PDF",
     ariaTakePicture: "Take picture",
   },
   ro: {
@@ -615,6 +623,7 @@ const translations: Record<Language, TranslationKeys> = {
     consentAgeLabel: "Confirm că am 18 ani sau mai mult.",
     consentContinue: "Sunt de acord — continuă",
     consentCancel: "Anulează",
+    consentRequirementHint: "Confirmă ambele casete de mai sus pentru a continua.",
     consentFooterNote: "Îți poți retrage consimțământul oricând prin ștergerea datelor tale. Află mai multe:",
     cameraInitializing: "Se inițializează camera...",
     cameraFrameFace: "Încadrează-ți fața în contur.",
@@ -749,6 +758,7 @@ const translations: Record<Language, TranslationKeys> = {
     tourPrev: "Anterior",
     tourFinish: "Termină",
     tourSkip: "Sari peste tur",
+    tourStepProgress: "Pasul {current} din {total}",
     innerCommandModalTitle: "Comanda Interioară",
     reportRevealInnerCommandButton: "Dezvăluie Citirea Maestrului Direct",
     reportGeneratingInnerCommand: "Se dezvăluie comanda...",
@@ -878,6 +888,8 @@ const translations: Record<Language, TranslationKeys> = {
     ariaMoreInfo: "Mai multe despre {name}",
     ariaMood: "Dispoziție",
     ariaClose: "Închide",
+    ariaShare: "Distribuie",
+    ariaDownloadPdf: "Descarcă PDF",
     ariaTakePicture: "Fă o poză",
   },
   de: { // Note: German translations for new tour keys are illustrative
@@ -904,6 +916,7 @@ const translations: Record<Language, TranslationKeys> = {
     consentAgeLabel: "Ich bestätige, dass ich 18 Jahre oder älter bin.",
     consentContinue: "Ich willige ein — weiter",
     consentCancel: "Abbrechen",
+    consentRequirementHint: "Bestätige beide Felder oben, um fortzufahren.",
     consentFooterNote: "Du kannst deine Einwilligung jederzeit widerrufen, indem du deine Daten löschst. Mehr erfahren:",
     cameraInitializing: "Kamera wird initialisiert...",
     cameraFrameFace: "Rahme dein Gesicht in der Kontur ein.",
@@ -1038,6 +1051,7 @@ const translations: Record<Language, TranslationKeys> = {
     tourPrev: "Zurück",
     tourFinish: "Fertig",
     tourSkip: "Tour überspringen",
+    tourStepProgress: "Schritt {current} von {total}",
     innerCommandModalTitle: "Der innere Befehl",
     reportRevealInnerCommandButton: "Lesung des Direkten Meisters enthüllen",
     reportGeneratingInnerCommand: "Befehl wird enthüllt...",
@@ -1167,6 +1181,8 @@ const translations: Record<Language, TranslationKeys> = {
     ariaMoreInfo: "Mehr über {name}",
     ariaMood: "Stimmung",
     ariaClose: "Schließen",
+    ariaShare: "Teilen",
+    ariaDownloadPdf: "PDF herunterladen",
     ariaTakePicture: "Foto aufnehmen",
   },
   hi: { // Note: Hindi translations for new tour keys are illustrative
@@ -1193,6 +1209,7 @@ const translations: Record<Language, TranslationKeys> = {
     consentAgeLabel: "मैं पुष्टि करता/करती हूँ कि मेरी आयु 18 वर्ष या उससे अधिक है।",
     consentContinue: "मैं सहमत हूँ — जारी रखें",
     consentCancel: "रद्द करें",
+    consentRequirementHint: "जारी रखने के लिए ऊपर दिए गए दोनों बॉक्स की पुष्टि करें।",
     consentFooterNote: "आप अपना डेटा साफ़ करके किसी भी समय सहमति वापस ले सकते हैं। और जानें:",
     cameraInitializing: "कैमरा शुरू हो रहा है...",
     cameraFrameFace: "अपने चेहरे को आउटलाइन में फ्रेम करें।",
@@ -1327,6 +1344,7 @@ const translations: Record<Language, TranslationKeys> = {
     tourPrev: "पिछला",
     tourFinish: "समाप्त",
     tourSkip: "टूर छोड़ें",
+    tourStepProgress: "चरण {current} / {total}",
     innerCommandModalTitle: "आंतरिक आदेश",
     reportRevealInnerCommandButton: "स्पष्टवादी गुरु की रीडिंग प्रकट करें",
     reportGeneratingInnerCommand: "आदेश प्रकट हो रहा है...",
@@ -1456,6 +1474,8 @@ const translations: Record<Language, TranslationKeys> = {
     ariaMoreInfo: "{name} के बारे में अधिक जानकारी",
     ariaMood: "मनोदशा",
     ariaClose: "बंद करें",
+    ariaShare: "साझा करें",
+    ariaDownloadPdf: "PDF डाउनलोड करें",
     ariaTakePicture: "फ़ोटो लें",
   },
 };

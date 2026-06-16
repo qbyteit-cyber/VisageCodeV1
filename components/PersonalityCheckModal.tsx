@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { Language } from '../types';
 import { t } from '../lib/translations';
 import { ALL_ITEM_KEYS, SECTIONS } from '../lib/personalityCheck';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface PersonalityCheckModalProps {
   initialAnswers?: number[];
@@ -18,6 +19,7 @@ const PersonalityCheckModal: React.FC<PersonalityCheckModalProps> = ({
   onSubmit,
   language,
 }) => {
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
   const [answers, setAnswers] = useState<(number | undefined)[]>(
     () => {
       // Pre-fill from previous answers when present, extending to the current
@@ -189,13 +191,25 @@ const PersonalityCheckModal: React.FC<PersonalityCheckModalProps> = ({
           transition: transform 140ms ease, box-shadow 180ms ease, filter 140ms ease;
         }
         .pc-submit:hover { transform: translateY(-1px); box-shadow: 0 18px 42px rgba(217, 178, 95, 0.4); filter: brightness(1.02); }
+        .pc-content :focus-visible { outline: 2px solid var(--gold-soft, #ecd7a4); outline-offset: 2px; }
+        .pc-content:focus { outline: none; }
+        @media (prefers-reduced-motion: reduce) {
+          .pc-overlay, .pc-content { animation: none; }
+        }
       `}</style>
       <div className="pc-overlay" onClick={onClose}>
-        <div className="pc-content" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="pc-content"
+          onClick={(e) => e.stopPropagation()}
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="personality-check-title"
+        >
           <div className="pc-header">
-            <h2>{t('personalityCheckModalTitle', language)}</h2>
-            <button onClick={onClose} className="pc-close" aria-label={t('ariaClose', language)}>
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{ width: '1.25rem', height: '1.25rem' }}>
+            <h2 id="personality-check-title">{t('personalityCheckModalTitle', language)}</h2>
+            <button type="button" onClick={onClose} className="pc-close" aria-label={t('ariaClose', language)}>
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{ width: '1.25rem', height: '1.25rem' }}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>

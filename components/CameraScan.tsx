@@ -287,7 +287,7 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
            background: rgba(217, 178, 95, 0.25);
         }
       `}</style>
-      <h2 data-tour-id="camera-feedback" style={{ color: 'var(--accent-primary)', marginBottom: '0.5rem', minHeight: '2.4rem' }}>
+      <h2 data-tour-id="camera-feedback" aria-live="assertive" aria-atomic="true" style={{ color: 'var(--accent-primary)', marginBottom: '0.5rem', minHeight: '2.4rem' }}>
         {feedbackMessage}
       </h2>
       

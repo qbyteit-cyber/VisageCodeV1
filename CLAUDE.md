@@ -121,3 +121,20 @@ No server-side storage and no auth.
 - The 1-Month Guide prompt has **hard safety rules** — only safe, legal, healthy, low-risk actions; no self-harm, no risky confrontations, no substances; rewards must be wholesome; this is self-improvement, not therapy/medical advice.
 - The `extractFacialTraits` prompt **explicitly bans** demographic inference (ethnicity, age, gender, origin).
 - For the Life Map personality scores: each score must carry an `evidence` field citing the 1–2 specific face traits that drove it.
+
+## Design Context
+
+Design intent and the visual system are documented for the [impeccable](https://github.com/pbakaus/impeccable) skill. **Read these before changing UI, styling, or copy:**
+
+- **`PRODUCT.md`** — strategic: register (`product`), users, purpose, brand personality (*mystical · premium · knowing*), anti-references, design principles, accessibility (WCAG 2.1 AA + reduced-motion).
+- **`DESIGN.md`** — visual system: Creative North Star **"The Obsidian Mirror"**. Cosmic-dark ground (`#050710` → `#0a1021`), one carrying accent **Oracle Gold** (`#d9b25f`), Cinzel (display) + Montserrat (body), depth by glow + frosted glass (not hard shadows). Includes token frontmatter and binding rules.
+- **`.impeccable/design.json`** — machine-readable sidecar (tonal ramps, shadow/motion tokens, component snippets) the impeccable live panel renders.
+
+**Load-bearing rules from DESIGN.md:**
+- *The One Metal Rule* — gold is the only decorative accent; the legacy `--accent-neon-pink/violet/blue` tokens are aliased to gold on purpose. Alert Coral (`#f87171`) is the only sanctioned non-gold color, danger-only.
+- *The Gilded Heading* — gradient-fill text (`background-clip: text`) is allowed **only** on headings (h1–h3); it is banned everywhere else.
+- *The Cinzel-Is-For-Ceremony Rule* — Cinzel sets headings only; UI labels, buttons, fields, and data are Montserrat.
+- *The Glow-Not-Box Rule* — convey elevation with gold halo + backdrop blur, never hard black drop-shadows; don't nest glass panels.
+- Honor `prefers-reduced-motion` for the shader background, shine-sweep, entrances, and confetti.
+
+Use impeccable from **within this `VisagecodeV2/` directory** (not the parent `G:\VisageCode`) so it resolves these files. Live mode is pre-configured in `.impeccable/live/config.json`.

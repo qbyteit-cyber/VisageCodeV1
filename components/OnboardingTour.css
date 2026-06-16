@@ -100,3 +100,25 @@
   padding: 0.2rem 0.5rem;
   border-radius: 99px;
 }
+
+/* Perceivable keyboard focus on the tour controls; the tooltip itself is only a
+   programmatic focus target (it receives focus per step), so it shows no ring. */
+.tour-tooltip :focus-visible {
+  outline: 2px solid var(--gold-soft, #ecd7a4);
+  outline-offset: 2px;
+}
+.tour-tooltip:focus {
+  outline: none;
+}
+
+/* Motion sensitivity: drop the tour's entrance/positioning motion. */
+@media (prefers-reduced-motion: reduce) {
+  .tour-overlay,
+  .tour-tooltip {
+    animation: none;
+  }
+  .tour-highlight,
+  .tour-tooltip {
+    transition: none;
+  }
+}

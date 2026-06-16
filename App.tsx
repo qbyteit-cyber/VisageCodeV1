@@ -734,7 +734,7 @@ const App: React.FC = () => {
   const renderWithFallback = (node: React.ReactNode, message?: string) => (
     <Suspense
       fallback={
-        <div className="screen-center">
+        <div className="screen-center" role="status" aria-live="polite" aria-busy="true">
           <LoadingSpinner />
           {message && <p style={{ marginTop: '0.75rem', color: 'var(--color-text-dim)' }}>{message}</p>}
         </div>
@@ -760,7 +760,7 @@ const App: React.FC = () => {
       case AppState.Analyzing:
       case AppState.CompatibilityAnalyzing:
         return (
-          <div className="screen-center">
+          <div className="screen-center" role="status" aria-live="polite" aria-busy="true">
             <LoadingSpinner />
             <h2 style={{ marginTop: '1.5rem', color: 'var(--accent-primary)' }}>
               {t('analyzingTitle', language)}
@@ -846,7 +846,7 @@ const App: React.FC = () => {
         );
       case AppState.Error:
         return (
-          <div className="screen-center" style={{ padding: '2rem' }}>
+          <div className="screen-center" style={{ padding: '2rem' }} role="alert">
             <FaceIcon style={{ width: '5rem', height: '5rem', color: '#F87171', marginBottom: '1rem' }} />
             <h2 style={{ color: '#F87171', marginBottom: '0.5rem' }}>{t('errorTitle', language)}</h2>
             <p style={{ color: 'var(--color-text)', marginBottom: '2rem', maxWidth: '450px' }}>{error}</p>
@@ -899,7 +899,10 @@ const App: React.FC = () => {
   return (
     <>
       <div className="app-container">
-        <main>
+        {/* While the mandatory consent gate is open, make the rest of the app inert
+            so screen-reader virtual-cursor / Tab can't wander behind it (aria-modal
+            alone doesn't guarantee this). */}
+        <main inert={pendingConsentAction ? true : undefined}>
           {renderContent()}
         </main>
         <OnboardingTour

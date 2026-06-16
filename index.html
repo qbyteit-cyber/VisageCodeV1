@@ -289,6 +289,27 @@
         85% { transform: translateX(140%); }
         100% { transform: translateX(140%); }
       }
+
+      /* Accessibility: honor reduced-motion globally. Neutralizes every animation and
+         transition app-wide — the infinite shine-sweep, the selfie aura-spin, the
+         entrance fades, the loading spinner — so stillness is the resting state. */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+        .shine-text::after { animation: none !important; }
+      }
+
+      /* Global keyboard focus ring — gold, visible on the cosmic-dark ground. Covers
+         the base screens (welcome, results, history, camera, error); modals add their
+         own scoped rings. :where() keeps specificity 0 so components can still override. */
+      :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+        outline: 2px solid var(--gold-soft, #ecd7a4);
+        outline-offset: 2px;
+      }
     </style>
   <script type="importmap">
 {
