@@ -279,7 +279,7 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
           animation: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .modal-content {
-          background: rgba(25, 18, 51, 0.6);
+          background: var(--modal-bg);
           border: 1px solid rgba(255, 255, 255, 0.1);
           border-radius: 1.25rem;
           padding: 2rem;
