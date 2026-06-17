@@ -20,3 +20,6 @@ npm-debug.log*
 
 # Vercel
 .vercel/
+
+# Brainstorm visual-companion session state
+.superpowers/

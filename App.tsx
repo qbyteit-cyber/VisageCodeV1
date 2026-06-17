@@ -848,7 +848,7 @@ const App: React.FC = () => {
         return (
           <div className="screen-center" style={{ padding: '2rem' }} role="alert">
             <FaceIcon style={{ width: '5rem', height: '5rem', color: '#F87171', marginBottom: '1rem' }} />
-            <h2 style={{ color: '#F87171', marginBottom: '0.5rem' }}>{t('errorTitle', language)}</h2>
+            <h2 className="heading-plain" style={{ color: '#F87171', marginBottom: '0.5rem' }}>{t('errorTitle', language)}</h2>
             <p style={{ color: 'var(--color-text)', marginBottom: '2rem', maxWidth: '450px' }}>{error}</p>
             <button
               onClick={handleReset}

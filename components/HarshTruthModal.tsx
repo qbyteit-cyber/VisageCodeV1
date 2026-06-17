@@ -220,8 +220,8 @@ ${reading.actionable_advice}
           animation: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .modal-content-harsh {
-          background: radial-gradient(ellipse at top, #3a1d2f 0%, var(--color-bg) 70%);
-          border: 1px solid rgba(248, 113, 113, 0.2);
+          background: var(--modal-bg);
+          border: 1px solid var(--border-subtle);
           border-radius: 1.25rem;
           padding: 2rem;
           width: 100%;
@@ -240,13 +240,13 @@ ${reading.actionable_advice}
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid rgba(248, 113, 113, 0.2);
+            border-bottom: 1px solid var(--border-subtle);
             padding-bottom: 1rem;
             margin-bottom: 1.5rem;
         }
         .modal-header-harsh h2 {
-            color: #f87171; /* A reddish color for "harsh" theme */
-            text-shadow: 0 0 10px rgba(248, 113, 113, 0.5);
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(217, 178, 95, 0.45);
             margin: 0;
         }
         
@@ -254,12 +254,12 @@ ${reading.actionable_advice}
             margin-bottom: 2rem;
         }
         .reading-section h3 {
-            color: #f87171;
+            color: var(--gold);
             margin: 0 0 0.75rem 0;
             font-size: 1rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            border-bottom: 1px solid rgba(248, 113, 113, 0.2);
+            border-bottom: 1px solid var(--border-subtle);
             padding-bottom: 0.5rem;
         }
         .reading-section p {
@@ -274,17 +274,17 @@ ${reading.actionable_advice}
             color: var(--color-text) !important;
         }
         .advice-text {
-            background: rgba(248, 113, 113, 0.1);
-            border-left: 3px solid #f87171;
+            background: var(--chip-bg);
+            border: 1px solid var(--border-subtle);
             padding: 1rem;
-            border-radius: 0 0.5rem 0.5rem 0;
+            border-radius: 0.5rem;
         }
 
         .disclaimer-block {
             font-size: 0.875rem; 
             color: var(--color-text-dimmer); 
             line-height: 1.6; 
-            border-top: 1px solid rgba(248, 113, 113, 0.2); 
+            border-top: 1px solid var(--border-subtle);
             padding-top: 1.5rem; 
             margin-top: 1.5rem;
             display: flex;
@@ -408,7 +408,7 @@ ${reading.actionable_advice}
             color: var(--accent-primary);
         }
         .mg-label.mg-reward {
-            color: #7fd18c;
+            color: var(--accent-positive);
         }
         .month-guide-task .mg-why {
             color: var(--color-text-dimmer) !important;
@@ -449,9 +449,9 @@ ${reading.actionable_advice}
             border-radius: 999px;
         }
         .mg-badge-done {
-            background: rgba(127, 209, 140, 0.15);
-            color: #7fd18c;
-            border: 1px solid rgba(127, 209, 140, 0.4);
+            background: var(--accent-positive-bg);
+            color: var(--accent-positive);
+            border: 1px solid var(--accent-positive-border);
         }
         .mg-badge-locked {
             background: rgba(255, 255, 255, 0.04);
@@ -500,7 +500,7 @@ ${reading.actionable_advice}
             filter: brightness(1.02);
         }
         .month-guide-allcomplete {
-            color: #7fd18c !important;
+            color: var(--accent-positive) !important;
             font-size: 1.1rem !important;
             font-weight: 700;
             text-align: center;
@@ -563,14 +563,14 @@ ${reading.actionable_advice}
             box-shadow: 0 0 0 1px rgba(217, 178, 95, 0.12), 0 12px 32px rgba(0, 0, 0, 0.4);
         }
         .mg-hero-waiting, .mg-hero-complete {
-            background: rgba(127, 209, 140, 0.08);
-            border: 1px solid rgba(127, 209, 140, 0.35);
+            background: var(--accent-positive-bg);
+            border: 1px solid var(--accent-positive-border);
             text-align: center;
         }
         .mg-hero-reflect {
-            background: radial-gradient(circle at 20% 0%, rgba(127, 209, 140, 0.12), rgba(8, 12, 24, 0.8) 70%);
-            border: 1px solid rgba(127, 209, 140, 0.45);
-            box-shadow: 0 0 0 1px rgba(127, 209, 140, 0.1), 0 12px 28px rgba(0, 0, 0, 0.35);
+            background: radial-gradient(circle at 20% 0%, var(--accent-positive-bg), rgba(8, 12, 24, 0.8) 70%);
+            border: 1px solid var(--accent-positive-border);
+            box-shadow: 0 0 0 1px var(--accent-positive-bg), 0 12px 28px rgba(0, 0, 0, 0.35);
         }
         .mg-mood-anchors {
             display: flex;
@@ -752,9 +752,9 @@ ${reading.actionable_advice}
             border: 1.5px solid rgba(5, 7, 16, 0.95);
             pointer-events: none;
         }
-        .mg-node-mood-high { background: #7fd18c; }
-        .mg-node-mood-mid  { background: var(--gold); }
-        .mg-node-mood-low  { background: #f87171; }
+        .mg-node-mood-high { background: var(--mood-high); }
+        .mg-node-mood-mid  { background: var(--mood-mid); }
+        .mg-node-mood-low  { background: var(--mood-low); }
         .mg-constellation-focus {
             display: block;
             margin-top: 0.45rem;
@@ -1017,7 +1017,7 @@ ${reading.actionable_advice}
                 style={{
                   left: `${(i / 18) * 100}%`,
                   animationDelay: `${(i % 6) * 0.05}s`,
-                  background: i % 3 === 0 ? 'var(--gold)' : i % 3 === 1 ? '#f2e3bd' : '#7fd18c',
+                  background: i % 3 === 0 ? 'var(--gold)' : i % 3 === 1 ? '#f2e3bd' : 'var(--gold-soft)',
                 }}
               />
             ))}

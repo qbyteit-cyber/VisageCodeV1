@@ -126,8 +126,8 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
           padding: 1rem; animation: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .modal-content-command {
-          background: radial-gradient(ellipse at top, #1e1b4b 0%, var(--color-bg) 70%);
-          border: 1px solid rgba(99, 102, 241, 0.3);
+          background: var(--modal-bg-command);
+          border: 1px solid var(--modal-border-command);
           border-radius: 1.25rem; padding: 2rem; width: 100%; max-width: 42rem;
           max-height: 90vh; overflow-y: auto;
           box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
@@ -141,12 +141,15 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
 
         .modal-header-command {
             display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid rgba(99, 102, 241, 0.3);
+            border-bottom: 1px solid var(--modal-border-command);
             padding-bottom: 1rem; margin-bottom: 1.5rem;
         }
         .modal-header-command h2 {
-            color: #a5b4fc;
-            text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+            color: var(--gold);
+            background: none;
+            -webkit-text-fill-color: currentColor;
+            letter-spacing: 0.22em;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
             margin: 0;
         }
         .modal-body-command {
@@ -207,10 +210,10 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
           text-shadow: 0 0 18px rgba(217, 178, 95, 0.45);
         }
         .ic-mandate {
-          border-left: 3px solid var(--accent-primary);
-          padding: 0.8rem 0 0.8rem 1.1rem;
-          background: linear-gradient(90deg, rgba(217, 178, 95, 0.09), transparent 75%);
-          border-radius: 0 0.5rem 0.5rem 0;
+          border: 1px solid var(--border-strong);
+          padding: 0.9rem 1.1rem;
+          background: linear-gradient(135deg, rgba(217, 178, 95, 0.10), transparent 70%);
+          border-radius: var(--radius-lg);
           margin-top: 1.8rem;
         }
         .ic-mandate .ic-body {

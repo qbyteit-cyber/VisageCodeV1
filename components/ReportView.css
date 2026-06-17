@@ -305,24 +305,24 @@
 }
 
 .chip-skill {
-  background: rgba(212, 175, 55, 0.12);
-  border-color: rgba(212, 175, 55, 0.4);
+  background: rgba(217, 178, 95, 0.12);
+  border-color: rgba(217, 178, 95, 0.4);
 }
 
 .chip-job {
-  background: rgba(212, 175, 55, 0.08);
-  border-color: rgba(212, 175, 55, 0.28);
+  background: rgba(217, 178, 95, 0.08);
+  border-color: rgba(217, 178, 95, 0.28);
   color: var(--color-text-dim);
 }
 
 .match-badge {
-  background: radial-gradient(circle at 0 0, rgba(255, 122, 217, 0.24), rgba(11, 8, 40, 0.98));
+  background: radial-gradient(circle at 0 0, rgba(217, 178, 95, 0.24), var(--card-glass-strong));
   border-radius: 999px;
   border: 1px solid rgba(255, 255, 255, 0.3);
   color: var(--color-text);
   font-size: 0.75rem;
   padding: 4px 10px;
-  box-shadow: 0 0 14px rgba(255, 122, 217, 0.5);
+  box-shadow: 0 0 14px rgba(217, 178, 95, 0.45);
 }
 
 /* Career Paths Card */
@@ -469,7 +469,7 @@
   width: 100%;
   height: 180px;
   border-radius: 1.125rem;
-  background: linear-gradient(135deg, #080b15 0%, #0f1424 100%);
+  background: linear-gradient(135deg, #080c18 0%, #0a1021 100%);
   background-size: cover;
   background-position: center;
 }
@@ -639,7 +639,7 @@
   font-family: var(--font-body);
   font-size: 1rem;
   line-height: 1.7;
-  color: #e0e0e0;
+  color: var(--color-text);
 }
 
 .lf-card-header {
@@ -724,15 +724,15 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #7fd18c;
-  background: rgba(127, 209, 140, 0.12);
-  border: 1px solid rgba(127, 209, 140, 0.4);
+  color: var(--accent-positive);
+  background: var(--accent-positive-bg);
+  border: 1px solid var(--accent-positive-border);
   border-radius: 999px;
   padding: 0.18rem 0.55rem;
   white-space: nowrap;
 }
 .pc-refined-dot {
-  color: #7fd18c;
+  color: var(--accent-positive);
   font-size: 1.3rem;
   line-height: 1;
   margin-left: 0.25rem;
@@ -767,12 +767,12 @@
   white-space: nowrap;
 }
 .pc-delta-up {
-  background: rgba(127, 209, 140, 0.18);
-  color: #7fd18c;
-  border: 1px solid rgba(127, 209, 140, 0.45);
+  background: var(--accent-positive-bg);
+  color: var(--accent-positive);
+  border: 1px solid var(--accent-positive-border);
 }
 .pc-delta-down {
-  background: rgba(248, 113, 113, 0.16);
-  color: #f87171;
-  border: 1px solid rgba(248, 113, 113, 0.45);
+  background: var(--delta-down-bg);
+  color: var(--delta-down);
+  border: 1px solid var(--delta-down-border);
 }

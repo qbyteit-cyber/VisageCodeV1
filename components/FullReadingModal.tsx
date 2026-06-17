@@ -279,7 +279,7 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
           animation: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .modal-content {
-          background: rgba(25, 18, 51, 0.6);
+          background: var(--modal-bg);
           border: 1px solid rgba(255, 255, 255, 0.1);
           border-radius: 1.25rem;
           padding: 2rem;
@@ -321,8 +321,8 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
         .detail-item ul { padding-left: 1.25rem; }
         
         .detail-item.detail-item-alferasa {
-            background-color: rgba(173, 137, 255, 0.1);
-            border: 1px solid rgba(173, 137, 255, 0.2);
+            background-color: var(--chip-bg);
+            border: 1px solid var(--border-subtle);
             padding: 0.75rem;
             border-radius: 0.5rem;
         }
@@ -375,17 +375,17 @@ const FullReadingModal: React.FC<FullReadingModalProps> = ({ report, onClose, la
                 <div className="synthesis-grid">
                     <div className="synthesis-card">
                          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
-                            <KeyStrengthsIcon className="icon" style={{color: '#86efac'}} />
+                            <KeyStrengthsIcon className="icon" style={{color: 'var(--accent-positive)'}} />
                             <h4 style={{margin: 0}}>{t('frCoreStrengths', language)}</h4>
                         </div>
-                         <ul>{synthesis.strengths.map(s => <li key={s}><span style={{color: '#86efac', marginRight: '0.5rem'}}>✓</span><span>{s}</span></li>)}</ul>
+                         <ul>{synthesis.strengths.map(s => <li key={s}><span style={{color: 'var(--accent-positive)', marginRight: '0.5rem'}}>✓</span><span>{s}</span></li>)}</ul>
                     </div>
                      <div className="synthesis-card">
                          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
-                            <ConsiderIcon className="icon" style={{color: '#f87171'}} />
+                            <ConsiderIcon className="icon" style={{color: 'var(--gold-deep)'}} />
                             <h4 style={{margin: 0}}>{t('frBlindSpots', language)}</h4>
                         </div>
-                         <ul>{synthesis.blind_spots.map(s => <li key={s}><span style={{color: '#f87171', marginRight: '0.5rem'}}>!</span><span>{s}</span></li>)}</ul>
+                         <ul>{synthesis.blind_spots.map(s => <li key={s}><span style={{color: 'var(--gold-deep)', marginRight: '0.5rem'}}>!</span><span>{s}</span></li>)}</ul>
                     </div>
                     <div className="synthesis-card" style={{gridColumn: '1 / -1'}}>
                          <div style={{ display: 'flex', alignItems: 'center', marginBottom: '1rem' }}>
