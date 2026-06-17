@@ -153,7 +153,7 @@ const DeveloperDocsModal: React.FC<DeveloperDocsModalProps> = ({ onClose }) => {
         .docs-body li { margin-bottom: 0.5rem; }
         .docs-body strong { color: var(--color-text); font-weight: 600; }
         .docs-body .inline-code {
-          background-color: rgba(173, 137, 255, 0.15);
+          background-color: var(--chip-bg);
           color: var(--accent-primary);
           padding: 0.15em 0.3em;
           border-radius: 4px;
@@ -161,11 +161,11 @@ const DeveloperDocsModal: React.FC<DeveloperDocsModalProps> = ({ onClose }) => {
           font-size: 0.9em;
         }
         .docs-body pre {
-          background-color: #1a1a2e;
+          background-color: var(--card-glass);
           padding: 1rem;
           border-radius: 0.5rem;
           overflow-x: auto;
-          border: 1px solid rgba(173, 137, 255, 0.2);
+          border: 1px solid var(--border-subtle);
         }
         .docs-body .code-block {
           font-family: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', monospace;
