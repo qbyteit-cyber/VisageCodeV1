@@ -233,7 +233,7 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
     return (
       <div className="screen-center" style={{ padding: '1rem' }}>
         <FaceIcon style={{ width: '5rem', height: '5rem', color: '#F87171', marginBottom: '1rem' }} />
-        <h2 style={{ color: '#F87171', marginBottom: '0.5rem' }}>{t('cameraErrorTitle', language)}</h2>
+        <h2 className="heading-plain" style={{ color: '#F87171', marginBottom: '0.5rem' }}>{t('cameraErrorTitle', language)}</h2>
         <p style={{ color: 'var(--color-text)', maxWidth: '450px' }}>{error}</p>
         <button onClick={onBack} className="btn btn-primary" style={{ marginTop: '2rem' }}>{t('goBack', language)}</button>
       </div>
