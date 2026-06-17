@@ -393,6 +393,10 @@ const ReportView: React.FC<ReportViewProps> = ({
             </button>
             <button onClick={onBackToHome} className="btn btn-secondary">{t('reportBackToHome', language)}</button>
         </div>
+        <div className="report-footnotes">
+          <p className="report-share-note">{t('sharePrivacyNote', language)}</p>
+          <p className="report-disclaimer">{t('reportDisclaimer', language)}</p>
+        </div>
         {activeTooltip && (
             <InfoTooltip
                 title={activeTooltip}
