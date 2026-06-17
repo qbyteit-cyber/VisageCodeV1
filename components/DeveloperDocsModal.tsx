@@ -170,7 +170,7 @@ const DeveloperDocsModal: React.FC<DeveloperDocsModalProps> = ({ onClose }) => {
         .docs-body .code-block {
           font-family: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', monospace;
           font-size: 0.875rem;
-          color: #e0e0e0;
+          color: var(--color-text);
         }
         .modal-content-docs :focus-visible {
           outline: 2px solid var(--gold-soft, #ecd7a4);
