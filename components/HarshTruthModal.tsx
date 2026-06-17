@@ -220,8 +220,8 @@ ${reading.actionable_advice}
           animation: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .modal-content-harsh {
-          background: radial-gradient(ellipse at top, #3a1d2f 0%, var(--color-bg) 70%);
-          border: 1px solid rgba(248, 113, 113, 0.2);
+          background: var(--modal-bg);
+          border: 1px solid var(--border-subtle);
           border-radius: 1.25rem;
           padding: 2rem;
           width: 100%;
@@ -240,13 +240,13 @@ ${reading.actionable_advice}
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid rgba(248, 113, 113, 0.2);
+            border-bottom: 1px solid var(--border-subtle);
             padding-bottom: 1rem;
             margin-bottom: 1.5rem;
         }
         .modal-header-harsh h2 {
-            color: #f87171; /* A reddish color for "harsh" theme */
-            text-shadow: 0 0 10px rgba(248, 113, 113, 0.5);
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(217, 178, 95, 0.45);
             margin: 0;
         }
         
@@ -254,12 +254,12 @@ ${reading.actionable_advice}
             margin-bottom: 2rem;
         }
         .reading-section h3 {
-            color: #f87171;
+            color: var(--gold);
             margin: 0 0 0.75rem 0;
             font-size: 1rem;
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            border-bottom: 1px solid rgba(248, 113, 113, 0.2);
+            border-bottom: 1px solid var(--border-subtle);
             padding-bottom: 0.5rem;
         }
         .reading-section p {
@@ -284,7 +284,7 @@ ${reading.actionable_advice}
             font-size: 0.875rem; 
             color: var(--color-text-dimmer); 
             line-height: 1.6; 
-            border-top: 1px solid rgba(248, 113, 113, 0.2); 
+            border-top: 1px solid var(--border-subtle);
             padding-top: 1.5rem; 
             margin-top: 1.5rem;
             display: flex;
