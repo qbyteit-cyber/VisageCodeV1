@@ -148,7 +148,7 @@ const CareerReadingModal: React.FC<CareerReadingModalProps> = ({ report, snapsho
           padding: 1rem; animation: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .modal-content-career {
-          background: rgba(25, 18, 51, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 1.25rem;
+          background: var(--modal-bg); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 1.25rem;
           padding: 2rem; width: 100%; max-width: 48rem; max-height: 90vh; overflow-y: auto;
           box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37); animation: slide-in-down-modal 0.5s cubic-bezier(0.16, 1, 0.3, 1);
         }

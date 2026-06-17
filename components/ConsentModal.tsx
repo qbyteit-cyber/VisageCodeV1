@@ -51,7 +51,7 @@ const ConsentModal: React.FC<ConsentModalProps> = ({ language, onConsent, onCanc
           animation: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .consent-card {
-          background: rgba(25, 18, 51, 0.85);
+          background: var(--modal-bg);
           border: 1px solid rgba(255, 255, 255, 0.12);
           border-radius: 1.25rem;
           padding: 2rem;

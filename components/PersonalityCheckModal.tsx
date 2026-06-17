@@ -67,7 +67,7 @@ const PersonalityCheckModal: React.FC<PersonalityCheckModalProps> = ({
         }
         @keyframes pc-fade-in { from { opacity: 0; } to { opacity: 1; } }
         .pc-content {
-          background: radial-gradient(ellipse at top, #1a1730 0%, var(--color-bg) 70%);
+          background: radial-gradient(ellipse at top, #0b0d16 0%, var(--color-bg) 70%);
           border: 1px solid rgba(217, 178, 95, 0.35);
           border-radius: 1.25rem;
           width: 100%; max-width: 38rem;
