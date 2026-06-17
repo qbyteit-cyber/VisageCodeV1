@@ -18,7 +18,7 @@ There are **no test, lint, or format scripts** defined. Don't invent commands �
 
 ## Environment
 
-- `API_KEY` — **NVIDIA NIM API key** (an `nvapi-…` token). Read **server-side only** via `process.env.API_KEY` in `api/generate.ts` (the env var name is `API_KEY` — kept from the old Gemini setup to avoid Vercel reconfig). The client never sees it — `geminiService.ts` calls the serverless function, which holds the key. Keep it that way: never expose the key to the Vite client bundle.
+- `API_KEY` — **Google Gemini API key**. Read **server-side only** via `process.env.API_KEY` in `api/generate.ts` (consumed by `getGeminiClient()`). The env var is intentionally named `API_KEY` (not `GEMINI_API_KEY`) — kept stable across backend swaps to avoid Vercel reconfig. The client never sees it — `geminiService.ts` calls the serverless function, which holds the key. Keep it that way: never expose the key to the Vite client bundle.
 - `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` — Upstash Redis credentials for the rate limiter. Without them the limiter falls back to an in-memory per-instance counter (weaker; resets on cold start), so the function keeps working but protection is partial.
 
 ## Architecture
@@ -32,22 +32,21 @@ Flat single-package layout (no `src/`). The `@` import alias resolves to the **p
 3. `services/geminiService.ts` is the **only** client-side entry point to the AI (name is historical — it just POSTs to `/api/generate`). It hashes the image (SHA-256), looks up cached `FaceTraits` in `localStorage` under `alferasaFaceSnapshots_v1`, and either reuses them or calls the serverless function to extract new ones. **All subsequent reading types are then derived from those cached traits — the image is sent to the model only once, on `extractTraits`.**
 4. `api/generate.ts` (Vercel Node serverless, ESM) is a single dispatcher. It rate-limits the request via `api/_ratelimit.ts`, validates the body (action allowlist, image size cap), and switches on an `action` field. **Current actions:** `extractTraits`, `lifeMap`, `fullReading`, `careerReading`, `careerResonance`, `harshTruth`, `monthGuide`, `compatibility`, `fullCompatibility`, `innerCommand`. Returns structured JSON.
 
-### Model (NVIDIA NIM)
+### Model (Google Gemini)
 
-All AI runs through **NVIDIA NIM** (OpenAI-compatible REST at `https://integrate.api.nvidia.com/v1/chat/completions`), called **server-side** from `api/generate.ts`. Every call goes through the single shared `callQwen()` helper using a single multimodal model: **`qwen/qwen3.5-397b-a17b`** (handles both the one image call and the text readings). No SDK — a plain `fetch` is used so the NIM-specific body fields can be sent.
+All AI runs through **Google Gemini** via the **`@google/genai`** SDK, called **server-side** from `api/generate.ts`. `getGeminiClient()` builds `new GoogleGenAI({ apiKey: process.env.API_KEY })`; every action calls `ai.models.generateContent({ model, contents, config })` against a single model — **`gemini-3-flash-preview`** — which handles both the one image call and all text readings.
 
-**Two NIM gotchas `callQwen()` handles on every call (don't remove):**
-- **Reasoning is ON by default and leaks into `message.content`, breaking JSON parsing.** Disabled via `chat_template_kwargs: { enable_thinking: false }` + `include_reasoning: false`.
-- **Structured output uses `nvext: { guided_json: <schema> }`** (NVIDIA's recommended schema-constrained mode, more reliable than `response_format`). The schemas are plain JSON Schema (`type: 'object'|'string'|…`), not Gemini's `Type` enum. `extractAndParseJson()` is still the parse safety net.
-- `max_tokens` is set generously (8192 for readings) so long outputs (monthGuide, fullReading, fullCompatibility) don't truncate.
+**How every call is shaped (don't break these):**
+- **Structured output uses `config.responseSchema` + `config.responseMimeType: 'application/json'`.** Schemas are built with Gemini's **`Type` enum** (`Type.OBJECT`, `Type.STRING`, `enum: […]`, `required: […]`) imported from `@google/genai` — *not* plain JSON Schema. `extractAndParseJson()` is still the parse safety net: it strips ```` ```json ```` fences and trailing commas, then `JSON.parse`s.
+- **No `maxOutputTokens` or `thinkingConfig` is set** — the model uses its defaults. If a long reading (monthGuide, fullReading, fullCompatibility) ever truncates, adding `config.maxOutputTokens` is the first knob.
 
-**Temperatures are pinned per call** (intentional — don't drop them):
-- `extractFacialTraits` 0.2 — consistent traits for the same image.
+**Temperatures are pinned per call** via `config.temperature` (intentional — don't drop them):
+- `extractTraits` 0.2 — consistent traits for the same image.
 - `lifeMap` 0.8, `fullReading` 0.7, `careerReading` 0.7, `careerResonance` 0.7, `compatibility` 0.7, `fullCompatibility` 0.7, `monthGuide` 0.7 — distinctive wording.
 - `harshTruth` 0.8 — sharper Unflinching Mirror voice.
 - `innerCommand` 0.3 — near-deterministic Blunt Master voice.
 
-The image call (`extractFacialTraits`) sends the **full** base64 data URI in an OpenAI `image_url` content part (keep the `data:image/jpeg;base64,` prefix — unlike the old Gemini path which stripped it).
+The image call (`extractTraits` → `extractFacialTraits()`) sends the photo as an `inlineData` part (`{ inlineData: { mimeType: 'image/jpeg', data } }`) with the **base64 prefix stripped** (`imageDataUrl.split(',')[1]`). This is the **only** call that sends the image to Google; every other reading reuses the cached `FaceTraits`.
 
 The `FaceTraits` schema has 15 objective descriptors (9 original + 6 richer fields). The extraction prompt forbids demographic inference (ethnicity/age/gender/origin).
 
