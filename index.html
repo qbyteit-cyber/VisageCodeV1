@@ -30,6 +30,23 @@
         --accent-neon-blue: #f2e6c4;
         --chip-bg: rgba(217, 178, 95, 0.08);
         --chip-border: rgba(217, 178, 95, 0.45);
+        /* ── Semantic accents — make The One Metal Rule enforceable ── */
+        /* Positive / refined / improved / "good"  (replaces mint-green #7fd18c) */
+        --accent-positive: var(--gold-soft);
+        --accent-positive-bg: rgba(217, 178, 95, 0.16);
+        --accent-positive-border: rgba(217, 178, 95, 0.5);
+        /* Decline / "down" — muted, NOT alarming (coral stays danger-only) */
+        --delta-down: var(--color-text-dimmer);
+        --delta-down-bg: rgba(167, 158, 140, 0.14);
+        --delta-down-border: rgba(167, 158, 140, 0.4);
+        /* Month-guide mood scale: gold luminance ladder + neutral floor */
+        --mood-high: var(--gold-soft);
+        --mood-mid: var(--gold);
+        --mood-low: var(--color-text-dimmer);
+        /* Modal shells */
+        --modal-bg: rgba(8, 12, 24, 0.92);
+        --modal-bg-command: radial-gradient(ellipse at top, #0b0d16 0%, var(--bg-body) 75%);
+        --modal-border-command: rgba(217, 178, 95, 0.5);
         --radius-lg: 20px;
         --radius-xl: 26px;
         --shadow-soft: 0 18px 50px rgba(0, 0, 0, 0.7);
@@ -82,6 +99,9 @@
       h1 { font-size: 2.75rem; line-height: 1.2; font-weight: 700; letter-spacing: 0.18em; }
       h2 { font-size: 2rem; line-height: 1.2; font-weight: 700; letter-spacing: 0.14em; }
       h3 { font-size: 1.125rem; line-height: 1.3; font-weight: 600; letter-spacing: 0.08em; }
+
+      /* Lets a scoped solid color survive the global gilded-gradient h1–h6 rule. */
+      .heading-plain { background: none; -webkit-text-fill-color: currentColor; }
 
       /* Buttons */
       .btn {
