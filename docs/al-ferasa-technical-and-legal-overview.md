@@ -61,7 +61,7 @@
 ## Legal/Compliance Hooks in the Code
 - **Legal pages**: SPA routes `/privacy`, `/terms`, `/cookies`, `/trust-center` rendered by `LegalPage` with provided copy; “← Back to Home” link.
 - **Hero legal bar**: Welcome screen footer shows “Privacy First...” with inline links to Privacy/Terms/Cookies/Trust Center.
-- **Consent cues**: Browser camera permission prompt; on-screen alignment guidance. No explicit consent checkbox before sending image.
+- **Consent gate**: A mandatory pre-capture biometric-consent modal (`components/ConsentModal.tsx`, enforced by `App.tsx`'s `requireBiometricConsent`) blocks camera capture and image upload until the user grants **explicit, granular opt-in** — two separately-ticked checkboxes (biometric processing under GDPR Art. 9; 18+ age confirmation), both un-ticked by default, with Continue disabled until both are accepted. The decision is stored as a versioned `BiometricConsentRecord` in `localStorage` (`alferasaBiometricConsent_v1`); bumping `CONSENT_VERSION` re-prompts. The modal also provides AI Act Art. 50(3) transparency (it states this is an AI biometric face-analysis system and that the image is processed by Google Gemini). The browser camera-permission prompt and on-screen alignment guidance remain. **Scope note:** this gate covers the primary user's own capture (granted before their first reading and persisted); the Compatibility flow's second-person (partner) capture is **not** separately consent-gated.
 - **Disclaimers**: Prompts to the model include hedged language requirements; Life Map appends “This Al-Ferasa reading is for personal insight and inspiration only.” Legal copy warns against medical/financial reliance.
 - **Developer Docs/About**: Informational modals; no policy enforcement.
 
@@ -69,6 +69,6 @@
 - No authentication, role-based access, or server-side session handling.
 - No server-side storage or deletion flows; `localStorage` cache (face trait hashes) lacks UI/expiry; history clear does not clear trait cache.
 - No analytics/telemetry or incident logging beyond console.
-- No explicit user consent UI for biometric processing beyond camera permission; no in-app policy acceptance tracking.
+- The biometric-processing consent gate is implemented (un-ticked granular `ConsentModal` + versioned acceptance record), remediating the earlier Art. 9 "no consent UI" gap — but it does **not** separately gate the Compatibility flow's second-person (partner) capture, and there is no broader in-app policy-acceptance tracking beyond the biometric-consent record.
 - No implemented feedback/support submission despite mentions in legal text.
 - Error handling is minimal (console + alert); no retry/backoff or user-facing escalation.
