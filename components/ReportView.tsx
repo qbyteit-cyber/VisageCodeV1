@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
-import type { HistoricalReport, Language, TraitName } from '../types';
+import type { HistoricalReport, Language, PersonalityCheck, TraitName } from '../types';
 import { CareerIcon, KeyStrengthsIcon, MotivatesIcon, ConsiderIcon, ShareIcon, InfoIcon } from './icons';
 import { t } from '../lib/translations';
+import { blendScore } from '../lib/personalityCheck';
 import './ReportView.css';
 import AnimatedCard from './AnimatedCard';
 import InfoTooltip from './InfoTooltip';
+import SpeechPlayButton from './SpeechPlayButton';
 
 interface ReportViewProps {
   report: HistoricalReport;
@@ -24,18 +26,20 @@ interface ReportViewProps {
   isInnerCommandLoading: boolean;
   innerCommandError: string;
   onStartCompatibilityScan: () => void;
+  personalityCheck: PersonalityCheck | null;
+  onOpenPersonalityCheck: () => void;
 }
 
-const traitDescriptions: Record<TraitName, string> = {
-    'Leadership': 'How naturally you take charge and guide others.',
-    'Openness': 'How curious, imaginative and open to new ideas you are.',
-    'Analytical Reasoning': 'How strongly you rely on logic and structured thinking.',
-    'Sociability': 'How much you enjoy interaction, sharing and group energy.',
-    'Intuition': 'How much you trust gut feelings and subtle inner signals.',
-    'Conscientiousness': 'How disciplined, organised and follow-through-oriented you are.',
-    'Empathy': 'How easily you feel and understand other people’s emotions.',
-    'Resilience': 'How well you bounce back from stress and setbacks.',
-    'Emotional Stability': 'How steady you stay emotionally when life gets intense.',
+const traitDescriptionKeys: Record<TraitName, Parameters<typeof t>[0]> = {
+    'Leadership': 'traitDescLeadership',
+    'Openness': 'traitDescOpenness',
+    'Analytical Reasoning': 'traitDescAnalytical',
+    'Sociability': 'traitDescSociability',
+    'Intuition': 'traitDescIntuition',
+    'Conscientiousness': 'traitDescConscientiousness',
+    'Empathy': 'traitDescEmpathy',
+    'Resilience': 'traitDescResilience',
+    'Emotional Stability': 'traitDescEmotionalStability',
 };
 
 const ReportView: React.FC<ReportViewProps> = ({ 
@@ -55,7 +59,9 @@ const ReportView: React.FC<ReportViewProps> = ({
   onRevealInnerCommand,
   isInnerCommandLoading,
   innerCommandError,
-  onStartCompatibilityScan
+  onStartCompatibilityScan,
+  personalityCheck,
+  onOpenPersonalityCheck,
 }) => {
   const [isPersonalityReadingVisible, setIsPersonalityReadingVisible] = useState(false);
   const [isSynthesisExpanded, setIsSynthesisExpanded] = useState(false);
@@ -114,114 +120,133 @@ const ReportView: React.FC<ReportViewProps> = ({
 
   return (
     <div className="animate-fade-in-scale report-view-container">
-      <div className="report-main-grid">
+      <div className="topRow">
         {/* Column 1 */}
         <aside className="report-column lf-column reading-column--left">
-          <AnimatedCard data-tour-id="report-image-card" className="card card--profile reading-card" delay={0}>
-            <div
-              className="profile-photo selfie-frame"
-              style={{ backgroundImage: `url(${report.image})` }}
-              aria-label="User analysis"
-            />
-            <p className="profile-date">
-              {t('reportAnalyzedOn', language)} {new Date(report.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
-            </p>
-            <div className="card-actions">
-              <button
-                  onClick={onRevealFullReading}
-                  disabled={isFullReadingLoading || isCareerReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
-                  className="btn lf-btn btn--primary"
-              >
-                  {isFullReadingLoading ? t('reportGenerating', language) : t('reportRevealButton', language)}
-              </button>
-              {fullReadingError && <p className="report-error-message">{fullReadingError}</p>}
-              <button
-                  onClick={onRevealCareerPath}
-                  disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
-                  className="btn lf-btn btn--secondary"
-              >
-                  {isCareerReadingLoading ? t('reportGeneratingCareer', language) : t('reportRevealCareerButton', language)}
-              </button>
-              {careerReadingError && <p className="report-error-message">{careerReadingError}</p>}
-              <button
-                  onClick={onRevealHarshTruth}
-                  disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
-                  className="btn lf-btn btn--secondary"
-              >
-                  {isHarshTruthLoading ? t('reportGeneratingHarshTruth', language) : t('reportRevealHarshTruthButton', language)}
-              </button>
-              {harshTruthError && <p className="report-error-message">{harshTruthError}</p>}
-              <button
-                  onClick={onRevealInnerCommand}
-                  disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
-                  className="btn lf-btn btn--secondary"
-              >
-                  {isInnerCommandLoading ? t('reportGeneratingInnerCommand', language) : t('reportRevealInnerCommandButton', language)}
-              </button>
-              {innerCommandError && <p className="report-error-message">{innerCommandError}</p>}
-              <button
-                  onClick={onStartCompatibilityScan}
-                  disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
-                  className="btn lf-btn btn--ghost"
-              >
-                  {t('compatibilityScanButton', language)}
-              </button>
-            </div>
-          </AnimatedCard>
+          <div className="leftColumn">
+            <AnimatedCard data-tour-id="report-image-card" className="card card--profile reading-card" delay={0}>
+              <div
+                className="profile-photo selfie-frame"
+                style={{ backgroundImage: `url(${report.image})` }}
+                aria-label={t('ariaUserPhoto', language)}
+              />
+              <p className="profile-date">
+                {t('reportAnalyzedOn', language)} {new Date(report.date).toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+              </p>
+              <div className="card-actions">
+                <button
+                    onClick={onRevealFullReading}
+                    disabled={isFullReadingLoading || isCareerReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
+                    className="btn lf-btn btn--primary"
+                >
+                    {isFullReadingLoading ? t('reportGenerating', language) : t('reportRevealButton', language)}
+                </button>
+                {fullReadingError && <p className="report-error-message">{fullReadingError}</p>}
+                <button
+                    onClick={onRevealCareerPath}
+                    disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
+                    className="btn lf-btn btn--secondary"
+                >
+                    {isCareerReadingLoading ? t('reportGeneratingCareer', language) : t('reportRevealCareerButton', language)}
+                </button>
+                {careerReadingError && <p className="report-error-message">{careerReadingError}</p>}
+                <button
+                    onClick={onRevealHarshTruth}
+                    disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
+                    className="btn lf-btn btn--secondary"
+                >
+                    {isHarshTruthLoading ? t('reportGeneratingHarshTruth', language) : t('reportRevealHarshTruthButton', language)}
+                </button>
+                {harshTruthError && <p className="report-error-message">{harshTruthError}</p>}
+                <button
+                    onClick={onRevealInnerCommand}
+                    disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
+                    className="btn lf-btn btn--secondary"
+                >
+                    {isInnerCommandLoading ? t('reportGeneratingInnerCommand', language) : t('reportRevealInnerCommandButton', language)}
+                </button>
+                {innerCommandError && <p className="report-error-message">{innerCommandError}</p>}
+                <button
+                    onClick={onStartCompatibilityScan}
+                    disabled={isCareerReadingLoading || isFullReadingLoading || isHarshTruthLoading || isInnerCommandLoading}
+                    className="btn lf-btn btn--ghost"
+                >
+                    {t('compatibilityScanButton', language)}
+                </button>
+              </div>
+            </AnimatedCard>
 
-          <AnimatedCard className="card card--info" delay={150}>
-            <div className="card-header lf-card-header">
-              <div className="card-icon">
-                <KeyStrengthsIcon className="icon" />
-              </div>
-              <h3 className="card-title">{t('reportKeyStrengths', language)}</h3>
-            </div>
-            <ul className="bullet-list">
-              {report.strengths.map((strength) => (
-                <li key={strength}>{strength}</li>
-              ))}
-            </ul>
-          </AnimatedCard>
-          
-          <AnimatedCard className="card card--info" delay={250}>
-              <div className="card-header lf-card-header">
-                <div className="card-icon">
-                  <MotivatesIcon className="icon" />
+            <div className="traitsStack">
+              <AnimatedCard className="card card--info" delay={150}>
+                <div className="card-header lf-card-header">
+                  <div className="card-icon">
+                    <KeyStrengthsIcon className="icon" />
+                  </div>
+                  <h3 className="card-title">{t('reportKeyStrengths', language)}</h3>
                 </div>
-                <h3 className="card-title">{t('reportMotivates', language)}</h3>
-              </div>
-              <ul className="bullet-list">
-                {report.motivations.map(item => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-          </AnimatedCard>
-          <AnimatedCard className="card card--info" delay={300}>
-              <div className="card-header lf-card-header">
-                <div className="card-icon">
-                  <ConsiderIcon className="icon" />
-                </div>
-                <h3 className="card-title">{t('reportConsider', language)}</h3>
-              </div>
-              <ul className="bullet-list">
-                  {report.thingsToConsider.map((item) => (
-                      <li key={item.title}>
-                          <strong>{item.title}</strong>
-                          <p className="bullet-subtext">{item.description}</p>
-                      </li>
+                <ul className="bullet-list">
+                  {report.strengths.map((strength) => (
+                    <li key={strength}>{strength}</li>
                   ))}
-              </ul>
-          </AnimatedCard>
+                </ul>
+              </AnimatedCard>
+              
+              <AnimatedCard className="card card--info" delay={250}>
+                  <div className="card-header lf-card-header">
+                    <div className="card-icon">
+                      <MotivatesIcon className="icon" />
+                    </div>
+                    <h3 className="card-title">{t('reportMotivates', language)}</h3>
+                  </div>
+                  <ul className="bullet-list">
+                    {report.motivations.map(item => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+              </AnimatedCard>
+              <AnimatedCard className="card card--info" delay={300}>
+                  <div className="card-header lf-card-header">
+                    <div className="card-icon">
+                      <ConsiderIcon className="icon" />
+                    </div>
+                    <h3 className="card-title">{t('reportConsider', language)}</h3>
+                  </div>
+                  <ul className="bullet-list">
+                      {report.thingsToConsider.map((item) => (
+                          <li key={item.title}>
+                              <strong>{item.title}</strong>
+                              <p className="bullet-subtext">{item.description}</p>
+                          </li>
+                      ))}
+                  </ul>
+              </AnimatedCard>
+            </div>
+          </div>
         </aside>
 
         {/* Column 2 */}
         <div className="report-column">
           <AnimatedCard data-tour-id="personality-profile-card" className="glass-panel reading-card reading-card--primary personality-card" delay={100}>
-              <div className="card-header">
+              <div className="card-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '0.5rem' }}>
                   <h3 className="reading-title">{t('reportPersonalityProfile', language)}</h3>
+                  {personalityCheck && (
+                    <span className="pc-refined-badge" title={t('personalityCheckRefinedBadge', language)}>
+                      ✓ {t('personalityCheckRefinedBadge', language)}
+                    </span>
+                  )}
               </div>
               <div className="progress-list" ref={traitSectionRef}>
-                  {report.personalityProfile.traits.map(({ name, score }) => (
+                  {(() => {
+                    const history = report.personalityCheckHistory ?? [];
+                    const prevCheck = history.length >= 2 ? history[history.length - 2] : null;
+                    return report.personalityProfile.traits.map(({ name, score }) => {
+                      const selfScore = personalityCheck?.computedScores[name];
+                      const displayScore = blendScore(score, selfScore);
+                      const isRefined = typeof selfScore === 'number';
+                      const prevSelfScore = prevCheck?.computedScores[name];
+                      const prevDisplay = typeof prevSelfScore === 'number' ? blendScore(score, prevSelfScore) : null;
+                      const delta = prevDisplay !== null ? displayScore - prevDisplay : 0;
+                      return (
                       <div key={name} className="progress-item-wrapper">
                           <div className="progress-item-header">
                               <div className="progress-item-name">
@@ -234,40 +259,69 @@ const ReportView: React.FC<ReportViewProps> = ({
                                           e.stopPropagation();
                                           setActiveTooltip(name === activeTooltip ? null : name);
                                       }}
-                                      aria-label={`More info about ${name}`}
+                                      aria-label={t('ariaMoreInfo', language).replace('{name}', name)}
                                   >
                                       <InfoIcon />
                                   </button>
+                                  {isRefined && <span className="pc-refined-dot" aria-hidden="true" title={t('personalityCheckRefinedBadge', language)}>•</span>}
+                                  {delta !== 0 && (
+                                    <span className={`pc-delta${delta > 0 ? ' pc-delta-up' : ' pc-delta-down'}`} title={t('personalityCheckRefinedBadge', language)}>
+                                      {delta > 0 ? '↑' : '↓'}{Math.abs(delta)}
+                                    </span>
+                                  )}
                               </div>
-                              <span className="progress-score">{score}%</span>
+                              <span className="progress-score">{displayScore}%</span>
                           </div>
                           <div className="progress-track">
-                              <div className="progress-fill" style={{ width: hasAnimatedTraits ? `${score}%` : '0%' }}></div>
+                              <div className="progress-fill" style={{ width: hasAnimatedTraits ? `${displayScore}%` : '0%' }}></div>
                           </div>
                       </div>
-                  ))}
+                      );
+                    });
+                  })()}
+              </div>
+              <div className="pc-cta-row">
+                <button onClick={onOpenPersonalityCheck} className="btn btn--ghost pc-cta">
+                  {personalityCheck ? `✓ ${t('personalityCheckRetake', language)}` : `✨ ${t('personalityCheckCta', language)}`}
+                </button>
+                {(() => {
+                  if (!personalityCheck) return null;
+                  const daysSince = Math.floor((Date.now() - new Date(personalityCheck.takenAt).getTime()) / 86400000);
+                  if (daysSince < 90) return null;
+                  return (
+                    <p className="pc-retake-nudge">
+                      {t('pcRetakeNudge', language)} · <span className="pc-retake-meta">{t('pcLastTakenDays', language).replace('{n}', String(daysSince))}</span>
+                    </p>
+                  );
+                })()}
               </div>
 
               {isPersonalityReadingVisible ? (
                 <div className="personality-reading animate-fade-in-scale">
+                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.85rem' }}>
+                      <SpeechPlayButton
+                        text={`${report.personalityProfile.reading.personality_synthesis} ${report.personalityProfile.reading.life_guidance} ${report.personalityProfile.reading.closing_affirmation}`}
+                        language={language}
+                      />
+                    </div>
                     <div className={`reading-section ${isSynthesisExpanded ? 'expanded' : 'collapsed'}`}>
-                      <h4>Personality Synthesis</h4>
+                      <h4>{t('rvPersonalitySynthesis', language)}</h4>
                       <p>{report.personalityProfile.reading.personality_synthesis}</p>
                       <button
                         className="btn btn--ghost section-toggle"
                         onClick={() => setIsSynthesisExpanded(!isSynthesisExpanded)}
                       >
-                        {isSynthesisExpanded ? 'Hide insight' : 'Show full insight'}
+                        {isSynthesisExpanded ? t('rvHideInsight', language) : t('rvShowInsight', language)}
                       </button>
                     </div>
                     <div className={`reading-section ${isGuidanceExpanded ? 'expanded' : 'collapsed'}`}>
-                      <h4>Life Guidance</h4>
+                      <h4>{t('rvLifeGuidance', language)}</h4>
                       <p>{report.personalityProfile.reading.life_guidance}</p>
                       <button
                         className="btn btn--ghost section-toggle"
                         onClick={() => setIsGuidanceExpanded(!isGuidanceExpanded)}
                       >
-                        {isGuidanceExpanded ? 'Hide insight' : 'Show full insight'}
+                        {isGuidanceExpanded ? t('rvHideInsight', language) : t('rvShowInsight', language)}
                       </button>
                     </div>
                     <blockquote className="affirmation">
@@ -305,17 +359,17 @@ const ReportView: React.FC<ReportViewProps> = ({
                           
                           <div className="career-path-details">
                               <div className="detail-group">
-                                  <h5>Key Skills</h5>
+                                  <h5>{t('rvKeySkills', language)}</h5>
                                   <div className="tags-container">
                                       {path.keySkills.map(skill => <span key={skill} className="chip chip-skill">{skill}</span>)}
                                   </div>
                               </div>
                               <div className="detail-group">
-                                  <h5>Work-Life Balance</h5>
+                                  <h5>{t('rvWorkLifeBalance', language)}</h5>
                                   <p>{path.workLifeBalance}</p>
                               </div>
                               <div className="detail-group" style={{ gridColumn: '1 / -1' }}>
-                                  <h5>Earning Potential</h5>
+                                  <h5>{t('rvEarningPotential', language)}</h5>
                                   <p>{path.earningPotential}</p>
                               </div>
                           </div>
@@ -339,10 +393,17 @@ const ReportView: React.FC<ReportViewProps> = ({
             </button>
             <button onClick={onBackToHome} className="btn btn-secondary">{t('reportBackToHome', language)}</button>
         </div>
+        <div className="report-footnotes">
+          <p className="report-share-note">{t('sharePrivacyNote', language)}</p>
+          <p className="report-disclaimer">{t('reportDisclaimer', language)}</p>
+        </div>
         {activeTooltip && (
             <InfoTooltip
                 title={activeTooltip}
-                description={traitDescriptions[activeTooltip]}
+                description={t(traitDescriptionKeys[activeTooltip], language)}
+                evidence={report.personalityProfile.traits.find(t => t.name === activeTooltip)?.evidence}
+                refinedByCheck={typeof personalityCheck?.computedScores[activeTooltip] === 'number'}
+                language={language}
                 targetElement={infoButtonRefs.current[activeTooltip]}
                 onClose={() => setActiveTooltip(null)}
             />

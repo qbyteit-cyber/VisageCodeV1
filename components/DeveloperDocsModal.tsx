@@ -1,6 +1,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { CodeBracketIcon } from './icons';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 interface DeveloperDocsModalProps {
   onClose: () => void;
@@ -93,6 +94,7 @@ const parseMarkdown = (markdown: string): React.ReactNode[] => {
 };
 
 const DeveloperDocsModal: React.FC<DeveloperDocsModalProps> = ({ onClose }) => {
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
   const [content, setContent] = useState<React.ReactNode[] | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -151,7 +153,7 @@ const DeveloperDocsModal: React.FC<DeveloperDocsModalProps> = ({ onClose }) => {
         .docs-body li { margin-bottom: 0.5rem; }
         .docs-body strong { color: var(--color-text); font-weight: 600; }
         .docs-body .inline-code {
-          background-color: rgba(173, 137, 255, 0.15);
+          background-color: var(--chip-bg);
           color: var(--accent-primary);
           padding: 0.15em 0.3em;
           border-radius: 4px;
@@ -159,24 +161,39 @@ const DeveloperDocsModal: React.FC<DeveloperDocsModalProps> = ({ onClose }) => {
           font-size: 0.9em;
         }
         .docs-body pre {
-          background-color: #1a1a2e;
+          background-color: var(--card-glass);
           padding: 1rem;
           border-radius: 0.5rem;
           overflow-x: auto;
-          border: 1px solid rgba(173, 137, 255, 0.2);
+          border: 1px solid var(--border-subtle);
         }
         .docs-body .code-block {
           font-family: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', monospace;
           font-size: 0.875rem;
-          color: #e0e0e0;
+          color: var(--color-text);
+        }
+        .modal-content-docs :focus-visible {
+          outline: 2px solid var(--gold-soft, #ecd7a4);
+          outline-offset: 2px;
+        }
+        .modal-content-docs:focus { outline: none; }
+        @media (prefers-reduced-motion: reduce) {
+          .modal-overlay, .modal-content-docs { animation: none; }
         }
       `}</style>
       <div className="modal-overlay" onClick={onClose}>
-        <div className="modal-content-docs" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="modal-content-docs"
+          onClick={(e) => e.stopPropagation()}
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="developer-docs-title"
+        >
           <div className="modal-header-docs">
-            <h2><CodeBracketIcon style={{ width: '1.75rem', height: '1.75rem' }} /> Developer Docs</h2>
-            <button onClick={onClose} className="btn-secondary" style={{padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}}>
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}>
+            <h2 id="developer-docs-title"><CodeBracketIcon style={{ width: '1.75rem', height: '1.75rem' }} /> Developer Docs</h2>
+            <button type="button" onClick={onClose} className="btn-secondary" aria-label="Close" style={{padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}}>
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>

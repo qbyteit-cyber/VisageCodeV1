@@ -2,7 +2,6 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Al-Ferasa AI: Life Map</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,6 +30,23 @@
         --accent-neon-blue: #f2e6c4;
         --chip-bg: rgba(217, 178, 95, 0.08);
         --chip-border: rgba(217, 178, 95, 0.45);
+        /* ── Semantic accents — make The One Metal Rule enforceable ── */
+        /* Positive / refined / improved / "good"  (was a mint-green cue) */
+        --accent-positive: var(--gold-soft);
+        --accent-positive-bg: rgba(217, 178, 95, 0.16);
+        --accent-positive-border: rgba(217, 178, 95, 0.5);
+        /* Decline / "down" — muted, NOT alarming (coral stays danger-only) */
+        --delta-down: var(--color-text-dimmer);
+        --delta-down-bg: rgba(167, 158, 140, 0.14);
+        --delta-down-border: rgba(167, 158, 140, 0.4);
+        /* Month-guide mood scale: gold luminance ladder + neutral floor */
+        --mood-high: var(--gold-soft);
+        --mood-mid: var(--gold);
+        --mood-low: var(--color-text-dimmer);
+        /* Modal shells */
+        --modal-bg: rgba(8, 12, 24, 0.92);
+        --modal-bg-command: radial-gradient(ellipse at top, #0b0d16 0%, var(--bg-body) 75%);
+        --modal-border-command: rgba(217, 178, 95, 0.5);
         --radius-lg: 20px;
         --radius-xl: 26px;
         --shadow-soft: 0 18px 50px rgba(0, 0, 0, 0.7);
@@ -40,7 +56,7 @@
       }
 
       body {
-        background: linear-gradient(135deg, #050710 0%, #090f1d 55%, #050710 100%);
+        background: linear-gradient(135deg, #050710 0%, #0a1021 55%, #050710 100%);
         font-family: var(--font-body);
         color: var(--color-text);
         -webkit-font-smoothing: antialiased;
@@ -50,37 +66,9 @@
         position: relative;
       }
 
-      body::before {
-        content: "";
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        background-image:
-          radial-gradient(1px 1px at 8% 18%, rgba(200, 210, 255, 0.35), transparent),
-          radial-gradient(1px 1px at 72% 26%, rgba(180, 190, 230, 0.35), transparent),
-          radial-gradient(1px 1px at 88% 68%, rgba(210, 220, 255, 0.3), transparent),
-          radial-gradient(1px 1px at 46% 82%, rgba(190, 200, 240, 0.35), transparent),
-          radial-gradient(1px 1px at 62% 58%, rgba(200, 210, 255, 0.32), transparent);
-        animation: twinkle 14s ease-in-out infinite alternate;
-        z-index: 0;
-      }
-
+      body::before,
       body::after {
-        content: "";
-        position: fixed;
-        inset: 0;
-        pointer-events: none;
-        background: radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.04), transparent 42%),
-                    linear-gradient(180deg, rgba(0, 0, 0, 0.35), transparent 40%, rgba(0, 0, 0, 0.5));
-        mix-blend-mode: screen;
-        z-index: 0;
-        opacity: 0.7;
-      }
-
-      @keyframes twinkle {
-        0% { opacity: 0.55; }
-        50% { opacity: 0.8; }
-        100% { opacity: 0.6; }
+        content: none;
       }
 
       #root {
@@ -89,33 +77,9 @@
       }
       
       /* Particle Background */
-      #particles {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        z-index: 0;
-        overflow: hidden;
-      }
-
+      #particles,
       .particle {
-        position: absolute;
-        background: var(--accent-primary);
-        border-radius: 50%;
-        opacity: 0;
-        animation: rise 10s infinite linear;
-      }
-      
-      @keyframes rise {
-        0% {
-          transform: translateY(100vh) scale(0);
-          opacity: 1;
-        }
-        100% {
-          transform: translateY(-10vh) scale(1);
-          opacity: 0;
-        }
+        display: none;
       }
 
 
@@ -135,6 +99,9 @@
       h1 { font-size: 2.75rem; line-height: 1.2; font-weight: 700; letter-spacing: 0.18em; }
       h2 { font-size: 2rem; line-height: 1.2; font-weight: 700; letter-spacing: 0.14em; }
       h3 { font-size: 1.125rem; line-height: 1.3; font-weight: 600; letter-spacing: 0.08em; }
+
+      /* Lets a scoped solid color survive the global gilded-gradient h1–h6 rule. */
+      .heading-plain { background: none; -webkit-text-fill-color: currentColor; }
 
       /* Buttons */
       .btn {
@@ -169,125 +136,20 @@
       }
 
       .btn-primary {
-        position: relative;
-        overflow: hidden;
-        background: linear-gradient(145deg, #3b3b3b 0%, #1c1c1c 45%, #0f0f0f 100%);
-        color: #d8d8d8;
-        border: 1px solid #1a1a1a;
-        box-shadow:
-          0 14px 32px rgba(0, 0, 0, 0.65),
-          0 4px 10px rgba(0, 0, 0, 0.5),
-          inset 0 1px 1px rgba(255, 255, 255, 0.08),
-          inset 0 -2px 6px rgba(0, 0, 0, 0.55);
-      }
-      .btn-primary::before {
-        content: "";
-        position: absolute;
-        inset: 4px 8px 48% 8px;
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0));
-        border-radius: inherit;
-        opacity: 0.9;
-        pointer-events: none;
-      }
-      .btn-primary::after {
-        content: "";
-        position: absolute;
-        inset: 46% 10px 6px 10px;
         background:
-          radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.55));
-        border-radius: 999px;
-        filter: blur(0.4px);
-        opacity: 0.9;
-        pointer-events: none;
+          radial-gradient(circle at 55% 50%, rgba(255, 243, 215, 0.32), transparent 52%),
+          linear-gradient(135deg, #b8842d 0%, #d9b25f 38%, #f1dfb1 56%, #c9963d 92%);
+        color: #0c0f1a;
+        border-color: transparent;
+        box-shadow: 0 12px 38px rgba(185, 132, 45, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.38);
       }
       .btn-primary:hover:not(:disabled) {
         transform: translateY(-1px) scale(1.01);
-        box-shadow:
-          0 16px 36px rgba(0, 0, 0, 0.7),
-          0 6px 14px rgba(0, 0, 0, 0.55),
-          inset 0 1px 1px rgba(255, 255, 255, 0.1),
-          inset 0 -2px 6px rgba(0, 0, 0, 0.6);
-        color: #e6e6e6;
+        box-shadow: 0 18px 46px rgba(185, 132, 45, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.5);
       }
       .btn-primary:active:not(:disabled) {
-        transform: translateY(2px);
-        box-shadow:
-          0 10px 22px rgba(0, 0, 0, 0.65),
-          0 3px 8px rgba(0, 0, 0, 0.55),
-          inset 0 1px 1px rgba(255, 255, 255, 0.08),
-          inset 0 -3px 8px rgba(0, 0, 0, 0.7);
-      }
-      .btn-primary svg {
-        fill: currentColor;
-      }
-
-      /* Pearl CTA (Begin Reading) */
-      .btn.btn-primary.pearl-btn {
-        background: linear-gradient(145deg, #3a3a3a 0%, #1d1d1d 42%, #0d0d0d 100%);
-        color: var(--accent-primary);
-        border: 1px solid #1a1a1a;
-        box-shadow:
-          0 14px 32px rgba(0, 0, 0, 0.65),
-          0 4px 10px rgba(0, 0, 0, 0.45),
-          inset 0 1px 1px rgba(255, 255, 255, 0.08),
-          inset 0 -2px 6px rgba(0, 0, 0, 0.6);
-        overflow: hidden;
-        animation: pearl-text-glow 3s ease-in-out infinite;
-      }
-      .btn.btn-primary.pearl-btn::before {
-        content: "";
-        position: absolute;
-        inset: 5px 10px 52% 10px;
-        background: linear-gradient(180deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0));
-        border-radius: inherit;
-        opacity: 0.95;
-        pointer-events: none;
-      }
-      .btn.btn-primary.pearl-btn::after {
-        content: "";
-        position: absolute;
-        inset: 48% 12px 6px 12px;
-        background: radial-gradient(ellipse at 50% 0%, rgba(255, 255, 255, 0.18), rgba(0, 0, 0, 0.6));
-        border-radius: 999px;
-        filter: blur(0.4px);
-        opacity: 0.9;
-        pointer-events: none;
-      }
-      .btn.btn-primary.pearl-btn:hover:not(:disabled) {
-        color: var(--accent-primary);
-        box-shadow:
-          0 16px 36px rgba(0, 0, 0, 0.7),
-          0 6px 14px rgba(0, 0, 0, 0.55),
-          inset 0 1px 1px rgba(255, 255, 255, 0.1),
-          inset 0 -2px 6px rgba(0, 0, 0, 0.65);
-      }
-      .btn.btn-primary.pearl-btn:active:not(:disabled) {
-        transform: translateY(2px);
-        box-shadow:
-          0 10px 22px rgba(0, 0, 0, 0.65),
-          0 3px 8px rgba(0, 0, 0, 0.55),
-          inset 0 1px 1px rgba(255, 255, 255, 0.08),
-          inset 0 -3px 8px rgba(0, 0, 0, 0.7);
-      }
-
-      @keyframes pearl-text-glow {
-        0%, 70%, 100% {
-          color: var(--accent-primary);
-          text-shadow: 0 0 0 rgba(249, 212, 109, 0);
-        }
-        15% {
-          color: #ffe9a3;
-          text-shadow:
-            0 0 6px rgba(249, 212, 109, 0.6),
-            0 0 14px rgba(249, 212, 109, 0.6),
-            0 0 26px rgba(249, 212, 109, 0.4);
-        }
-        30% {
-          color: var(--accent-primary);
-          text-shadow:
-            0 0 4px rgba(249, 212, 109, 0.4),
-            0 0 10px rgba(249, 212, 109, 0.35);
-        }
+        transform: translateY(0);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
       }
 
       .btn-secondary {
@@ -326,10 +188,10 @@
         border-radius: 9999px;
         font-weight: 700;
         cursor: default;
-        color: var(--gold);
-        background: linear-gradient(135deg, rgba(217, 178, 95, 0.1), rgba(245, 231, 200, 0.1));
+        color: #0b0f1d;
+        background: linear-gradient(135deg, var(--gold), #f5e7c8);
         border: none;
-        box-shadow: 0 12px 28px rgba(217, 178, 95, 0.1);
+        box-shadow: 0 12px 28px rgba(217, 178, 95, 0.45);
       }
 
       /* Style for the "Harsh Truth" / "Clear History" button */
@@ -425,14 +287,56 @@
       .animate-fade-in-scale {
         animation: fade-in-scale 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
+
+      .shine-text {
+        position: relative;
+        display: inline-block;
+        color: var(--accent-primary);
+        overflow: hidden;
+      }
+      .shine-text::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.7) 45%, transparent 80%);
+        transform: translateX(-140%);
+        animation: shine-sweep 3s ease-in-out infinite;
+        mix-blend-mode: screen;
+        pointer-events: none;
+      }
+      @keyframes shine-sweep {
+        0%, 65% { transform: translateX(-140%); }
+        85% { transform: translateX(140%); }
+        100% { transform: translateX(140%); }
+      }
+
+      /* Accessibility: honor reduced-motion globally. Neutralizes every animation and
+         transition app-wide — the infinite shine-sweep, the selfie aura-spin, the
+         entrance fades, the loading spinner — so stillness is the resting state. */
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+        .shine-text::after { animation: none !important; }
+      }
+
+      /* Global keyboard focus ring — gold, visible on the cosmic-dark ground. Covers
+         the base screens (welcome, results, history, camera, error); modals add their
+         own scoped rings. :where() keeps specificity 0 so components can still override. */
+      :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+        outline: 2px solid var(--gold-soft, #ecd7a4);
+        outline-offset: 2px;
+      }
     </style>
   <script type="importmap">
 {
   "imports": {
-    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.27.0",
-    "react/": "https://aistudiocdn.com/react@^19.2.0/",
-    "react": "https://aistudiocdn.com/react@^19.2.0",
-    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.1/",
+    "react": "https://aistudiocdn.com/react@^19.2.1",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.1/",
     "@mediapipe/tasks-vision": "https://aistudiocdn.com/@mediapipe/tasks-vision@^0.10.22-rc.20250304",
     "@vitejs/plugin-react": "https://aistudiocdn.com/@vitejs/plugin-react@^5.1.1",
     "vite": "https://aistudiocdn.com/vite@^7.2.2",
@@ -440,31 +344,14 @@
   }
 }
 </script>
-<link rel="stylesheet" href="/index.css">
 </head>
   <body>
-    <div id="particles"></div>
     <div id="root"></div>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/vision_bundle.js" crossorigin="anonymous"></script>
-    <script type="module">
-        import '/index.tsx';
-
-        // Particle generation script
-        const particlesContainer = document.getElementById('particles');
-        const numParticles = 50;
-        for (let i = 0; i < numParticles; i++) {
-            let particle = document.createElement('div');
-            particle.className = 'particle';
-            let size = Math.random() * 3;
-            particle.style.width = `${size}px`;
-            particle.style.height = `${size}px`;
-            particle.style.left = `${Math.random() * 100}%`;
-            particle.style.animationDelay = `${Math.random() * 10}s`;
-            particle.style.animationDuration = `${5 + Math.random() * 5}s`;
-            particlesContainer.appendChild(particle);
-        }
-    </script>
-  <script type="module" src="/index.tsx"></script>
-</body>
+    <script
+      src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"
+      integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"></script>
+    <script type="module" src="/index.tsx"></script>
+  </body>
 </html>

@@ -2,6 +2,8 @@ import React, { useState } from 'react';
 import type { Language, InnerCommandReport } from '../types';
 import { t } from '../lib/translations';
 import { ShareIcon, DownloadIcon } from './icons';
+import SpeechPlayButton from './SpeechPlayButton';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 
 declare const jspdf: any;
 
@@ -13,6 +15,7 @@ interface InnerCommandModalProps {
 
 const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose, language }) => {
   const [isExporting, setIsExporting] = useState(false);
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
 
   const handleShare = async () => {
       const shareText = `${t('innerCommandModalTitle', language)}\n\n${reading.reading}`;
@@ -26,7 +29,7 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
               console.error('Error sharing', error);
           }
       } else {
-          alert('Share feature is not supported in this browser.');
+          alert(t('shareError', language));
       }
   };
 
@@ -60,40 +63,57 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
       }
   };
   
-  const buildSections = (raw: string) => {
-    const cleaned = raw.replace(/^The Inner Command\s*/i, '').trim();
-    const analysisKey = 'Look at your face';
-    const frictionKey = 'Your core friction is this';
-    const mandateKey = 'This ends now';
+  // Common authoritative section labels the model emits. Splitting on these
+  // turns the AI's wall-of-text into proper paragraphs even when it inlines
+  // them mid-sentence.
+  const SECTION_LABELS = [
+    'The Foundation',
+    'The Core Friction',
+    'The Mandate',
+    'The Verdict',
+    'The Command',
+    'The Conclusion',
+    'The Resolution',
+    'The Analysis',
+    'The Direction',
+  ];
 
-    const analysisIdx = cleaned.indexOf(analysisKey);
-    const frictionIdx = cleaned.indexOf(frictionKey);
-    const mandateIdx = cleaned.indexOf(mandateKey);
+  // Sections that deserve the "command block" visual weight at the end.
+  const MANDATE_LABELS = new Set([
+    'the mandate',
+    'the command',
+    'the verdict',
+    'the conclusion',
+    'the resolution',
+  ]);
 
-    if (analysisIdx === -1 || frictionIdx === -1 || mandateIdx === -1) {
-      return { analysis: cleaned, friction: '', mandate: '' };
+  const paragraphizeReading = (raw: string) => {
+    let text = raw
+      .replace(/^[\s.·•—-]+/, '') // strip stray leading punctuation
+      .replace(/^The Inner Command[:\s—-]*/i, '')
+      .trim();
+
+    for (const label of SECTION_LABELS) {
+      const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      text = text.replace(new RegExp(`\\s*${escaped}:`, 'g'), `\n\n${label}:`);
     }
 
-    const analysis = cleaned.substring(analysisIdx, frictionIdx).trim();
-    const friction = cleaned.substring(frictionIdx, mandateIdx).trim();
-    const mandate = cleaned.substring(mandateIdx).trim();
+    const chunks = text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 
-    return { analysis, friction, mandate };
+    return chunks.map((chunk) => {
+      const match = chunk.match(/^([A-Z][A-Za-z' -]{2,40}):\s*([\s\S]*)$/);
+      if (match) {
+        return {
+          label: match[1],
+          body: match[2].trim(),
+          isMandate: MANDATE_LABELS.has(match[1].toLowerCase()),
+        };
+      }
+      return { label: null as string | null, body: chunk, isMandate: false };
+    });
   };
 
-  const { analysis, friction, mandate } = buildSections(reading.reading);
-
-  const splitIntoChunks = (text: string, maxSentences = 4) => {
-    const sentences = text
-      .replace(/\s+/g, ' ')
-      .split(/(?<=[.!?])\s+/)
-      .filter(Boolean);
-    const chunks: string[] = [];
-    for (let i = 0; i < sentences.length; i += maxSentences) {
-      chunks.push(sentences.slice(i, i + maxSentences).join(' '));
-    }
-    return chunks;
-  };
+  const paragraphs = paragraphizeReading(reading.reading);
 
 
   return (
@@ -106,131 +126,141 @@ const InnerCommandModal: React.FC<InnerCommandModalProps> = ({ reading, onClose,
           padding: 1rem; animation: fade-in 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .modal-content-command {
-          background: radial-gradient(140% 140% at 50% 0%, rgba(217,178,95,0.08), rgba(12,15,26,0.96));
-          border: 1px solid rgba(217, 178, 95, 0.28);
-          border-radius: 1.5rem; padding: 2rem; width: 100%; max-width: 46rem;
+          background: var(--modal-bg-command);
+          border: 1px solid var(--modal-border-command);
+          border-radius: 1.25rem; padding: 2rem; width: 100%; max-width: 42rem;
           max-height: 90vh; overflow-y: auto;
-          box-shadow:
-            0 24px 70px rgba(0,0,0,0.55),
-            inset 0 1px 0 rgba(255,255,255,0.06);
+          box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
           animation: slide-in-down-modal 0.5s cubic-bezier(0.16, 1, 0.3, 1);
         }
         @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
         @keyframes slide-in-down-modal { from { opacity: 0; transform: translateY(-20px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
-        
+        .modal-content-command :focus-visible { outline: 2px solid var(--gold-soft, #ecd7a4); outline-offset: 2px; }
+        .modal-content-command:focus { outline: none; } /* the container is only a programmatic focus target */
+        @media (prefers-reduced-motion: reduce) { .modal-overlay, .modal-content-command { animation: none; } }
+
         .modal-header-command {
             display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid rgba(217, 178, 95, 0.25);
+            border-bottom: 1px solid var(--modal-border-command);
             padding-bottom: 1rem; margin-bottom: 1.5rem;
         }
         .modal-header-command h2 {
-            color: var(--accent-primary);
-            text-shadow: 0 0 12px rgba(217, 178, 95, 0.35);
+            color: var(--gold);
+            background: none;
+            -webkit-text-fill-color: currentColor;
+            letter-spacing: 0.22em;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
             margin: 0;
-            letter-spacing: 0.1em;
-            font-size: 1.4rem;
         }
         .modal-body-command {
-          padding: 0 8px;
-          color: var(--color-text);
-          font-size: 1rem;
-          line-height: 1.7;
+          padding: 0 1.2rem;
+          color: #e7e3d8;
         }
-        .reading-section-command {
-          margin-bottom: 1.5rem;
-          padding-top: 1rem;
-          border-top: 1px solid rgba(217, 178, 95, 0.18);
-        }
-        .reading-section-command:first-of-type {
-          border-top: none;
-          padding-top: 0;
-        }
-        .reading-section-command h3 {
-            color: var(--accent-primary);
-            margin: 0 0 0.6rem 0;
-            font-size: 1rem;
-            text-transform: uppercase;
-            letter-spacing: 0.08em;
-            font-family: var(--font-display, 'Cinzel', serif);
-            opacity: 0.9;
-        }
-        .reading-section-command p {
-            color: var(--color-text-dim);
-            font-size: 1rem;
-            line-height: 1.7;
-            margin: 0 0 0.9rem 0;
-        }
-        .pull-quote {
+        .ic-ornament {
           text-align: center;
-          font-style: italic;
           color: var(--accent-primary);
-          font-size: 1.2rem;
-          margin: 1.2rem 0;
-          letter-spacing: 0.01em;
+          font-size: 1.05rem;
+          letter-spacing: 0.65em;
+          padding-right: 0.2em; /* offset the trailing letter-spacing */
+          margin: -0.25rem 0 1.5rem 0;
+          opacity: 0.7;
+          text-shadow: 0 0 14px rgba(217, 178, 95, 0.45);
         }
-        .mandate-block {
-          border-left: 3px solid var(--accent-primary);
-          padding-left: 1rem;
-          background: linear-gradient(90deg, rgba(217,178,95,0.04), transparent);
-          color: #f2efe6;
+        .ic-section {
+          margin-bottom: 1.5rem;
         }
-        .modal-actions-command button {
-          color: var(--color-text);
-          background: rgba(255, 255, 255, 0.05);
-          border: 1px solid rgba(217, 178, 95, 0.18);
-          border-radius: 999px;
-          transition: all 180ms ease;
+        .ic-section:last-child {
+          margin-bottom: 0;
         }
-        .modal-actions-command button:hover {
-          background: rgba(217, 178, 95, 0.12);
+        .ic-label {
+          display: block;
+          font-family: var(--font-display, 'Cinzel', serif);
+          font-size: 0.78rem;
+          font-weight: 700;
+          letter-spacing: 0.16em;
+          text-transform: uppercase;
           color: var(--accent-primary);
+          margin-bottom: 0.5rem;
+          padding-left: 1.2rem;
+          position: relative;
+        }
+        .ic-label::before {
+          content: "✦";
+          position: absolute;
+          left: 0;
+          top: 0.05em;
+          color: var(--accent-primary);
+          font-size: 0.82em;
+          opacity: 0.85;
+        }
+        .ic-body {
+          color: #e7e3d8;
+          font-size: 1.06rem;
+          line-height: 1.8;
+          margin: 0;
+        }
+        /* Elegant drop cap on the very first paragraph for "command" gravitas. */
+        .ic-section:first-of-type .ic-body::first-letter {
+          font-family: var(--font-display, 'Cinzel', serif);
+          color: var(--accent-primary);
+          font-size: 3.2rem;
+          line-height: 0.9;
+          float: left;
+          padding: 0.22rem 0.6rem 0 0;
+          text-shadow: 0 0 18px rgba(217, 178, 95, 0.45);
+        }
+        .ic-mandate {
+          border: 1px solid var(--border-strong);
+          padding: 0.9rem 1.1rem;
+          background: linear-gradient(135deg, rgba(217, 178, 95, 0.10), transparent 70%);
+          border-radius: var(--radius-lg);
+          margin-top: 1.8rem;
+        }
+        .ic-mandate .ic-body {
+          font-size: 1.12rem;
+          color: #f5efde;
+        }
+        .ic-mandate .ic-label {
+          color: var(--accent-primary);
+          opacity: 0.95;
         }
       `}</style>
       <div className="modal-overlay" onClick={onClose}>
-        <div className="modal-content-command" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="modal-content-command"
+          onClick={(e) => e.stopPropagation()}
+          ref={dialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="inner-command-title"
+        >
           <div className="modal-header-command">
-            <h2>{t('innerCommandModalTitle', language)}</h2>
-             <div className="modal-actions-command">
-                <button onClick={handleShare} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.05)' }}>
-                    <ShareIcon style={{width: '1.25rem', height: '1.25rem'}} />
+            <h2 id="inner-command-title">{t('innerCommandModalTitle', language)}</h2>
+             <div>
+                <button type="button" onClick={handleShare} aria-label={t('ariaShare', language)} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)' }}>
+                    <ShareIcon aria-hidden="true" style={{width: '1.25rem', height: '1.25rem'}} />
                 </button>
-                <button onClick={handleExport} disabled={isExporting} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.05)' }}>
-                    <DownloadIcon style={{width: '1.25rem', height: '1.25rem'}} />
+                <button type="button" onClick={handleExport} disabled={isExporting} aria-label={t('ariaDownloadPdf', language)} className="btn-secondary" style={{ marginRight: '0.5rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)' }}>
+                    <DownloadIcon aria-hidden="true" style={{width: '1.25rem', height: '1.25rem'}} />
                 </button>
-                <button onClick={onClose} className="btn-secondary" style={{padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.05)'}}>
-                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}>
+                <button type="button" onClick={onClose} aria-label={t('ariaClose', language)} className="btn-secondary" style={{padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}}>
+                  <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                   </svg>
                 </button>
             </div>
           </div>
           <div className="modal-body modal-body-command">
-            {analysis && (
-              <div className="reading-section-command">
-                <h3>The Analysis</h3>
-                {splitIntoChunks(analysis).map((chunk, idx) => (
-                  <p key={`analysis-${idx}`}>{chunk}</p>
-                ))}
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '0.6rem' }}>
+              <SpeechPlayButton text={reading.reading} language={language} />
+            </div>
+            <div className="ic-ornament" aria-hidden="true">✦ ✦ ✦</div>
+            {paragraphs.map((p, i) => (
+              <div key={i} className={`ic-section${p.isMandate ? ' ic-mandate' : ''}`}>
+                {p.label && <span className="ic-label">{p.label}</span>}
+                <p className="ic-body">{p.body}</p>
               </div>
-            )}
-            {friction && (
-              <div className="reading-section-command">
-                <h3>The Core Friction</h3>
-                <div>
-                  {splitIntoChunks(friction).map((chunk, idx) => (
-                    <p key={`friction-${idx}`}>{chunk}</p>
-                  ))}
-                </div>
-              </div>
-            )}
-            {mandate && (
-              <div className="reading-section-command">
-                <h3>The Mandate</h3>
-                {splitIntoChunks(mandate, 3).map((chunk, idx) => (
-                  <p key={`mandate-${idx}`} className="mandate-block">{chunk}</p>
-                ))}
-              </div>
-            )}
+            ))}
           </div>
         </div>
       </div>

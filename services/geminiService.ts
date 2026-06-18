@@ -1,6 +1,6 @@
 import type {
   CareerReadingReport,
-  CareerResonanceMatch,
+  CareerResonanceResponse,
   CompatibilityReport,
   FaceSnapshot,
   FaceTraits,
@@ -10,6 +10,7 @@ import type {
   InnerCommandReport,
   Language,
   LifeMapReport,
+  MonthGuideReport,
 } from '../types';
 
 const SNAPSHOT_CACHE_KEY = 'alferasaFaceSnapshots_v1';
@@ -20,10 +21,11 @@ type ApiRequestPayload =
   | { action: 'lifeMap'; traits: FaceTraits; language: Language }
   | { action: 'fullReading'; traits: FaceTraits; language: Language }
   | { action: 'careerReading'; traits: FaceTraits; language: Language }
-  | { action: 'careerResonance'; traits: FaceTraits; language: Language }
   | { action: 'harshTruth'; traits: FaceTraits; language: Language }
+  | { action: 'monthGuide'; harshTruth: HarshTruthReport; language: Language }
   | { action: 'compatibility'; traitsOne: FaceTraits; traitsTwo: FaceTraits; language: Language }
   | { action: 'fullCompatibility'; traitsOne: FaceTraits; traitsTwo: FaceTraits; language: Language }
+  | { action: 'careerResonance'; traits: FaceTraits; language: Language }
   | { action: 'innerCommand'; traits: FaceTraits; language: Language };
 
 async function sha256(str: string): Promise<string> {
@@ -110,11 +112,11 @@ export const generateFullReading = (traits: FaceTraits, language: Language) =>
 export const generateCareerReading = (traits: FaceTraits, language: Language) =>
   callGenerateEndpoint<CareerReadingReport>({ action: 'careerReading', traits, language });
 
-export const generateCareerResonance = (traits: FaceTraits, language: Language) =>
-  callGenerateEndpoint<{ career_resonance: CareerResonanceMatch[] }>({ action: 'careerResonance', traits, language });
-
 export const generateHarshTruthReading = (traits: FaceTraits, language: Language) =>
   callGenerateEndpoint<HarshTruthReport>({ action: 'harshTruth', traits, language });
+
+export const generateMonthGuide = (harshTruth: HarshTruthReport, language: Language) =>
+  callGenerateEndpoint<MonthGuideReport>({ action: 'monthGuide', harshTruth, language });
 
 export const generateCompatibilityReading = (traitsOne: FaceTraits, traitsTwo: FaceTraits, language: Language) =>
   callGenerateEndpoint<CompatibilityReport>({ action: 'compatibility', traitsOne, traitsTwo, language });
@@ -124,3 +126,6 @@ export const generateFullCompatibilityReading = (traitsOne: FaceTraits, traitsTw
 
 export const generateInnerCommandReading = (traits: FaceTraits, language: Language) =>
   callGenerateEndpoint<InnerCommandReport>({ action: 'innerCommand', traits, language });
+
+export const generateCareerResonance = (traits: FaceTraits, language: Language) =>
+  callGenerateEndpoint<CareerResonanceResponse>({ action: 'careerResonance', traits, language });

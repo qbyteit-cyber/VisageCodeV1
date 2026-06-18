@@ -1,6 +1,77 @@
 
 import React from 'react';
 
+export const AlFerasaHeadIcon: React.FC<React.SVGProps<SVGSVGElement>> = ({ width = 64, height = 64, ...props }) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 120 140"
+    width={width}
+    height={height}
+    fill="none"
+    aria-hidden="true"
+    {...props}
+  >
+    <defs>
+      <linearGradient id="alferasaHeadGradient" x1="26" y1="8" x2="102" y2="124" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#d9b25f" />
+        <stop offset="1" stopColor="#f2e6c4" />
+      </linearGradient>
+    </defs>
+    <path
+      d="M69.5 13.8c-18.3 2-32.8 17.4-32.8 38.4 0 9.5 2.7 17.4 7.4 23.3 2.8 3.5 4.6 7.5 4.9 11.8.2 3.2-.6 6.3-2.3 9l-4.1 6.8c-1.1 1.9-.5 4.4 1.4 5.7 6.5 4.4 14.6.5 15.3-6.8.4-4.1 2.5-7.6 5.9-9.6 10.8-6.6 17.2-18.4 17.2-35 0-17.4-4.6-33.1-12.9-38.1-0.6-0.4-1.3-0.6-2-0.5Z"
+      stroke="url(#alferasaHeadGradient)"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M72.8 47.9c-4 2.3-6.6 7-6.4 12 .1 3.7-1.2 6.7-4.1 8.8"
+      stroke="url(#alferasaHeadGradient)"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M74.7 62.8c2.5-1.5 5.5-1.4 8 .2"
+      stroke="url(#alferasaHeadGradient)"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M73.8 73.8c2.2 2.7 5.6 3 8.4 1.2"
+      stroke="url(#alferasaHeadGradient)"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M55.2 68.2c0 7.9 5.9 13.3 12.4 12-3.7 4.1-10.3 4-14.2-0.2-4-4.3-3.9-10.7 0.2-14.7 1.7-1.6 3.9-2.6 6.2-2.7-2.6 1.5-4.6 4.4-4.6 7.6Z"
+      fill="url(#alferasaHeadGradient)"
+    />
+    <path
+      d="M81.9 32.4 83.7 37l4.6 1.5-4.6 1.5-1.8 4.6-1.8-4.6-4.6-1.5 4.6-1.5 1.8-4.6Z"
+      fill="url(#alferasaHeadGradient)"
+      opacity="0.95"
+    />
+    <path
+      d="m60.4 30.2 1.5 4.1 3.9 1.3-3.9 1.3-1.5 4.1-1.5-4.1-3.9-1.3 3.9-1.3 1.5-4.1Z"
+      fill="url(#alferasaHeadGradient)"
+      opacity="0.75"
+    />
+    <path
+      d="m46.7 39.5 1.2 3.2 3.1 1-3.1 1-1.2 3.3-1.2-3.3-3.1-1 3.1-1 1.2-3.2Z"
+      fill="url(#alferasaHeadGradient)"
+      opacity="0.8"
+    />
+    <circle cx="89.2" cy="51.4" r="1.8" fill="url(#alferasaHeadGradient)" />
+    <circle cx="51.6" cy="54.8" r="1.5" fill="url(#alferasaHeadGradient)" />
+    <circle cx="73.9" cy="25.8" r="1.6" fill="url(#alferasaHeadGradient)" />
+    <circle cx="85.4" cy="82.3" r="1.7" fill="url(#alferasaHeadGradient)" />
+    <circle cx="60.8" cy="103.2" r="1.7" fill="url(#alferasaHeadGradient)" />
+  </svg>
+);
+
 export const FaceIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}>
     <path strokeLinecap="round" strokeLinejoin="round" d="M15.182 15.182a4.5 4.5 0 01-6.364 0M21 12a9 9 0 11-18 0 9 9 0 0118 0zM9 9.75h.008v.008H9v-.008zm6 0h.008v.008H15v-.008z" />
@@ -65,6 +136,12 @@ export const ShareIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
 export const DownloadIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
   <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}>
     <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+  </svg>
+);
+
+export const UploadIcon: React.FC<React.SVGProps<SVGSVGElement>> = (props) => (
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" {...props}>
+    <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M7.5 7.5L12 3m0 0l4.5 4.5M12 3v13.5" />
   </svg>
 );
 
