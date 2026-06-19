@@ -43,11 +43,12 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
   const streamRef = useRef<MediaStream | null>(null);
   const animationFrameId = useRef<number | null>(null);
   const faceDetectorRef = useRef<FaceDetector | null>(null);
+  const isCapturingRef = useRef(false);
+  const detectionLoopRef = useRef<() => void>(() => {});
 
   const [error, setError] = useState<string | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<string>(t('cameraFrameFace', language));
-  const [isDetectorReady, setIsDetectorReady] = useState(false);
-  
+
   const [isAligned, setIsAligned] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
 
@@ -55,7 +56,7 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
   useEffect(() => {
     const initFaceDetector = async () => {
       try {
-        const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@latest/wasm");
+        const vision = await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304/wasm");
         const detector = await FaceDetector.createFromOptions(vision, {
           baseOptions: {
             modelAssetPath: `https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite`,
@@ -64,7 +65,6 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
           runningMode: 'VIDEO',
         });
         faceDetectorRef.current = detector;
-        setIsDetectorReady(true);
       } catch (e) {
         console.error("Failed to initialize face detector:", e);
         setError("Could not load face detection model.");
@@ -74,33 +74,41 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
   }, []);
 
   const handleActualCapture = useCallback(() => {
-    if (videoRef.current) {
-      const video = videoRef.current;
-      const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.translate(canvas.width, 0);
-        ctx.scale(-1, 1);
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg');
-        onCapture(dataUrl);
-      } else { onCapture(''); }
-    } else { onCapture(''); }
+    const video = videoRef.current;
+    // Only capture once the video actually has a decoded frame, otherwise we'd
+    // emit a black image. If not ready, abort the attempt so the user can retry.
+    if (!video || video.videoWidth === 0 || video.readyState < 2) {
+      isCapturingRef.current = false;
+      setIsCapturing(false);
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      isCapturingRef.current = false;
+      setIsCapturing(false);
+      return;
+    }
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    onCapture(canvas.toDataURL('image/jpeg', 0.8));
   }, [onCapture]);
-  
+
   const handleManualCapture = useCallback(() => {
-    if (videoRef.current && !isCapturing) {
+    if (videoRef.current && !isCapturingRef.current) {
       if (navigator.vibrate) {
         navigator.vibrate(100);
       }
+      isCapturingRef.current = true;
       setIsCapturing(true);
       setTimeout(() => {
         handleActualCapture();
       }, 300); // Wait for flash animation
     }
-  }, [isCapturing, handleActualCapture]);
+  }, [handleActualCapture]);
 
 
   const checkAlignment = useCallback((detections: Detection[]) => {
@@ -139,31 +147,46 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
       }
   }, [language]);
 
-  const detectionLoop = useCallback(async () => {
+  const detectionLoop = useCallback(() => {
     const video = videoRef.current;
     const detector = faceDetectorRef.current;
-    if (!video || video.videoWidth === 0 || !detector || isCapturing) {
-      animationFrameId.current = requestAnimationFrame(detectionLoop);
-      return;
+    if (video && video.videoWidth > 0 && detector && !isCapturingRef.current) {
+      const detections = detector.detectForVideo(video, Date.now()).detections;
+      checkAlignment(detections);
     }
-
-    const detections = detector.detectForVideo(video, Date.now()).detections;
-    checkAlignment(detections);
-    
-    animationFrameId.current = requestAnimationFrame(detectionLoop);
-  }, [isCapturing, checkAlignment]);
+    // Reschedule via the ref so the latest loop (e.g. after a language change)
+    // runs without needing to re-acquire the camera.
+    animationFrameId.current = requestAnimationFrame(() => detectionLoopRef.current());
+  }, [checkAlignment]);
 
   useEffect(() => {
+    detectionLoopRef.current = detectionLoop;
+  }, [detectionLoop]);
+
+  // Acquire the camera exactly once for the lifetime of this screen. The stream
+  // must NOT be torn down on re-render (e.g. when tapping the shutter), or the
+  // capture would draw from a dead stream and produce a black image.
+  useEffect(() => {
+    let cancelled = false;
+
     const enableCamera = async () => {
       try {
         const stream = await getCameraStream();
+        if (cancelled) {
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
         streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          videoRef.current.onloadedmetadata = () => {
-              if (isDetectorReady) {
-                  animationFrameId.current = requestAnimationFrame(detectionLoop);
-              }
+        const video = videoRef.current;
+        if (video) {
+          video.srcObject = stream;
+          try {
+            await video.play();
+          } catch {
+            /* play() can reject on a race; the live preview still renders */
+          }
+          if (animationFrameId.current == null) {
+            animationFrameId.current = requestAnimationFrame(() => detectionLoopRef.current());
           }
         }
       } catch (err) {
@@ -185,30 +208,32 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
                     break;
             }
         }
-        setError(errorMessage);
+        if (!cancelled) setError(errorMessage);
       }
     };
 
     enableCamera();
 
     return () => {
-      if (animationFrameId.current) cancelAnimationFrame(animationFrameId.current);
-      if (streamRef.current) streamRef.current.getTracks().forEach(track => track.stop());
+      cancelled = true;
+      if (animationFrameId.current) {
+        cancelAnimationFrame(animationFrameId.current);
+        animationFrameId.current = null;
+      }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
+      }
     };
-  }, [isDetectorReady, detectionLoop, language]);
-
-  useEffect(() => {
-    if (isDetectorReady && videoRef.current?.readyState === 4) {
-      animationFrameId.current = requestAnimationFrame(detectionLoop);
-    }
-  }, [isDetectorReady, detectionLoop]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
 
   if (error) {
     return (
       <div className="screen-center" style={{ padding: '1rem' }}>
         <FaceIcon style={{ width: '5rem', height: '5rem', color: '#F87171', marginBottom: '1rem' }} />
-        <h2 style={{ color: '#F87171', marginBottom: '0.5rem' }}>{t('cameraErrorTitle', language)}</h2>
+        <h2 className="heading-plain" style={{ color: '#F87171', marginBottom: '0.5rem' }}>{t('cameraErrorTitle', language)}</h2>
         <p style={{ color: 'var(--color-text)', maxWidth: '450px' }}>{error}</p>
         <button onClick={onBack} className="btn btn-primary" style={{ marginTop: '2rem' }}>{t('goBack', language)}</button>
       </div>
@@ -223,7 +248,7 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
           height: 5rem;
           border-radius: 50%;
           border: 3px solid rgba(217, 178, 95, 0.65);
-          background: radial-gradient(circle at 30% 30%, rgba(236, 215, 164, 0.3), rgba(217, 178, 95, 0.05));
+          background: rgba(6, 10, 20, 0.6);
           cursor: pointer;
           display: flex;
           align-items: center;
@@ -262,7 +287,7 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
            background: rgba(217, 178, 95, 0.25);
         }
       `}</style>
-      <h2 data-tour-id="camera-feedback" style={{ color: 'var(--accent-primary)', marginBottom: '0.5rem', minHeight: '2.4rem' }}>
+      <h2 data-tour-id="camera-feedback" aria-live="assertive" aria-atomic="true" style={{ color: 'var(--accent-primary)', marginBottom: '0.5rem', minHeight: '2.4rem' }}>
         {feedbackMessage}
       </h2>
       
@@ -278,7 +303,7 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
           justifyContent: 'center',
           boxShadow: '0 0 40px rgba(217, 178, 95, 0.28), inset 0 0 22px rgba(5, 7, 16, 0.85)',
           border: '2px solid rgba(217, 178, 95, 0.55)',
-          background: 'radial-gradient(circle at 30% 20%, rgba(217, 178, 95, 0.12), transparent 60%)'
+          background: 'radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04), transparent 65%)'
       }}>
         <video ref={videoRef} autoPlay playsInline muted style={{ position: 'absolute', width: '100%', height: '100%', objectFit: 'cover', transform: 'scaleX(-1)' }}></video>
         
@@ -319,7 +344,7 @@ const CameraScan: React.FC<CameraScanProps> = ({ onCapture, onBack, language }) 
           onClick={handleManualCapture}
           className="btn-capture"
           disabled={!isAligned || isCapturing}
-          aria-label="Take picture"
+          aria-label={t('ariaTakePicture', language)}
         >
           <div className="btn-capture-inner"></div>
         </button>

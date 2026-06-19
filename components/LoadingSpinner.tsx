@@ -8,7 +8,7 @@ const LoadingSpinner: React.FC = () => {
       height: '6rem',
       position: 'relative'
     }}>
-      <svg viewBox="0 0 100 100" style={{
+      <svg className="ls-ring" viewBox="0 0 100 100" style={{
         position: 'absolute',
         top: 0,
         left: 0,
@@ -25,7 +25,7 @@ const LoadingSpinner: React.FC = () => {
         </defs>
         <circle cx="50" cy="50" r="45" stroke="url(#celestialGold)" strokeWidth="4" fill="none" strokeDasharray="200 80" />
       </svg>
-      <svg viewBox="0 0 100 100" style={{
+      <svg className="ls-ring2" viewBox="0 0 100 100" style={{
         position: 'absolute',
         top: 0,
         left: 0,
@@ -45,6 +45,13 @@ const LoadingSpinner: React.FC = () => {
         @keyframes spin-reverse {
           from { transform: rotate(0deg); }
           to { transform: rotate(-360deg); }
+        }
+        /* Reduced-motion: don't spin. Show one calm, complete gold ring (the
+           '...' loading copy beside it carries the "in progress" meaning). */
+        @media (prefers-reduced-motion: reduce) {
+          .ls-ring, .ls-ring2 { animation: none !important; }
+          .ls-ring circle { stroke-dasharray: none; }
+          .ls-ring2 { display: none; }
         }
       `}</style>
     </div>

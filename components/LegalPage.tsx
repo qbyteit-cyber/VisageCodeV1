@@ -1,4 +1,6 @@
 import React from 'react';
+import { t } from '../lib/translations';
+import type { Language } from '../types';
 
 type LegalSection = {
   heading: string;
@@ -9,9 +11,10 @@ interface LegalPageProps {
   title: string;
   sections: LegalSection[];
   onNavigateHome: (event?: React.MouseEvent<HTMLAnchorElement>) => void;
+  language: Language;
 }
 
-const LegalPage: React.FC<LegalPageProps> = ({ title, sections, onNavigateHome }) => {
+const LegalPage: React.FC<LegalPageProps> = ({ title, sections, onNavigateHome, language }) => {
   return (
     <div className="screen-center" style={{ padding: '3rem 1.5rem', alignItems: 'stretch' }}>
       <main style={{ width: '100%', maxWidth: '840px', margin: '0 auto', color: 'var(--color-text)', lineHeight: 1.6, textAlign: 'left' }}>
@@ -32,7 +35,7 @@ const LegalPage: React.FC<LegalPageProps> = ({ title, sections, onNavigateHome }
           }}
         >
           <span style={{ fontSize: '1rem', lineHeight: 1 }}>←</span>
-          Back to Home
+          {t('reportBackToHome', language)}
         </a>
 
         <h1 style={{ marginBottom: '1.5rem', fontSize: '2rem', letterSpacing: '0.02em', textAlign: 'center' }}>{title}</h1>

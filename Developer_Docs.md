@@ -18,7 +18,7 @@ Key state categories include:
 
 ## AI Service Layer (`geminiService.ts`)
 
-All interactions with the Google Gemini API are encapsulated within `services/geminiService.ts`. This file is responsible for constructing prompts, calling the API, and parsing the JSON responses.
+All client-side interactions with the AI backend are encapsulated within `services/geminiService.ts` (the name is historical — it POSTs to `/api/generate`, which calls NVIDIA NIM server-side). This file is responsible for caching traits and parsing the JSON responses.
 
 ### Latency Optimization Strategy
 
@@ -28,27 +28,18 @@ To ensure a fast user experience, especially for subsequent readings, a two-pron
 
 The most time-consuming and expensive operation is the initial analysis of an image to extract facial landmarks. To avoid repeating this process, the app uses a caching mechanism.
 
-- **First Scan**: When a new image is captured, it is sent to the powerful `gemini-2.5-pro` model once to extract a detailed, objective JSON description of the facial traits (`FaceTraits`).
+- **First Scan**: When a new image is captured, it is sent to the multimodal `qwen/qwen3.5-397b-a17b` model once to extract a detailed, objective JSON description of the facial traits (`FaceTraits`).
 - **Hashing**: A SHA-256 hash of the image data is computed to serve as a unique cache key.
 - **Caching**: The resulting traits JSON, along with the image hash, is stored as a `FaceSnapshot` object in the browser's `localStorage`.
-- **Subsequent Readings**: For any future reading (Full Reading, Career Path, etc.) for the same image, the app retrieves the cached `FaceSnapshot` from `localStorage` using the image hash. The text-based `traitsJson` is then passed to the Gemini API, completely bypassing the need for image analysis and significantly reducing latency.
+- **Subsequent Readings**: For any future reading (Full Reading, Career Path, etc.) for the same image, the app retrieves the cached `FaceSnapshot` from `localStorage` using the image hash. The text-based `traitsJson` is then passed to the model, completely bypassing the need for image analysis and significantly reducing latency.
 
-### 2. Model Tiering
+### 2. Single Multimodal Model
 
-The app uses different Gemini models based on the complexity and requirements of the task:
-
-- **`gemini-2.5-pro`**: Used for high-quality, one-time tasks where accuracy and detail are critical.
-  - **Use Case**: The initial `extractFacialTraits` function.
-  - **Use Case**: Premium, deep-dive features like the `Full Reading`, `Full Compatibility Report`, and `Inner Command` reading.
-
-- **`gemini-flash-lite-latest`**: A faster and more cost-effective model used for generating the standard readings from the cached text-based traits.
-  - **Use Case**: Generating the main `LifeMapReport`, `CareerReadingReport`, `HarshTruthReport`, and initial `CompatibilityReport`.
-
-This tiered approach ensures that the initial, unavoidable latency of image analysis is handled by a powerful model, while all subsequent, text-based interactions are lightning-fast.
+All calls — the one-time image analysis and every text-based reading — use **`qwen/qwen3.5-397b-a17b`** on NVIDIA NIM via the shared `callQwen()` helper in `api/generate.ts`. The expensive part (image analysis) still happens only once per image; all subsequent readings reuse the cached text-based traits, keeping them fast.
 
 ### Robust JSON Parsing
 
-The `extractAndParseJson` utility function is used to handle all responses from the Gemini API. It makes the app more resilient by cleaning the raw text response before parsing:
+The `extractAndParseJson` utility function is used to handle all responses from the model. It makes the app more resilient by cleaning the raw text response before parsing:
 - It strips markdown code fences (``````json ... `````).
 - It removes any text outside the main JSON object.
 - It removes trailing commas to prevent common parsing errors.
@@ -73,7 +64,7 @@ The `extractAndParseJson` utility function is used to handle all responses from 
 
 - **Framework**: React with TypeScript.
 - **Build Tool**: Vite (inferred from `index.html` setup).
-- **AI Integration**: The `@google/genai` SDK is the exclusive interface to Google Gemini models.
+- **AI Integration**: All AI calls go through `/api/generate`, which calls NVIDIA NIM (OpenAI-compatible REST, no SDK) with the `qwen/qwen3.5-397b-a17b` model.
 - **On-Device Vision**: `@mediapipe/tasks-vision` is used for real-time, on-device face detection during the scanning phase. This is crucial for the app's privacy-first approach, as it allows for alignment feedback without streaming video to a server.
 - **Styling**: A combination of global styles in `index.html` using CSS custom variables for theming, and component-specific CSS files for modularity. The aesthetic is designed to be dark, mystical, and premium.
 - **State Management**: Local component state managed via React Hooks (`useState`, `useEffect`, etc.) centralized in the `App.tsx` component. This avoids the overhead of external libraries like Redux for an app of this scope.
@@ -91,11 +82,11 @@ The application is designed as a seamless, linear journey from curiosity to self
     - A loading screen appears.
     - The app computes a SHA-256 hash of the captured image.
     - It checks `localStorage` for an existing `FaceSnapshot` with that hash.
-    - **Cache Miss (First time seeing image)**: The image is sent to `gemini-2.5-pro` to extract textual `FaceTraits`. This result is saved to `localStorage` as a `FaceSnapshot`.
+    - **Cache Miss (First time seeing image)**: The image is sent to the model to extract textual `FaceTraits`. This result is saved to `localStorage` as a `FaceSnapshot`.
     - **Cache Hit (Image has been seen before)**: The existing `FaceSnapshot` is retrieved directly from `localStorage`.
-4.  **Report Generation**: The app now has the textual `FaceTraits`. It sends these traits to the fast `gemini-flash-lite-latest` model to generate the initial Life Map.
+4.  **Report Generation**: The app now has the textual `FaceTraits`. It sends these traits to the model to generate the initial Life Map.
 5.  **Results**: The `ReportView` screen displays the generated report in a multi-column layout. The user can see their personality profile, strengths, motivations, and potential career paths.
-6.  **Deep Dives**: From the report screen, the user can unlock additional, more detailed readings (e.g., "Full Reading", "Harsh Truth"). These appear in modals and typically use `gemini-2.5-pro` for higher-quality analysis, but they still leverage the cached textual traits, making them feel fast to generate.
+6.  **Deep Dives**: From the report screen, the user can unlock additional, more detailed readings (e.g., "Full Reading", "Harsh Truth"). These appear in modals and still leverage the cached textual traits, making them feel fast to generate.
 7.  **History**: All generated reports are automatically saved to `localStorage` and can be accessed from the Welcome screen.
 
 ## How It Should Talk to Users

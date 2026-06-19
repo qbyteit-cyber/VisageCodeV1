@@ -16,6 +16,8 @@ export type TraitName =
 export interface PersonalityTrait {
     name: TraitName;
     score: number;
+    /** One short clause citing the 1-2 face traits that drove this score (optional, populated by Life Map). */
+    evidence?: string;
 }
 
 export interface PersonalityReading {
@@ -68,6 +70,13 @@ export interface FaceTraits {
   jawline_and_chin_shape: string;
   facial_symmetry_and_balance: string;
   prominent_lines_or_creases: string;
+  // Richer descriptors so different faces yield more distinctive readings.
+  face_shape_overall: string;
+  eye_set_depth_and_color: string;
+  mouth_corners_resting: string;
+  chin_definition: string;
+  complexion_texture: string;
+  hairline_and_temple: string;
 }
 
 /**
@@ -84,11 +93,28 @@ export interface HistoricalReport extends LifeMapReport {
     date: string; // ISO Date string
     image: string; // base64 image data URL (for display only)
     snapshot: FaceSnapshot; // The cached, reusable data for generating all readings
+    // Optional user-completed Big Five self-check (TIPI). When present, its
+    // scores are blended into the displayed Personality Profile chart.
+    personalityCheck?: PersonalityCheck;            // latest completed check
+    personalityCheckHistory?: PersonalityCheck[];   // chronological list (oldest -> newest), enables longitudinal "since last check" delta
     // Session-cached readings
     fullReading?: FullReadingJson;
     careerReading?: CareerReadingReport;
     harshTruth?: HarshTruthReport;
+    monthGuide?: MonthGuideReport;
+    monthGuideProgress?: MonthGuideProgress;
     innerCommand?: InnerCommandReport;
+}
+
+// User-completed self-check. The ~22 questions cover all 9 app traits:
+// 10 TIPI items (Big Five → 5 app traits) + 12 extra items from validated
+// short scales (BRS, NFC, REI, leadership) for the remaining 4 traits.
+// Scoring is deterministic client-side; see lib/personalityCheck.ts.
+export interface PersonalityCheck {
+    /** Renamed from tipiAnswers — now holds answers for ALL items (10 TIPI + 12 extra). */
+    tipiAnswers: number[];                  // length 10 (legacy) OR 22 (full)
+    computedScores: Record<string, number>; // app-trait-name -> 0-100
+    takenAt: string;                        // ISO timestamp
 }
 
 // --- END OF NEW TYPES ---
@@ -108,12 +134,16 @@ export interface CareerReadingReport {
     career_paths: CareerPathItem[];
 }
 
-// Types for the new Career Resonance feature
+// Types for the Career Resonance matches feature
 export interface CareerResonanceMatch {
     title: string;
     fit_score: number;
     reason: string;
     growth_tip: string;
+}
+
+export interface CareerResonanceResponse {
+    career_resonance: CareerResonanceMatch[];
 }
 
 // Types for the detailed "Full Reading" report
@@ -194,6 +224,50 @@ export interface HarshTruthReport {
     observation: string;
     manifestation: string;
     actionable_advice: string;
+}
+
+// A safe, CBT-informed 1-month plan that helps the user work on the weakness
+// surfaced by the Harsh Truth reading. The plan is daily: one small task per day
+// across 4 weeks (28 days). Each task pairs an action with a healthy reward
+// (positive reinforcement) to keep motivation high.
+export interface MonthGuideTask {
+    day: number; // 1-28, the day this task belongs to (released one per day)
+    title: string;
+    action: string;
+    reward: string;
+    why: string;
+}
+
+export interface MonthGuideWeek {
+    week: number; // 1-4
+    focus: string;
+    tasks: MonthGuideTask[]; // one task per day, 7 per week
+}
+
+export interface MonthGuideReport {
+    goal: string;
+    approach: string;
+    weeks: MonthGuideWeek[]; // 4 weeks x 7 daily tasks = 28 days
+    encouragement: string;
+    safety_note: string;
+}
+
+// User progress through the daily plan. Days unlock one at a time: a day's task
+// becomes available only after the previous day is completed AND a new calendar
+// day has begun.
+export interface MonthGuideReflection {
+    mood: number;       // 1-5 ("Tough" -> "Great")
+    note?: string;      // optional one-line note
+    at: string;         // ISO timestamp of when the reflection was saved
+}
+
+export interface MonthGuideProgress {
+    completedDays: number[];   // day numbers the user has marked done
+    lastCompletedAt?: string;  // ISO timestamp of the most recent completion
+    currentStreak?: number;    // consecutive calendar days completed
+    bestStreak?: number;       // longest streak achieved
+    /** Per-day reflection captured right after marking the task done. */
+    reflections?: Record<number, MonthGuideReflection>;
 }
 
 export interface InnerCommandReport {

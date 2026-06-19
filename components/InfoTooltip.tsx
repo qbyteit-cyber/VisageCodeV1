@@ -1,15 +1,23 @@
 
 import React, { useState, useLayoutEffect, useRef } from 'react';
+import { t } from '../lib/translations';
+import type { Language } from '../types';
 import './InfoTooltip.css';
 
 interface InfoTooltipProps {
   title: string;
   description: string;
+  /** Optional model-cited face traits that drove this score. */
+  evidence?: string;
+  /** True when the score has been refined by the user's TIPI self-check. */
+  refinedByCheck?: boolean;
+  /** Used to localize the "Why this score" / "Refined by your check" labels. */
+  language: Language;
   targetElement: HTMLElement | null;
   onClose: () => void;
 }
 
-const InfoTooltip: React.FC<InfoTooltipProps> = ({ title, description, targetElement, onClose }) => {
+const InfoTooltip: React.FC<InfoTooltipProps> = ({ title, description, evidence, refinedByCheck, language, targetElement, onClose }) => {
   const tooltipRef = useRef<HTMLDivElement>(null);
   const [position, setPosition] = useState({ top: 0, left: 0 });
 
@@ -70,6 +78,14 @@ const InfoTooltip: React.FC<InfoTooltipProps> = ({ title, description, targetEle
       >
         <h4>{title}</h4>
         <p>{description}</p>
+        {evidence?.trim() && (
+          <p className="tooltip-evidence">
+            <span className="tooltip-evidence-label">{t('tooltipWhyThisScore', language)}</span> {evidence}
+          </p>
+        )}
+        {refinedByCheck && (
+          <p className="tooltip-refined">{t('tooltipRefinedByCheck', language)}</p>
+        )}
       </div>
     </div>
   );

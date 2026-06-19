@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import type { Language, FullCompatibilityReport } from '../types';
 import { t } from '../lib/translations';
+import { useDialogA11y } from '../hooks/useDialogA11y';
 import { ShareIcon, DownloadIcon } from './icons';
 import './FullCompatibilityReportModal.css';
 
@@ -14,6 +15,7 @@ interface FullCompatibilityReportModalProps {
 
 const FullCompatibilityReportModal: React.FC<FullCompatibilityReportModalProps> = ({ report, onClose, language }) => {
   const [isExporting, setIsExporting] = useState(false);
+  const dialogRef = useDialogA11y<HTMLDivElement>(onClose);
 
   const handleShare = async () => {
     if (navigator.share) {
@@ -26,7 +28,7 @@ const FullCompatibilityReportModal: React.FC<FullCompatibilityReportModalProps> 
             console.error('Error sharing', error);
         }
     } else {
-        alert('Share feature is not supported in this browser.');
+        alert(t('shareError', language));
     }
   };
 
@@ -124,19 +126,26 @@ const FullCompatibilityReportModal: React.FC<FullCompatibilityReportModalProps> 
 
   return (
     <div className="modal-overlay" onClick={onClose}>
-      <div className="modal-content-full-compat" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="modal-content-full-compat"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="full-compatibility-title"
+        onClick={(e) => e.stopPropagation()}
+      >
         <div className="modal-header-compat">
-          <h2>{t('fullHarmonyReportTitle', language)}</h2>
+          <h2 id="full-compatibility-title">{t('fullHarmonyReportTitle', language)}</h2>
           <div>
-            <button onClick={handleShare} className="btn btn-secondary" style={{ marginRight: '1rem' }}>
-              <ShareIcon style={{width: '1.25rem', height: '1.25rem'}} />
+            <button type="button" onClick={handleShare} className="btn btn-secondary" style={{ marginRight: '1rem' }} aria-label={t('ariaShare', language)}>
+              <ShareIcon style={{width: '1.25rem', height: '1.25rem'}} aria-hidden="true" />
             </button>
-            <button onClick={handleExport} disabled={isExporting} className="btn btn-secondary">
-              <DownloadIcon style={{width: '1.25rem', height: '1.25rem'}} />
+            <button type="button" onClick={handleExport} disabled={isExporting} className="btn btn-secondary">
+              <DownloadIcon style={{width: '1.25rem', height: '1.25rem'}} aria-hidden="true" />
               {isExporting ? t('downloadingPDF', language) : t('downloadAsPDF', language)}
             </button>
-            <button onClick={onClose} className="btn-secondary" style={{marginLeft: '1rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}}>
-              <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+            <button type="button" onClick={onClose} className="btn-secondary" style={{marginLeft: '1rem', padding: '0.5rem', borderRadius: '99px', border: 'none', background: 'rgba(255,255,255,0.1)'}} aria-label={t('ariaClose', language)}>
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" style={{width: '1.25rem', height: '1.25rem'}}><path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
             </button>
           </div>
         </div>
